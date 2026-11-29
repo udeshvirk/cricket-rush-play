@@ -854,7 +854,7 @@
         <button class="level" type="button" id="goSeries"><span class="n">Mini series</span><span class="d">Best of 3 or 5 matches</span>
           <span class="s">One opponent · series trophy · player of the series</span><span class="best" id="seriesLine"></span></button>
         <button class="level" type="button" id="goTournament"><span class="n">Tournaments</span><span class="d">Nations Cup · Club League</span><span class="best" id="tournamentLine"></span></button>
-        <button class="level" type="button" id="goNets"><span class="n">Nets</span><span class="d">Practise six balls · repeat any delivery</span></button>
+        <button class="level" type="button" id="goNets"><span class="n">Nets</span><span class="d">Choose your bowler and session length</span></button>
         <button class="level" type="button" id="goChase"><span class="n">Challenges</span><span class="d">Daily · challenge a friend</span>
           <span class="s">Quick chases: Gully · Club · Super Over</span><span class="best"></span></button>
       </div>
@@ -1063,11 +1063,18 @@
             <label><input type="radio" name="netsLength" value="Mixed"><span>Mixed</span></label>
           </div>
         </fieldset>
+        <fieldset><legend>Session length</legend>
+          <div class="nets-choices">
+            <label><input type="radio" name="netsLimit" value="unlimited" checked><span>Unlimited</span></label>
+            <label><input type="radio" name="netsLimit" value="6"><span>6 balls</span></label>
+            <label><input type="radio" name="netsLimit" value="12"><span>12 balls</span></label>
+          </div>
+        </fieldset>
       </form>
       <p class="how" id="netsStrokeHint" hidden></p>
       <p id="netsResult" aria-live="polite"></p>
-      <div id="netsReview" role="group" aria-label="Six-ball review" hidden></div>
-      <div class="row"><button class="btn" id="netsNext" type="button">Start six balls</button><button class="btn ghost" id="netsRepeat" type="button" hidden>Repeat last ball</button><button class="btn ghost" id="netsExit" type="button">Main menu</button></div>
+      <div id="netsReview" role="group" aria-label="Practice deliveries" hidden></div>
+      <div class="row"><button class="btn" id="netsNext" type="button">Start practice</button><button class="btn ghost" id="netsRepeat" type="button" hidden>Repeat last ball</button><button class="btn ghost" id="netsExit" type="button">Main menu</button></div>
     </div>
   </div>
   <div id="chaseMenu" class="screen" hidden>
@@ -2385,13 +2392,13 @@ const ROLL_K = +(new URLSearchParams(location.search).get('roll') ?? 1);   // ?r
 const WHIP = +(new URLSearchParams(location.search).get('whip') ?? 0.45);   // ?whip=0 for the swing as authored
 const CHAIN = { hips: +(new URLSearchParams(location.search).get('hips') || 0.04), shoulders: 0.025 };
 // After the ball goes past, turn once and come back to the bowler. Timing
-// is in real seconds and independent of the swing and practice-swing poses.
-function passingBallGaze(after, yaw, kind, practice = false) {
+// is in real seconds and independent of the swing pose.
+function passingBallGaze(after, yaw, kind) {
   const delay = kind === 'duck' ? .6 : kind === 'edge' ? .32 : .45;
   const outward = smooth(clamp((after - delay) / .95, 0, 1));
   const returnTime = kind === 'duck' ? .65 : .82;
   const homeward = smooth(clamp((after - delay - 1.15) / returnTime, 0, 1));
-  const extent = (kind === 'duck' ? .6 : 1) * (practice ? .55 : 1);
+  const extent = kind === 'duck' ? .6 : 1;
   return facing(yaw * outward * (1 - homeward) * extent);
 }
 function deliveryGazeYaw(line) {
@@ -2509,10 +2516,15 @@ function recordingFor(sw) {
 }
 function recordedContactPlacement(sw, clip) {
   const lever = clip.contactLever ?? 0.48;
+  if (sw.fam === 'fdef') {
+    const hit = clipFrame(clip, clip.contact);
+    const gripY = (hit.handL[1] + hit.handR[1]) / 2;
+    return { lever: clamp((gripY - sw.target[1]) / -hit.bd[1], .20, .80) };
+  }
   if (sw.stokesReverse || sw.fam === 'scoop') {
     // Let a lower ball meet the blade nearer the toe while the knee is planted.
     const hit = clipFrame(clip, clip.contact), gripY = (hit.handL[1] + hit.handR[1]) / 2;
-    return { lever: clamp((gripY - sw.target[1]) / -hit.bd[1], lever, .72) };
+    return { lever: clamp((gripY - sw.target[1]) / -hit.bd[1], sw.fam === 'scoop' ? .35 : lever, .72) };
   }
   if (sw.fam === 'cut' && sw.target[1] < 0.80) {
     // For a ball below the recorded cut, bend the knees and bring the stance
@@ -2578,7 +2590,7 @@ function clipBody(sw, motionTime, frontLift = 0) {
     ? smooth(clamp(tc / .14, 0, 1)) : 0;
   h[1] += .075 * carry;
   const bd = carry ? norm(add(f.bd, [0, .24 * carry, 0])) : f.bd;
-  return { j, h, bd, batRoll: f.batRoll, bladeCurve: recordedBladeCurve(c), bladeTime: SWING_LAG + (ft - c.contact) / c.fps, poleL: sub(f.elL, mul(add(f.shL, f.handL), 0.5)), poleR: sub(f.elR, mul(add(f.shR, f.handR), 0.5)) };
+  return { j, h, bd, headYaw: f.headYaw, batRoll: f.batRoll, bladeCurve: recordedBladeCurve(c), bladeTime: SWING_LAG + (ft - c.contact) / c.fps, poleL: sub(f.elL, mul(add(f.shL, f.handL), 0.5)), poleR: sub(f.elR, mul(add(f.shR, f.handR), 0.5)) };
 }
 function blendBody(a, b, w) {   // joints part way from a to b (the limbs re-solved so they keep their lengths)
   if (w >= 0.999) return b; const o = {};
@@ -2672,16 +2684,6 @@ function batterPose(sw) {
           const turn = (a, b, t) => { const w = Math.acos(clamp(dot(a, b), -1, 1)); return w < 1e-4 ? b : norm(add(mul(a, Math.sin((1 - t) * w)), mul(b, Math.sin(t * w)))); };   // at an even pace
           k = { ...k, bd: u < 0.5 ? turn(b0, way, smooth(u * 2)) : turn(way, norm(R.bd), smooth(u * 2 - 1)) }; }
       }
-      // beaten outside off: now and then he plays the shot again slowly to himself (feet where they are), then lets it go
-      sw.shadowW = 0;
-      if (how.kind === 'miss' && !(celebrate && celebrate.out) && !(ball && ball.play)) {
-        if (sw.shadow === undefined) sw.shadow = Math.random() < 0.6 || new URLSearchParams(location.search).get('shadow') === '1';
-        const w = sw.shadow ? smooth(clamp((after - 0.9) / 0.25, 0, 1)) * (1 - smooth(clamp((after - 1.8) / 0.3, 0, 1))) : 0;
-        if (w > 0) {
-          const st = 0.04 + smooth(clamp((after - 1.1) / 0.7, 0, 1)) * (SWING_LAG + 0.1), sp = mixPose(S(st - sw.t).pose, k, 0.3);
-          k = mixPose(k, { ...sp, fr: k.fr, bk: k.bk }, w); sw.shadowW = w;
-        }
-      }
     }
   }
   else {
@@ -2737,10 +2739,11 @@ function batterPose(sw) {
   const follow=sw?smooth(clamp((motionTime-SWING_LAG-.04)/.32,0,1)):0;
   const gazeLimit = sw?.fam === 'sweep' ? 32 : 70;
   let gaze = facing(sw ? clamp(sw.intent || 0, -gazeLimit, gazeLimit) * follow : 0);
+  if (Number.isFinite(cb?.headYaw)) gaze = norm(lerp3(gaze, facing(cb.headYaw), clipWeight));
   const passAge = ball ? ball.t - ball.Tstar + (phase === 'result' ? phaseT : 0) : 0;
   if (sw?.how?.kind === 'miss') {
     const after = ball?.swing === sw ? passAge : sw.t - (sw.contactAge ?? SWING_LAG);
-    gaze = passingBallGaze(after, deliveryGazeYaw(ball?.atBat?.[0] ?? 0), 'miss', sw.shadow === true);
+    gaze = passingBallGaze(after, deliveryGazeYaw(ball?.atBat?.[0] ?? 0), 'miss');
   } else if (sw?.how?.kind === 'edge') {
     const after = sw.t - (sw.contactAge ?? SWING_LAG);
     const angle = ball?.swing === sw ? ball.play?.angle : undefined;
@@ -2773,7 +2776,7 @@ function batterPose(sw) {
       width = cross(bd, p)[1] < cross(bd, m)[1] ? p : m;
     }
   }
-  return { j, hands: k.h.slice(), tip: add(k.h, mul(bd, 0.85)), pose:k,look:gaze,motionTime,width,guardWeight:Math.abs(gripTurn)/Math.max(.001,Math.abs(GRIP_TURN)) };
+  return { j, hands: k.h.slice(), tip: add(k.h, mul(bd, 0.85)), pose:k,look:gaze,motionTime,width,elbowWeight:sw?.fam==='fdef'?clipWeight:0,guardWeight:Math.abs(gripTurn)/Math.max(.001,Math.abs(GRIP_TURN)) };
 }
 
 // --- the bowler: run in, bound, deliver from just behind the crease (the ball leaves the hand at REL), follow through
@@ -4041,8 +4044,7 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
   const aimedAttack = you && aimed && !isDef;
   const stokesReverse = aimedAttack && loft && spinB && ball.length === 'Full' &&
     atBat[1] <= .7 && aim.angle >= -155 && aim.angle <= -115;
-  const scoop = aimedAttack && Math.abs(wrapA(aim.angle)) >= 165 &&
-    ball.length === 'Full' && atBat[1] <= .7;
+  const scoop = aimedAttack && Math.abs(wrapA(aim.angle)) >= 165;
   const helicopter = aimedAttack && loft && ball.length === 'Yorker' &&
     aim.angle >= 35 && aim.angle <= 75 && atBat[0] >= -.12 && atBat[0] <= .35 && atBat[1] <= .38;
   let preFam = null;
@@ -4120,6 +4122,8 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
     // recoil still come from the timing result; misses keep their deliberate gap.
     ball.swing.target = local;
   }
+  if (scoop && kind === 'miss' && ball.short && atBat[1] > SCOOP_MAX_HEIGHT && ball.path)
+    ball.bodyImpact = scoopBodyImpact(ball, pressT, quiet ? 0 : guard);
   const sn = kind === 'hit'
     ? shotName(ball.swing.intent,ball.swing.loft,ball.swing.defend,ball.decision.push,ball.swing.fam)
     : kind === 'edge' ? 'Edged' : 'Missed';
@@ -4130,8 +4134,15 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
 }
 
 // Line in metres relative to the batter's guard, with room to play across the line.
+const SCOOP_MAX_HEIGHT = .85;
 const WRONG_LINE = { off: -0.50, leg: 0.45, missGap: 0.10 };
 function shotReach(family, at, intent) {
+  if (family === 'scoop') {
+    const [x,y] = at;
+    const line = clamp(x, WRONG_LINE.off, WRONG_LINE.leg);
+    // Keep the kneeling blade below the rising ball on an unreachable attempt.
+    return {target:[line, y > SCOOP_MAX_HEIGHT ? .55 : y, 1.02], reachable:line === x && y <= SCOOP_MAX_HEIGHT};
+  }
   const drive = family === 'drive' || family === 'bdrive';
   const offSide = ['cut', 'lcut', 'ucut', 'rsweep', 'insideOut'].includes(family) || (drive && intent < -10);
   const legSide = ['flick', 'glance', 'slog', 'pull', 'hook', 'sweep', 'paddle'].includes(family) || (drive && intent > 10);
@@ -4141,6 +4152,24 @@ function shotReach(family, at, intent) {
   if (legSide && x < WRONG_LINE.off)
     return { target: [WRONG_LINE.off + WRONG_LINE.missGap, y, 1.02], reachable: false };
   return { target: [x, y, 1.02], reachable: true };
+}
+
+// Test the incoming ball against the posed batter, in unmirrored pitch coordinates.
+function scoopBodyImpact(b, pressT, guardX) {
+  const step = b.charge ? STEP : 0;
+  const enter = crossT(b.path, 1.6 + step), exit = crossT(b.path, -.35 + step);
+  if (enter === null || exit === null || pressT > exit) return null;
+  const shot = { ...b.swing };
+  for (let t=Math.max(pressT,enter); t<=exit; t+=1/240) {
+    shot.t = t-pressT;
+    const point = samplePath(b.path,t);
+    const advance = b.charge ? STEP*smooth(clamp((b.charge.t+t-b.t)/.4,0,1)) : 0;
+    const local = sub(point,[guardX,0,advance]);
+    const {j} = batterPose(shot);
+    if (bodyCapsules(j).some(([a,c,r]) => len(sub(local,closestOnSeg(local,a,c))) <= r+.036))
+      return {t,point};
+  }
+  return null;
 }
 
 // stepping out (D): the batter meets the ball further down the pitch, so earlier and usually before it rises
@@ -4814,7 +4843,11 @@ function afterBall() {
   // the non-striker walks back in, unless they ran (he is in a crease already) or the over is done (the ends change)
   nsBackNext = ball && !(ball.play && ball.play.res.kind === 'runs' && ball.play.res.runs > 0) && !(inn && inn.overDone) ? NS_BACK : 0;
   if (M.mode === 'nets') {
-    if (inn.balls < inn.maxBalls) { M.nets.repeat = false; return beginBall(.5, false); }
+    if (inn.balls < inn.maxBalls) {
+      if (inn.balls % 6 === 0) inn.over = [];
+      M.nets.repeat = false;
+      return beginBall(.5, false);
+    }
     phase = 'break'; showControls(); netsMenu(true); return;
   }
   if (M.autoplay) { const m = M.autoplay; M.autoplay = null; return autoRun(m); }
@@ -4863,7 +4896,8 @@ function resolveBall(plan, w, you = false) {   // you: a simulated player battin
   if (plan) swing(plan.loft, plan.t, plan.aim, w, you);
   let o;
   const d = ball.decision;
-  if (!d || d.kind === 'miss') o = ball.stumps ? { runs: 0, out: { how: 'bowled' } } : ball.wide ? { runs: 0, wide: true } : { runs: 0 };
+  if (ball.bodyImpact) o = { runs: 0 };
+  else if (!d || d.kind === 'miss') o = ball.stumps ? { runs: 0, out: { how: 'bowled' } } : ball.wide ? { runs: 0, wide: true } : { runs: 0 };
   else {
     const h = strike();
     if (h.playedOn) o = { runs: 0, out: { how: 'bowled' } };
@@ -4933,7 +4967,7 @@ function updateScore() {
     $('targetText').textContent = M.nets.length === 'Mixed' && M.nets.current
       ? 'Mixed · ' + M.nets.current.length : M.nets.length;
     $('targetSub').textContent = BOWL_TYPES[M.nets.type].name;
-    nt.textContent = i.balls + ' of 6';
+    nt.textContent = Number.isFinite(i.maxBalls) ? i.balls + ' of ' + i.maxBalls : plural(i.balls, 'ball') + ' faced';
     $('batline').hidden = true;
   } else {
     $('levelName').textContent = level.name;
@@ -5049,12 +5083,14 @@ function finishBall(o, line) {
       : ball.left ? (ball.atBat[1] > 1.45 ? 'Duck' : 'Leave') : 'No shot';
     const timing = d ? (Math.round(d.dtTiming * 1000) === 0 ? 'On time'
       : Math.abs(Math.round(d.dtTiming * 1000)) + ' ms ' + (d.dtTiming < 0 ? 'early' : 'late')) : '';
-    const contact = d ? (d.kind === 'hit' ? (ball.perfect ? 'Middled' : 'Hit') : d.kind === 'edge' ? 'Edge' : sw?.reachable === false ? 'Out of reach' : 'Miss') : '';
+    const contact = ball.bodyImpact?.at !== undefined ? 'Hit on the body' : d ? (d.kind === 'hit' ? (ball.perfect ? 'Middled' : 'Hit') : d.kind === 'edge' ? 'Edge' : sw?.reachable === false ? 'Out of reach' : 'Miss') : '';
     const result = o.out ? 'Out' : o.wide ? 'Wide' : o.runs ? plural(o.runs, 'run') : 'Dot';
     const summary = [n.current.length, shot, timing, contact, result].filter(Boolean).join(' · ');
-    n.result = n.repeat ? 'Replay of ball ' + (n.replayIndex + 1) + ' · ' + summary
+    n.result = n.repeat ? 'Replay of ball ' + (Number.isFinite(i.maxBalls) ? n.replayIndex + 1 : i.balls) + ' · ' + summary
       : 'Ball ' + (i.balls + 1) + ' · ' + (line || result);
     if (!n.repeat) {
+      // Open-ended sessions need only the last delivery for the pause-menu replay.
+      if (!Number.isFinite(i.maxBalls)) n.history.length = 0;
       n.history.push({delivery:n.current, summary});
       i.balls++; i.runs += o.runs || 0; if (o.out) i.wkts++;
       i.over.push(o.out ? 'W' : String(o.runs || 0));
@@ -6165,7 +6201,7 @@ function netsStrokeHint() {
   const picks = $('netsOptions').elements, hint = $('netsStrokeHint');
   const length = picks.netsLength.value, left = picks.netsHand.value === 'left';
   const insideOut = length === 'Good length' && picks.netsStyle.value !== 'F';
-  hint.hidden = length !== 'Full' && length !== 'Yorker' && !insideOut;
+  hint.hidden = false;
   if (insideOut) {
     hint.textContent = 'Inside-out loft · ' + (touch
       ? 'Tap Step Out early, select Loft and swipe ' + (left ? 'down-right.' : 'down-left.')
@@ -6179,6 +6215,7 @@ function netsStrokeHint() {
     return;
   }
   hint.textContent = touch ? 'Scoop · Swipe straight up.' : 'Scoop · Hold ↑ and press S.';
+  if (length !== 'Full') return;
   if (picks.netsStyle.value !== 'F') hint.textContent += touch
     ? '  Paddle sweep · Select Shot and swipe ' + (left ? 'up-left' : 'up-right') + '. Swipe sideways to leg for a full sweep.'
     : '  Paddle sweep · Hold ↑ + ' + (left ? '←' : '→') + ' and press S. Hold only ' + (left ? '←' : '→') + ' with S for a full sweep.';
@@ -6188,9 +6225,9 @@ function netsStrokeHint() {
 }
 function netsMenu(done) {
   netsStrokeHint();
-  $('netsNext').textContent = done ? 'Start another six' : 'Start six balls';
+  $('netsNext').textContent = done ? 'Start another session' : 'Start practice';
   $('netsRepeat').hidden = !done;
-  $('netsResult').textContent = done ? (M.nets.repeat ? M.nets.result : 'Six balls completed') : '';
+  $('netsResult').textContent = done ? (M.nets.repeat ? M.nets.result : plural(inn.balls, 'ball') + ' completed') : '';
   const review = $('netsReview');
   review.replaceChildren();
   review.hidden = !done;
@@ -6205,14 +6242,15 @@ function netsMenu(done) {
   showScreen('nets');
 }
 function netsDelivery(repeat, index) {
-  if (M?.mode !== 'nets' || (!repeat && inn.balls >= 6)) {
+  if (!repeat) {
     const choices = $('netsOptions').elements;
     const type = choices.netsStyle.value;
     const left = choices.netsHand.value === 'left';
     const bat = { ...YOU, players: YOU.players.map(p => ({ ...p, left })) };
     M = { mode: 'nets', overs: 1, cur: 0, teams: [bat, CHASE_OPP], diff: DIFFS[1], cond: {g: 0, t: 0, s: 0, p: 0},
       nets: {type, length: choices.netsLength.value, history: []}, innings: [] };
-    inn = newInnings(bat, CHASE_OPP, 6, 10, null, true);
+    const limit = choices.netsLimit.value === 'unlimited' ? Infinity : Number(choices.netsLimit.value);
+    inn = newInnings(bat, CHASE_OPP, limit, Infinity, null, true);
     M.innings.push(inn);
     inn.bowler = CHASE_OPP.players.findIndex(p => p.type === type);
     setPace(); commentary.reset(); hideBatCard();
@@ -6282,10 +6320,12 @@ function pickGo() {
 function openPause() {
   if (!M || !ACTIVE.has(phase) || paused) return;
   paused = true;
-  restartArmed = false; $('restartMatch').textContent = 'Rematch';
+  const nets = M.mode === 'nets';
+  restartArmed = false; $('restartMatch').textContent = nets ? 'Restart practice' : 'Rematch';
+  $('quit').textContent = nets ? 'Quit net practice' : 'Quit match';
   commentary.setSuspended(true);
   const i = inn;
-  $('pauseText').textContent = i.bat.name + ' ' + i.runs + '/' + i.wkts + ' after ' + ovStr(i.balls) + ' overs' +
+  $('pauseText').textContent = nets ? 'Batting nets · ' + plural(i.balls, 'ball') + ' faced' : i.bat.name + ' ' + i.runs + '/' + i.wkts + ' after ' + ovStr(i.balls) + ' overs' +
     (i.target ? ', need ' + Math.max(0, i.target - i.runs) + ' off ' + (i.maxBalls - i.balls) + '.' : '.');
   const match = M.mode === 'match';
   $('netsPauseRepeat').hidden = M.mode !== 'nets' || !M.nets.history.length;
@@ -6445,7 +6485,11 @@ function update(dt) {
       const p = samplePath(ball.path, ball.t);
       if (!ball.bounced && ball.t >= ball.tBounce) { ball.bounced = true; sndBounce(); }
       const d = ball.decision, missed = !d || d.kind === 'miss';
-      if (!ball.stumpsHit && (ball.stumps || ball.playedOn) && p[2] <= 0.05 && (missed || ball.contacted)) {
+      if (ball.bodyImpact && ball.t >= ball.bodyImpact.t) {
+        ball.bodyImpact.at = clock - (ball.t-ball.bodyImpact.t);
+        sndGlove(.55);
+        finishBall({runs:0}, 'Hit on the body');
+      } else if (!ball.stumpsHit && (ball.stumps || ball.playedOn) && p[2] <= 0.05 && (missed || ball.contacted)) {
         ball.stumpsHit = true; ball.tilt = [rand(0.3, 0.7), rand(0.6, 1.1), rand(0.3, 0.7)];
         ball.bails = [{ p: [-0.055, 0.72, 0], v: [rand(-2, -0.5), rand(2, 4), rand(-3, -1)] }, { p: [0.055, 0.72, 0], v: [rand(0.5, 2), rand(2, 4), rand(-3, -1)] }];
         sndStumps();
@@ -6586,6 +6630,11 @@ function stumpsNow() {
 function liveBallPos() {
   if (!ball) return null;
   if (ball.taken && kHand && phase === 'result') return add(kHand, [0, 0.06, 0]);
+  if (ball.bodyImpact?.at !== undefined) {
+    const [x,y,z] = ball.bodyImpact.point;
+    const t = Math.min(Math.max(0,clock-ball.bodyImpact.at),Math.sqrt(2*Math.max(0,y-.036)/G));
+    return [x,Math.max(.036,y-.5*G*t*t),z+1.6*t];
+  }
   if (ball.frozenAt) return ball.frozenAt;
   if (ball.play) {
     const pl = ball.play, res = pl.res, path = pl.fp.path;
@@ -6694,7 +6743,13 @@ function mirrorPerson(pr) {
     j[k2] = /^footPitch/.test(k) ? pr.j[k] : mx(pr.j[k]);
   }
   const o = { ...pr, j, at: mx(pr.at), look: mx(pr.look), mirrored: true };   // (the 3D view swaps the gloves' roles for it)
-  if (pr.bat) o.bat = { ...pr.bat, carryHand:pr.bat.carryHand==='l'?'r':pr.bat.carryHand==='r'?'l':undefined, hands: mx(pr.bat.hands), tip: mx(pr.bat.tip), contact: mx(pr.bat.contact), width: mx(pr.bat.width) };
+  if (pr.bat) {
+    const bat = pr.bat, width = mx(bat.width);
+    // Switching the glove reverses which edge leads a bat carried beside the leg.
+    o.bat = { ...bat, carryHand: bat.carryHand === 'l' ? 'r' : bat.carryHand === 'r' ? 'l' : undefined,
+      hands: mx(bat.hands), tip: mx(bat.tip), contact: mx(bat.contact),
+      width: bat.closeCarry && width ? mul(width, -1) : width };
+  }
   return o;
 }
 function setMirror() {
@@ -6742,18 +6797,30 @@ function runFig(j, pos, face, dist, w, name = 'sprint') {
   const c = CLIPS[name];
   return mixJ(j, placeClip(clipAt(name, dist / c.cycle * c.dur), pos, face), clamp(w, 0, 1));
 }
-// Carry the blade outside the pads. As the hand drives forward, the blade
-// swings up with it. The crease stretch takes over at the end of the run.
-function runningBatTip(j, side, face, weight) {
-  const forward = [Math.sin(face), 0, Math.cos(face)];
+// For a single-handed walking carry the broad face lies along the thigh.
+function closeBatCarry(j, hand, forward, pitch) {
+  const sign = hand === 'L' ? 1 : -1;
   const across = [forward[2], 0, -forward[0]];
-  const hand = j['hand' + side];
-  const armTravel = dot(sub(hand, j['sh' + side]), forward);
-  const pitch = lerp(20, 53 + 35 * clamp(armTravel, -.4, .4), weight) * deg;
-  const down = Math.min(Math.cos(pitch), clamp((hand[1] - .045) / .85, 0, 1));
-  const outside = side === 'L' ? .22 : -.22;
-  const heading = norm(add(forward, mul(across, outside)));
-  return add(hand, add(mul(heading, .85 * Math.sqrt(1 - down * down)), [0, -.85 * down, 0]));
+  const direction = norm(add(add(mul(forward, Math.sin(pitch)), mul(across, -sign * .045)),
+    [0, -Math.cos(pitch), 0]));
+  const width = mul(forward, sign);
+  const hands = j['hand' + hand];
+  return { carry: true, carryHand: hand.toLowerCase(), closeCarry: true, hands,
+    tip: add(hands, mul(direction, .85)), width: norm(sub(width, mul(direction, dot(width, direction)))) };
+}
+// A runner keeps the carrying elbow behind the glove. The opposite arm
+// retains the sprint clip's full swing.
+function runningBatCarry(j, side, face, weight) {
+  const forward = facing(face / deg), sign = side === 'L' ? 1 : -1;
+  const outside = [sign * forward[2], 0, -sign * forward[0]];
+  const travel = clamp(dot(sub(j['hand' + side], j['sh' + side]), forward), -.35, .35);
+  const reach = add(mul(outside, .055), mul(forward, .09 + weight * (.08 + .45 * travel)));
+  reach[1] = -.49 + weight * (.07 + .15 * travel);
+  fitWalkoffArm(j, side, reach, add(mul(forward, -.8), mul(outside, .18)));
+  const height = j['hand' + side][1];
+  const minPitch = Math.acos(clamp((height - .09) / .85, 0, 1));
+  const pitch = Math.max(minPitch, (21 + weight * (13 + 19 * travel)) * deg);
+  return { ...closeBatCarry(j, side, forward, pitch), running: true };
 }
 function clipAt(name, t) {
   const c = CLIPS[name], n = c.frames.length;
@@ -7442,8 +7509,8 @@ function walkoffGripWrists(hands, shotAxis, width) {
   const up = norm(mul(shotAxis, -1));
   const across = norm(sub(width, mul(up, dot(width, up))));
   const face = cross(across, up);
-  const wrist = (x, y) => add(hands, add(add(mul(across, x), mul(up, y)), mul(face, -.034)));
-  return { L: wrist(-.095, .113), R: wrist(.095, .008) };
+  const wrist = (x, y) => add(hands, add(add(mul(across, x), mul(up, y)), mul(face, -.0305)));
+  return { L: wrist(-.0853, .107), R: wrist(.0848, .0018) };
 }
 
 // Sample the filmed stride in world metres. people() applies the match mirror.
@@ -7453,15 +7520,15 @@ function recordedWalkOff(at, face, distance, mirror = MIR) {
   const rotate = v => add(add(mul(side, v[0]), mul(forward, v[2])), [0, v[1], 0]);
   if (!clip) {
     const j = figure(at, face, { run: 0.3, phase: distance * 5, seed: 9 });
-    const carryHand = mirror < 0 ? 'r' : 'l', hands = carryHand === 'l' ? j.handL : j.handR;
-    return { j, look: forward, bat: { carry: true, carryHand, hands, tip: add(hands, [0, -0.8, 0]), width: side } };
+    const hand = mirror < 0 ? 'R' : 'L';
+    return { j, look: forward, bat: { ...closeBatCarry(j, hand, forward, .12), walkoff: true } };
   }
   const stride = walkOffGait?.cycle || clip.stride;
   const phase = ((distance % stride + stride) % stride) / stride;
   const frame = clipFrame(clip, 1 + phase * (clip.frames.length - 3));
   const { blade, bw, look, ...joints } = frame;
   const carry = clip.carryHand === 'r' ? 'R' : 'L', sign = carry === 'L' ? 1 : -1;
-  let bladeDirection = norm(blade);
+  let carryPitch = Math.atan2(blade[2], -blade[1]);
   if (walkOffGait && walkOffCarry) {
     const gait = walkOffLowerBody(phase);
     const free = carry === 'R' ? 'L' : 'R';
@@ -7475,16 +7542,14 @@ function recordedWalkOff(at, face, distance, mirror = MIR) {
     // The front view sets glove clearance. The side view supplies the swing
     // along the walking direction. Both wrists follow the planted-foot clock.
     const [cx, cy, cz] = arms.carry, [fx, fy, fz] = arms.free;
-    fitWalkoffArm(joints, carry, [sign * cx, cy, cz], [sign * .08, -.15, -.65]);
+    fitWalkoffArm(joints, carry, [sign * (cx - .028), cy, cz], [sign * .08, -.15, -.65]);
     fitWalkoffArm(joints, free, [-sign * fx, fy, fz], [-sign * .08, -.15, -.65]);
-    const pitch = arms.pitch * deg;
-    bladeDirection = norm([sign * .19, -Math.cos(pitch), Math.sin(pitch)]);
+    carryPitch = arms.pitch * deg;
     for (const key of ['pelvis', 'hipL', 'hipR', 'kneeL', 'kneeR', 'footL', 'footR',
       'footDirL', 'footDirR', 'footPitchL', 'footPitchR']) joints[key] = gait[key];
   }
-  const hands = joints['hand' + carry];
   const local = { j: joints, at: [0, 0, 0], look,
-    bat: { carry: true, carryHand: clip.carryHand, walkoff: true, hands, tip: add(hands, mul(bladeDirection, .85)), width: bw } };
+    bat: { ...closeBatCarry(joints, carry, [0, 0, 1], carryPitch), walkoff: true } };
   const pose = mirror < 0 ? mirrorPerson(local) : local;
   const j = Object.fromEntries(Object.entries(pose.j).map(([key, value]) =>
     [key, key.startsWith('footPitch') ? value : key.startsWith('footDir') ? norm(rotate(value)) : add(at, rotate(value))]));
@@ -7596,7 +7661,7 @@ function livePeople() {
           mul([-.12, -.105, -.085], lowerHands));
         if (u < releaseAt) {
           bat = { carry: false, hands: grip, tip: add(grip, mul(direction, length)),
-            width, guardWeight: from.guardWeight };
+            width, elbowWeight:(from.elbowWeight || 0)*(1-lowerHands), guardWeight: from.guardWeight, release: lowerHands };
         } else {
           const release = smooth(clamp((u - releaseAt) / (.45 - releaseAt), 0, 1));
           const carrying = carry.carryHand.toUpperCase();
@@ -7628,7 +7693,8 @@ function livePeople() {
   } else if (sr) {
     const dw = diveW(sr); if (dw > 0) sr.face = diveFace(sr);
     let j = runFig(figure(sr.pos, sr.face, { run: sr.runWeight, phase: clock * 11,gaitDistance:sr.distance }), sr.pos, sr.face, sr.distance, sr.runWeight);
-    let hand = j.handR, tip = runningBatTip(j, 'R', sr.face, sr.runWeight), look = null;
+    const runBat = runningBatCarry(j, 'R', sr.face, sr.runWeight);
+    let hand = runBat.hands, tip = runBat.tip, look = null;
     const sb = ball.swing ? 1 - smooth(clamp(runT / 0.3, 0, 1)) : 0;
     let edgeLook = null;
     if (sb > 0) {   // out of the shot's finish into the run, not a snap: the bat comes down to his side as he sets off
@@ -7649,9 +7715,9 @@ function livePeople() {
     if (edgeLook) look = CricketMotion.blendDirection(look || facing(sr.face / deg), edgeLook, sb);
     if (dw > 0) { const s = stretchFig(sr.pos, sr.face, 'r'); j = mixJ(j, s.j, dw); hand = lerp3(hand, s.hand, dw); tip = lerp3(tip, s.tip, dw); look = null; }
     out.push({ j, at: sr.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look,
-               bat: { carry: true, carryHand: 'r', hands: hand, tip } });
+               bat: { ...runBat, hands: hand, tip, carryWidthWeight:(1-sb)*(1-dw) } });
   } else {
-    let { j, hands, tip,look,width:authoredWidth,guardWeight } = batterPose(ball && ball.swing ? ball.swing : null);
+    let { j, hands, tip,look,width:authoredWidth,guardWeight,elbowWeight } = batterPose(ball && ball.swing ? ball.swing : null);
     let contact = ball && ball.swing && ball.swing.target ? ball.swing.target.slice() : null;
     let at = [0.6 + guard, 0, 0.75];
     if (guard) { const o = [guard, 0, 0]; for (const n in j) if(!/^foot(Dir|Pitch)/.test(n))j[n] = add(j[n], o); hands = add(hands, o); tip = add(tip, o); if(contact)contact=add(contact,o); }
@@ -7672,8 +7738,8 @@ function livePeople() {
       const wh = wj.handR, wt = add(wh, add([0, -0.72, 0], mul(fw, 0.22)));
       j = mixJ(j, wj, iw.w); hands = lerp3(hands, wh, iw.w); tip = lerp3(tip, wt, iw.w);
       if (iw.w > 0.5) { out.push({ j, at: iw.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look: null, bat: { carry: true, carryHand: 'r', hands, tip } }); }
-      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat: { carry: false, hands, tip, contact, width, guardWeight } });
-    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat: { carry: false, hands, tip, contact,width,guardWeight } });
+      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat: { carry: false, hands, tip, contact, width, guardWeight, elbowWeight } });
+    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat: { carry: false, hands, tip, contact,width,guardWeight,elbowWeight } });
   }
   // the non-striker
   const ns = runner(PITCH - 0.6, -1.5), ndw = diveW(ns), nb = nsBackup();
@@ -7690,13 +7756,23 @@ function livePeople() {
   let nj = figure(nsPos, nsFace, { run: ns ? ns.runWeight : 0, phase: clock * 11 + 1,gaitDistance:ns?ns.distance+1.9:undefined, seed: 20 });
   if (ns) nj = runFig(nj, nsPos, nsFace, ns.distance + 1.9, ns.runWeight);
   else if (nb.walk > 0) nj = runFig(nj, nsPos, nsFace, nb.b, nb.walk, 'walk');
-  let nHand = nj.handL, nTip = runningBatTip(nj, 'L', nsFace, ns ? ns.runWeight : .35 * nb.walk);
+  const runBat = ns ? runningBatCarry(nj, 'L', nsFace, ns.runWeight) : null;
+  let nHand = nj.handL, nTip = runBat?.tip;
+  let restingBat;
   if (ndw > 0) { const s = stretchFig(nsPos, nsFace, 'l'); nj = mixJ(nj, s.j, ndw); nHand = lerp3(nHand, s.hand, ndw); nTip = lerp3(nTip, s.tip, ndw); }
   if (winT >= 0 && cel.win.bat) { const w = winBatFig(cel, winT, 'n'); nj = w.j; nsAt = w.at; nHand = w.bat.hands; nTip = w.bat.tip; }
   else if (winT >= 0) { nsAt = celSpots(cel).n; nj = downFig(nsAt, 0, winT, 6); nHand = nj.handL; nTip = add(nHand, [0, -0.8, 0.1]); }
   else if (cel && cel.kind && phaseT >= celT0(cel)) { const w = nsJoinFig(cel, phaseT - celT0(cel)); nj = w.j; nsAt = w.at; nHand = w.bat.hands; nTip = w.bat.tip; }
+  else if (!ns) {
+    // Beside the hip during the wait and backup, with the blade face along the leg.
+    const forward = [Math.sin(nsFace), 0, Math.cos(nsFace)], across = [forward[2], 0, -forward[0]];
+    const travel = dot(sub(nj.handL, nj.shL), forward);
+    const reach = add(add(mul(across, .042), mul(forward, .075 + .38 * travel)), [0, -.49, 0]);
+    fitWalkoffArm(nj, 'L', reach, add(mul(forward, -.65), mul(across, .08)));
+    restingBat = closeBatCarry(nj, 'L', forward, Math.atan(.22 + .40 * travel));
+  }
   out.push({ j: nj, at: nsAt, team: 'bat', helmet, gloves: true, pid: nonStrikerId, look: null,
-             bat: { carry: true, carryHand: 'l', hands: nHand, tip: nTip } });
+             bat: restingBat || { ...(runBat && !cel ? runBat : {}), carry: true, carryHand: 'l', hands: nHand, tip: nTip, carryWidthWeight:1-ndw } });
   if (cel?.out && phaseT > .7 && winT < 0) {
     if (cel.out.how === 'run out') {
       const slot = cel.wicketPair?.indexOf(cel.dismissed);
@@ -8120,7 +8196,7 @@ function replayPose() {
       const nextWeight = q.bat.carryWidthWeight;
       const carryWidthWeight = nextWeight === undefined ? bat.carryWidthWeight
         : lerp(bat.carryWidthWeight ?? (bat.width ? 1 : 0), nextWeight, u);
-      bat = { ...bat, hands, tip, width: width ?? (nextWeight !== undefined ? q.bat.width : undefined), carryWidthWeight };
+      bat = { ...bat, hands, tip, elbowWeight:lerp(bat.elbowWeight || 0,q.bat.elbowWeight || 0,u), release: lerp(bat.release || 0, q.bat.release ?? (q.bat.carry ? 1 : 0), u), width: width ?? (nextWeight !== undefined ? q.bat.width : undefined), carryWidthWeight };
     }
     return { ...p, j: mixJoints(p.j, q.j, u), at: lerp3(p.at, q.at, u), bat };
   });
@@ -8440,7 +8516,10 @@ $('autoBowlToggle').addEventListener('click', () => { const on = !M.autoBowl; re
 $('resume').addEventListener('click', resume);
 $('autoOver').addEventListener('click', () => requestAuto('over'));
 $('autoInn').addEventListener('click', () => requestAuto('innings'));
-$('quit').addEventListener('click', () => ask('Quit this match?', M && M.mode === 'match' ? 'You can carry on later from the menu (it continues from the start of this over).' : M?.mode === 'nets' ? 'This practice session will end.' : 'This chase will end.', 'Quit', toMenu));
+$('quit').addEventListener('click', () => {
+  if (M?.mode === 'nets') return ask('Quit net practice?', 'This practice session will end.', 'Quit practice', toMenu);
+  ask('Quit this match?', M && M.mode === 'match' ? 'You can carry on later from the menu (it continues from the start of this over).' : 'This chase will end.', 'Quit', toMenu);
+});
 // ask(question, why, yes label, then): a yes/cancel box over the menu (Escape or Cancel closes it)
 let askThen = null;
 function ask(q, why, yes, then) { $('askQ').textContent = q; $('askWhy').textContent = why; $('askYes').textContent = yes; askThen = then; $('ask').hidden = false; $('askYes').focus(); }
@@ -8450,7 +8529,7 @@ $('askYes').addEventListener('click', () => { const f = askThen; closeAsk(); if 
 $('ask').addEventListener('click', e => { if (e.target === $('ask')) closeAsk(); });
 document.addEventListener('keydown', e => { if (!$('ask').hidden && e.key === 'Escape') { e.stopPropagation(); closeAsk(); } }, true);
 let restartArmed = false;
-$('restartMatch').addEventListener('click', () => ask('Restart this match?', 'The score so far will be lost.', 'Restart', () => { audio(); rematch(); }));
+$('restartMatch').addEventListener('click', () => ask(M?.mode === 'nets' ? 'Restart net practice?' : 'Restart this match?', 'The score so far will be lost.', 'Restart', () => { audio(); rematch(); }));
 $('endRematch').addEventListener('click', () => { audio(); rematch(true); });
 $('finishSeries').addEventListener('click', finishSeriesNow);
 $('again').addEventListener('click', () => {
@@ -8469,6 +8548,7 @@ let R3D = null;
 try {
   R3D = window.Cricket3D ? window.Cricket3D({
     touch, LIGHTS, BOARDS, STAND_IN, STAND_OUT, STAND_H, PITCH, CREASE, ROPE, lerp, people, ballPos, cam, deg, $,
+    get poseTime() { return RP ? RP.t : clock; }, get poseSequence() { return RP || ball?.swing || ball; },
     get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return inn || (tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : null); }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
     get ball() { return RP ? RP.snap : ball; }, get stumps() { return stumpsNow(); }, get W() { return W; }, get H() { return H; }, get camShift() { return camShift; }, viewZoom, get projectionFocal() { return focal; },
   }) : null;

@@ -280,11 +280,15 @@ window.Cricket3D = function (G) {
     const SHIRTS = ['#e8e4da', '#2a62d8', '#f2c230', '#1f8f4e', '#d23b4a', '#ff8a1f', '#6f7ea8', '#8f6fd0', '#18a9c9', '#f0f0f0', '#3b62c4', '#c9c1a8', '#e8e4da', '#f2c230'];
     const SKINS = ['#8d5a3b', '#b07650', '#c99872', '#e0b48f', '#6b4029'], c = new T.Color();
     const mesh = new T.InstancedMesh(geo, null, N), m = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+    const standShade = new T.Color('#526479');
     seats.forEach(([a, r, y], i) => {
       const x = Math.sin(a) * r, z = Math.cos(a) * r, k = 1.25 + Math.random() * 0.3;   // drawn large, so rows overlap and the stand looks full
       m.compose(ps.set(x, y, z), q.setFromAxisAngle(Y, Math.atan2(-x, -z)), sc.set(k, k, k)); mesh.setMatrixAt(i, m);
       c.set(SHIRTS[(Math.random() * SHIRTS.length) | 0]).multiplyScalar(0.7 + Math.random() * 0.3);
-      if(!window.CR_PLAYER_PRODUCTION?.reference)c.lerp(new T.Color('#526479'),.18);
+      if (!window.CR_PLAYER_PRODUCTION?.reference) {
+        const behindWickets = 1 - T.MathUtils.smoothstep(Math.abs(x) / r, .12, .52);
+        c.lerp(standShade, .18 + .34 * behindWickets);
+      }
       if(LOOK_PLAYER)c.lerp(new T.Color('#53616d'),.46).multiplyScalar(.75);
       c.toArray(shirtA, i * 3);
       c.set(SKINS[(Math.random() * SKINS.length) | 0]).multiplyScalar(0.95); c.toArray(skinA, i * 3);
@@ -1109,7 +1113,7 @@ window.Cricket3D = function (G) {
   // each arm is re-solved (two-bone IK) so its wrist lands where its glove needs it, and each wrist turns to match its glove.
   // A glove's fixed place on its hand bone follows from that, so the gloves ride on the hand bones and nothing is duplicated.
   const GRIP_OLD = renderQuery.get('grip') === 'old';
-  const GRIP3 = { tried: false, ready: false, side: {}, palmK: 0.5, twist: +(renderQuery.get('gtwist') || 0), handScale: 0.08, size: 1.45, cuffBend: +(renderQuery.get('cbend') ?? 0.6), align: +(renderQuery.get('galign') ?? 1e-3), alignKeep: 4e-5, cuffMax: +(renderQuery.get('cmax') ?? 0.5), elbowUp: +(renderQuery.get('gup') ?? 0.1) };   // size: the gloves are scaled up to fit this player's forearms   // the bare hand shrinks away inside its closed glove (the glove shows the hand)
+  const GRIP3 = { tried: false, ready: false, side: {}, palmK: 0.5, twist: +(renderQuery.get('gtwist') || 0), handScale: 0.08, size: 1.30, cuffBend: +(renderQuery.get('cbend') ?? 0.6), align: +(renderQuery.get('galign') ?? 1e-3), alignKeep: 4e-5, cuffMax: +(renderQuery.get('cmax') ?? 0.5), elbowUp: +(renderQuery.get('gup') ?? 0.1) };   // size: the gloves are scaled up to fit this player's forearms   // the bare hand shrinks away inside its closed glove (the glove shows the hand)
   // Soften a low-poly mesh: each corner's normal averages the faces that meet there, except across a crease (finger rolls stay distinct)
   function smoothNormals(geo, creaseDeg = 55) {
     if (geo.userData.smoothed) return; geo.userData.smoothed = true;
@@ -1235,6 +1239,103 @@ window.Cricket3D = function (G) {
       if(mirrored)offset[axis]=-offset[axis];
       return [s,offset];
     }));
+  }
+  // A round handle can turn in the gloves as the blade opens. Fit the roll
+  // around that shaft from both elbow approaches, keeping the hands together.
+  function fitBattingGrip(origin, bladeRotation, shaft, cuffs, palms, pos, rest, front, across, release, previous, dt, elbowWeight = 0) {
+    let cosine = 0, sine = 0;
+    const elbows = {};
+    for (const side of ['l', 'r']) {
+      const cuff = cuffs[side];
+      const centre = origin.clone().addScaledVector(shaft, cuff.y);
+      const shoulder = pos['upperarm_' + side];
+      const hint = shoulder.clone().addScaledVector(front, .6)
+        .addScaledVector(across, side === 'l' ? .3 : -.3);
+      hint.y -= 1;
+      if (elbowWeight) hint.lerp(pos['lowerarm_' + side], elbowWeight);
+      const elbow = elbowFor(shoulder, centre, hint,
+        rest['upperarm_' + side].distanceTo(rest['lowerarm_' + side]),
+        rest['lowerarm_' + side].distanceTo(rest['hand_' + side]));
+      elbows[side] = elbow;
+      const approach = elbow.clone().sub(centre);
+      approach.addScaledVector(shaft, -approach.dot(shaft));
+      const radial = new T.Vector3(cuff.x, 0, cuff.z).applyQuaternion(bladeRotation);
+      cosine += radial.dot(approach);
+      sine += shaft.dot(radial.cross(approach));
+    }
+    const shared = new T.Quaternion().setFromAxisAngle(shaft, Math.atan2(sine, cosine)).multiply(bladeRotation);
+    // Transport the last grip onto the current shaft before limiting roll.
+    // Swing and impact follow the blade immediately, even on a dropped frame.
+    if (previous && dt >= 0 && dt < .18) {
+      const oldAxis = new T.Vector3(0,1,0).applyQuaternion(previous);
+      const transported = new T.Quaternion().setFromUnitVectors(oldAxis,shaft).multiply(previous);
+      const angle = transported.angleTo(shared);
+      if (angle > dt * 18) shared.copy(transported.slerp(shared, dt * 18 / angle));
+    }
+    const grip = {shared};
+    const inverseBlade = bladeRotation.clone().invert();
+    for (const side of ['l','r']) {
+      const cuff = cuffs[side], rotation = shared.clone();
+      if (release) rotation.slerp(bladeRotation, release);
+      const palm = palms[side].applyQuaternion(rotation);
+      const toCuff = cuff.applyQuaternion(rotation).sub(palm);
+      const toElbow = elbows[side].clone().sub(origin).sub(palm).normalize();
+      const flex = new T.Quaternion().setFromUnitVectors(toCuff.clone().normalize(), toElbow);
+      const angle = 2 * Math.acos(Math.min(1, Math.abs(flex.w)));
+      flex.slerp(new T.Quaternion(), 1 - (1-release) * Math.min(GRIP3.cuffBend, GRIP3.cuffMax / Math.max(angle, .0001)));
+      cuff.applyQuaternion(flex).add(palm).applyQuaternion(inverseBlade);
+      grip[side] = {rotation, palm, flex, elbow:elbows[side]};
+    }
+    return grip;
+  }
+  // Only adjust an elbow when its forearm passes through the blade or its
+  // partner. Search on the elbow circle so neither wrist leaves its cuff.
+  function clearGripElbows(pos, origin, rotation) {
+    const inverse = rotation.clone().invert();
+    const local = name => pos[name].clone().sub(origin).applyQuaternion(inverse);
+    const arms = ['l','r'].map(side => {
+      const shoulder = local('upperarm_' + side), elbow = local('lowerarm_' + side), wrist = local('hand_' + side);
+      const axis = wrist.clone().sub(shoulder).normalize();
+      const centre = shoulder.clone().addScaledVector(axis, elbow.clone().sub(shoulder).dot(axis));
+      return {side, wrist, elbow, axis, centre, radial:elbow.clone().sub(centre)};
+    });
+    const point = new T.Vector3(), near = new T.Vector3(), otherLine = new T.Line3();
+    function overlap(elbow, wrist, other) {
+      otherLine.set(other.elbow, other.wrist);
+      let depth = 0;
+      for (let i=0; i<=12; i++) {
+        point.lerpVectors(elbow, wrist, i/12);
+        otherLine.closestPointToPoint(point,true,near);
+        depth = Math.max(depth, .073-point.distanceTo(near), .048-bladeEnvelope.distanceToPoint(point));
+      }
+      return depth;
+    }
+    const candidate = new T.Vector3();
+    for (const [i,arm] of arms.entries()) {
+      const other = arms[1-i], at = angle => candidate.copy(arm.radial).applyAxisAngle(arm.axis,angle).add(arm.centre);
+      let best = overlap(arm.elbow,arm.wrist,other), bestAngle = 0;
+      if (best < .0001) continue;
+      for (let step=1;step<=12 && best>.0001;step++) {
+        for (const sign of [-1,1]) {
+          const angle = sign*step*.14, depth = overlap(at(angle),arm.wrist,other);
+          if (depth < best) { best = depth; bestAngle = angle; }
+        }
+      }
+      if (bestAngle) {
+        // Refine the first clear angle to avoid a step as contact begins.
+        if (best < .0001) {
+          let lo = Math.max(0,Math.abs(bestAngle)-.14), hi = Math.abs(bestAngle);
+          const sign = Math.sign(bestAngle);
+          for (let n=0;n<7;n++) {
+            const mid = (lo+hi)/2;
+            if (overlap(at(sign*mid),arm.wrist,other)>.0001) lo=mid; else hi=mid;
+          }
+          bestAngle=sign*hi;
+        }
+        arm.elbow.copy(at(bestAngle));
+        pos['lowerarm_'+arm.side].copy(arm.elbow).applyQuaternion(rotation).add(origin);
+      }
+    }
   }
   // Rendering constraints only: gameplay contact/scoring still use people().
   // Project the blade outside body/equipment capsules, then the two cuffs into
@@ -1507,6 +1608,7 @@ window.Cricket3D = function (G) {
       // the two-handed grip: the bat from the game's pose, the wrists moved to the gloves' anchors and the elbows re-solved
       this.armFit = {}; this.bat3 = null; this.gripResidual = null; this.gloveMir = false; let gripQ = null;
       const G3 = GRIP3.ready && this.gripG && pr.bat;
+      if (!G3 || pr.bat.carry) this.battingGrip = null;
       if (G3 && !pr.bat.carry) {
         const bh = A(pr.bat.hands), bt = A(pr.bat.tip), Y = bh.clone().sub(bt).normalize();     // bat +Y: from the blade to the handle
         // Retain a width axis through the swing. Rebuilding from a fixed face
@@ -1524,22 +1626,42 @@ window.Cricket3D = function (G) {
         const mid = mx3(GRIP3.side.l.anchor.clone().add(GRIP3.side.r.anchor).multiplyScalar(0.5));
         const O = bh.clone().sub(mid.applyQuaternion(Bq));                                           // the grip's middle where the game holds the bat
         const authoredO=O.clone(),cuffs=gripCuffs(mir,ax);
+        const palms = Object.fromEntries(['l','r'].map(s => [s, mx3(GRIP3.side[role(s)].anchor)]));
+        const time = G.poseTime, previous = this.battingGrip;
+        const continuous = previous && previous.sequence === G.poseSequence &&
+          previous.pid === pr.pid && previous.mirrored === mir;
+        const fittedGrip = fitBattingGrip(O, Bq, Y, cuffs, palms, pos, r, fwd, side, pr.bat.release || 0,
+          continuous ? previous.rotation : null, continuous ? time-previous.time : 0, pr.bat.elbowWeight);
+        this.battingGrip = {rotation:fittedGrip.shared, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
         clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,['l','r'],cuffs);
         this.bat3 = { O, Bq, authoredO }; gripQ = {}; this.gripResidual = {};
         for (const s of ['l', 'r']) {
-          const S3 = GRIP3.side[role(s)];
-          const wrist = cuffs[s].clone().applyQuaternion(Bq).add(O), palm = mx3(S3.anchor).applyQuaternion(Bq).add(O);
+          const {rotation: gloveRotation, palm, flex} = fittedGrip[s];
+          const wrist = cuffs[s].clone().applyQuaternion(Bq).add(O);
+          palm.add(O);
           const sh = pos['upperarm_' + s], L1 = r['lowerarm_' + s].distanceTo(r['upperarm_' + s]), L2 = r['hand_' + s].distanceTo(r['lowerarm_' + s]);
           if(PRODUCTION?.audit)this.armFit[s]={shoulder:sh.toArray(),wrist:wrist.toArray(),elbow:pos['lowerarm_'+s].toArray(),L1,L2,O:O.toArray(),Bq:Bq.toArray(),palm:palm.toArray(),front:fwd.toArray(),outward:side.clone().multiplyScalar(s==='l'?1:-1).toArray(),guard:pr.bat.guardWeight||0};
-          pos['lowerarm_' + s] = elbowForBat(sh, wrist, pos['lowerarm_' + s], L1, L2, O, Bq, palm, {direction:fwd,outward:side.clone().multiplyScalar(s==='l'?1:-1),weight:1});
+          // Bend from the chest-side pole towards the opening of the cuff.
+          // Rotate only about shoulder-to-wrist, preserving both arm lengths.
+          const elbow = pr.bat.elbowWeight ? elbowFor(sh, wrist, fittedGrip[s].elbow, L1, L2)
+            : elbowForBat(sh, wrist, pos['lowerarm_' + s], L1, L2, O, Bq, palm,
+            {direction:fwd, outward:side.clone().multiplyScalar(s==='l'?1:-1), weight:1});
+          const axis = wrist.clone().sub(sh).normalize();
+          const radial = elbow.clone().sub(sh);
+          radial.addScaledVector(axis, -radial.dot(axis));
+          const centre = elbow.clone().sub(radial);
+          const open = wrist.clone().sub(palm).normalize();
+          const turn = axis.dot(v4.crossVectors(radial, open)) / Math.max(.035, radial.length());
+          pos['lowerarm_' + s] = radial.applyAxisAngle(axis, 1.25 * turn * (1 - (pr.bat.elbowWeight || 0))).add(centre);
           pos['hand_' + s] = pos['lowerarm_' + s].clone().add(v1.subVectors(wrist, pos['lowerarm_' + s]).normalize().multiplyScalar(L2));
           this.gripResidual[s] = pos['hand_' + s].distanceTo(wrist);
           // the (hidden, shrunk) hand points from the wrist into the glove, knuckles along the handle
           const knuck = new T.Vector3(0, -1, 0).applyQuaternion(Bq);
           gripQ[s] = new T.Quaternion().setFromRotationMatrix(frame(v1.subVectors(palm, pos['hand_' + s]).clone(), knuck, m4a).multiply(rig.grip[s].rest.clone().transpose()));
           pos['handTip_' + s] = pos['hand_' + s].clone().add(v1.subVectors(palm, pos['hand_' + s]).multiplyScalar(2));
-          this['glovePose_' + s] = { p: palm, q: Bq };
+          this['glovePose_' + s] = { p: palm, q: gloveRotation, flex };
         }
+        clearGripElbows(pos, O, Bq);
         hint.poleL = pole(pos.upperarm_l, pos.lowerarm_l, pos.hand_l, fwd); hint.poleR = pole(pos.upperarm_r, pos.lowerarm_r, pos.hand_r, fwd);
       }
       if(G3 && pr.bat.carry) {
@@ -1572,15 +1694,15 @@ window.Cricket3D = function (G) {
         }
         const wristTarget = pos['hand_'+s].clone();
         const shoulder = pos['upperarm_'+s];
-        const walkWeight = pr.bat.walkoff ? blendWidth : 0;
-        if (walkWeight > 0) {
+        const carryPoseWeight = pr.bat.walkoff || pr.bat.running ? blendWidth : 0;
+        if (carryPoseWeight > 0) {
           const armLength = r['upperarm_'+s].distanceTo(r['lowerarm_'+s]) + r['lowerarm_'+s].distanceTo(r['hand_'+s]);
           // Retarget the sampled elbow bend to the model's arm length.
           const elbow = pos['lowerarm_'+s], hand = A(j['hand'+s.toUpperCase()]);
           const span = shoulder.distanceTo(elbow) + elbow.distanceTo(hand);
           const extension = Math.min(.998, shoulder.distanceTo(hand) / Math.max(span, 1e-6));
           const relaxed = wristTarget.clone().sub(shoulder).setLength(armLength * extension).add(shoulder);
-          wristTarget.lerp(relaxed, walkWeight);
+          wristTarget.lerp(relaxed, carryPoseWeight);
         }
         const O=wristTarget.sub(S3.cuffB.clone().applyQuaternion(Bq));
         // A lowered bat hangs from the top of the handle in either hand.
@@ -1592,18 +1714,18 @@ window.Cricket3D = function (G) {
         const cuff = S3.cuffB.clone(), anchor = S3.anchor.clone();
         cuff.y += slide; anchor.y += slide;
         O.addScaledVector(Y, -slide);
-        clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,[s],{[s]:cuff}, .985 + .013 * walkWeight);
+        clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,[s],{[s]:cuff}, .985 + .013 * carryPoseWeight);
         const wrist=cuff.applyQuaternion(Bq).add(O),palm=anchor.applyQuaternion(Bq).add(O),sh=pos['upperarm_'+s];
         const L1=r['lowerarm_'+s].distanceTo(r['upperarm_'+s]),L2=r['hand_'+s].distanceTo(r['lowerarm_'+s]);
         // A hanging bat follows the walking elbow. Fitting the elbow to the
         // rotating glove again can sweep it sideways during each step.
         const sampledElbow = pos['lowerarm_'+s];
         let bend = sampledElbow;
-        if (walkWeight < 1) {
+        if (carryPoseWeight < 1) {
           bend = elbowForBat(sh,wrist,sampledElbow,L1,L2,O,Bq,palm);
-          if (walkWeight > 0) bend.lerp(sampledElbow,walkWeight);
+          if (carryPoseWeight > 0) bend.lerp(sampledElbow,carryPoseWeight);
         }
-        pos['lowerarm_'+s] = walkWeight > 0 ? elbowFor(sh,wrist,bend,L1,L2) : bend;
+        pos['lowerarm_'+s] = carryPoseWeight > 0 ? elbowFor(sh,wrist,bend,L1,L2) : bend;
         pos['hand_'+s]=pos['lowerarm_'+s].clone().add(wrist.clone().sub(pos['lowerarm_'+s]).normalize().multiplyScalar(L2));
         pos['handTip_'+s]=pos['hand_'+s].clone().add(palm.clone().sub(pos['hand_'+s]).multiplyScalar(2));
         gripQ={[s]:new T.Quaternion().setFromRotationMatrix(frame(palm.clone().sub(pos['hand_'+s]),new T.Vector3(0,-1,0).applyQuaternion(Bq),new T.Matrix4()).multiply(rig.grip[s].rest.clone().transpose()))};
@@ -1662,7 +1784,9 @@ window.Cricket3D = function (G) {
               (this.lastHand || (this.lastHand = {}))[s] = Math.acos(Math.min(1, Math.max(-1, dg.dot(df)))) * 180 / Math.PI;
               const tgt = v4.copy(dg).lerp(df, GRIP3.cuffBend).normalize(); qa.setFromUnitVectors(dg, tgt);
               const ang = 2 * Math.acos(Math.min(1, Math.abs(qa.w))), cap = GRIP3.cuffMax; if (ang > cap) qa.slerp(qb.identity(), 1 - cap / ang);   // never so far it leaves the glove
-              m4b.makeTranslation(-hp.x, -hp.y, -hp.z); m4a.makeRotationFromQuaternion(qa).premultiply(m4b.clone().invert()).multiply(m4b);
+              // On a two-handed shot IK already uses the bent cuff centre.
+              const pivot = gp.flex ? gp.p : hp;
+              m4b.makeTranslation(-pivot.x, -pivot.y, -pivot.z); m4a.makeRotationFromQuaternion(gp.flex || qa).premultiply(m4b.clone().invert()).multiply(m4b);
               gc.matrix.multiplyMatrices(m4a, o.matrix); gc.matrixWorldNeedsUpdate = true; } }
           const bridge = this.cuffBridge[s];
           if (bridge) {

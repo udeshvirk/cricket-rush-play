@@ -124,21 +124,22 @@
     // The toe is about .72m from the hands; retain the middle on higher balls.
     const contactAlong=clamp(.72-(target[1]-.045)/-bd[1],.48,.70);
     const h=add(target,scale(bd,-contactAlong));
-    const pelvis=[mix(start.pel[0],fr[0],.7),.71-low*.5,1.0-.12*Math.max(0,(-angle-45)/55)];   // into the front knee
-    const contact={...start,fr,pel:pelvis,hy:p[3],sy:p[4],lean:29+low*50,side:4,h,bd,...(start.bk?{bk:add(start.bk,[0,0,.06])}:{}),
-      kpL:[dx*.65-.10,0,1],...(start.kpR?{kpR:[-.85,-.12,.5]}:{}),rearFootPitch:.5};   // the back knee softens toward the pitch, up on the back toe
+    // In the filmed ground drive the hips dip and the rear heel lifts just after contact.
+    const pelvis=[mix(start.pel[0],fr[0],.76),.795-low*.80,1.0-.12*Math.max(0,(-angle-45)/55)];   // into the front knee
+    const contact={...start,fr,pel:pelvis,hy:p[3],sy:p[4],lean:29+low*50,side:4,h,bd,
+      kpL:[dx*.65-.10,0,1],...(start.kpR?{kpR:[-.85,-.12,.5]}:{}),rearFootPitch:.18};   // the back knee softens toward the pitch, up on the back toe
     const load={...start,pel:add(start.pel,[0,-.015,.025]),hy:start.hy+6,sy:start.sy-5,
       h:add(start.h,[.01,.025,-.025]),bd:slerp(unit(start.bd),unit([-.4,.76,-.51]),.3)};
     const slot={...blend(start,contact,.65),hy:mix(start.hy,contact.hy,.85),sy:mix(start.sy,contact.sy,.45),
       h:[mix(start.h[0],h[0],.7),h[1]+.1,h[2]-.12],bd:unit([-.18+dx*.12,-.32,-.92])};
-    const through={...contact,pel:add(pelvis,[0,.005,.05]),hy:p[3]+12,sy:p[4]+12,lean:22+low*30,side:5,
-      h:add(h,[dx*.16,.035,dz*.20]),bd:unit([dx*.55-.04,-.65,.75*dz]),rearFootPitch:.55};
-    const extension={...contact,pel:add(pelvis,[0,loft?.04:.015,.08]),hy:p[3]+22,sy:p[4]+28,lean:loft?14:19,side:loft?2:5,
+    const through={...contact,pel:add(pelvis,[0,-.035,.05]),hy:p[3]+12,sy:p[4]+12,lean:22+low*30,side:5,
+      h:add(h,[dx*.16,.035,dz*.20]),bd:unit([dx*.55-.04,-.65,.75*dz]),rearFootPitch:.42};
+    const extension={...contact,pel:add(pelvis,[0,loft?.04:-.012,.08]),hy:p[3]+22,sy:p[4]+28,lean:loft?14:19,side:loft?2:5,
       h:add(h,[dx*.24,.18+(loft?.15:0),.30*dz]),bd:unit([dx*.9-.04,loft?.4:.12,.96*dz]),rearFootPitch:.58};
     // along the ground the drive is checked: the bat stops pointing up in front, at the shoulders; lofted, it goes right through
     const height=loft?Math.max(1.60,p[5]+.15):p[5]-.1;
     // weight stays on the bent front knee, head and front shoulder over it (a lofted drive comes up taller)
-    const finish={...contact,pel:[pelvis[0]+.015,loft?.83:.75,1.04-.12*Math.max(0,(-angle-45)/55)],
+    const finish={...contact,pel:[pelvis[0]+.015,loft?.83:.79,1.04-.12*Math.max(0,(-angle-45)/55)],
       hy:p[3]+30,sy:p[6],lean:loft?10:16,side:loft?2:5,rearFootPitch:.38,
       // hands up beside the head on its off side, not in front of the face (it hid the face from the bowler's end)
       h:[pelvis[0]-.24+dx*.18,height,1.08-.1*Math.abs(dx)],
@@ -510,11 +511,11 @@
     // Keep the head over a quiet base. A forward block commits the front knee;
     // the back-foot block draws that foot in and sits the hips slightly back.
     const contact={...start,
-      fr:back?[clamp(.50+shift*.35,.34,.68),0,.91]:push?[clamp(.48+shift*.45,.30,.72),0,1.34]:[clamp(.50+shift*.4,.30,.70),0,1.23],
+      fr:back?[clamp(.50+shift*.35,.34,.68),0,.91]:push?[clamp(.48+shift*.45,.30,.72),0,1.34]:[clamp(.50+shift*.4,.30,.70),0,1.17],
       bk:back?[.59+shift*.25,0,.38]:start.bk.slice(),
-      pel:back?[mix(.34,.54,backTall)+shift*.6,mix(.85,.90,backTall)-.04*low+.035*high,mix(.85,.55+.18*high,backTall)]:push?[.43+shift*.5,.79-.065*low,1.01]:[.35+shift*.7,.83-.045*low,1.0],
+      pel:back?[mix(.34,.54,backTall)+shift*.6,mix(.85,.90,backTall)-.04*low+.035*high,mix(.85,.55+.18*high,backTall)]:push?[.43+shift*.5,.79-.065*low,1.01]:[.35+shift*.7,.83-.045*low,.96],
       hy:back?-80:-77,sy:back?-84:-80,lean:back?12+low*4:push?19+low*4:18+low*4,side:2,h,bd,
-      kpL:back?[-.72,0,.58]:[-.38,0,.92],kpR:[-1,0,.08],rearFootPitch:back?0:.08,batRoll:0};
+      kpL:back?[-.72,0,.58]:[-.38,0,.92],kpR:[-1,0,.08],rearFootPitch:back?0:push?.08:.22,batRoll:0};
     const slot={...contact,hy:contact.hy-2,sy:contact.sy-3,
       h:add(h,[-.012,.055,-.035]),bd:slerp(unit([-.12,-.7,-.7]),bd,.62)};
     const start0={...start,batRoll:0},load=between(start0,slot,.14),mid=between(start0,slot,.53);
@@ -530,7 +531,8 @@
       :{...soft,h:add(h,[0,-.012,-.02]),sy:contact.sy+2};
     const settle=push?{...finish,sy:-64,h:add(finish.h,[dx*.025,-.01,.025])}:soft;
     return [[0,start0],[impact*.25,load],[impact*.5,mid],[impact*.75,slot],[impact,contact],
-      [impact+.065,soft],[impact+(push?.24:.16),finish],[impact+.62,settle],[impact+1.3,{...stance,batRoll:0}]];
+      [impact+.065,soft],[impact+(push?.24:.16),finish],[impact+.62,settle],
+      [impact+(back||push?1.3:.90),{...stance,batRoll:0}]];
   }
   const fdefKeys=args=>defenceKeys(args),bdefKeys=args=>defenceKeys(args,true),pushKeys=args=>defenceKeys(args,false,true);
   // Gayle six, behind-bowler replay in mc/v4/fBIqzpkaIy8.mp4 (25 fps).
