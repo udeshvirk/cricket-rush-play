@@ -250,6 +250,8 @@
   .myp-row .btn { padding:8px 12px; font-size:12px; }
   .myp-empty { color:var(--muted); font-size:14px; padding:6px 0; }
   @media (max-width:520px) { .myp-row { grid-template-columns:48px 1fr; } .myp-row .myp-face { width:48px; } .myp-row .acts { grid-column:1 / -1; } }
+  .myp-face[data-portrait] { display:flex; align-items:flex-end; justify-content:center; padding:0; overflow:hidden; }
+  .myp-face[data-portrait] span { width:100%; background:#09151ed9; color:white; font:600 .75rem/1.5 system-ui,sans-serif; }
   .myp-face.on { border-color:var(--amber); box-shadow:0 0 0 2px rgba(255,176,46,.35); }
   .chal-name { display:flex; flex-direction:column; gap:6px; max-width:320px; }
   #chalBtns .btn { flex:1; }
@@ -1197,6 +1199,7 @@
 <script src="vendor/postprocessing.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
+<script src="vendor/original-player-faces.js"></script>
 <script async src="vendor/player-rb.js"></script>
 <script async src="vendor/equipment-model.js"></script>
 <script async src="vendor/grip-model.js"></script>
@@ -1357,6 +1360,18 @@ for (const t of TEAMS) {
 // worse he bowls; a player who doesn't bowl just bats. His key starts 'myp:' so his batting style is his own and no names file
 // renames him. The 3D view takes his face, skin tone and shirt number from him (face, num). Change him and the game reloads.
 const MYP_KEY = 'cricket-rush-myplayer', MYP_BUDGET = 150, MYP_MAX = 90, MYP_MIN = 10, MYP_FACES = 17;
+const selectableFaces = [0,1,3,4,5,6,8,10,11,12,14,15,16];
+const replacementFace = {2: 1, 7: 6, 9: 5, 13: 10};
+const portraitPresets = window.CR_ORIGINAL_PLAYER_FACES || {};
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  fetch('.local-player-avatars.json', {cache:'no-store'}).then(r => r.ok ? r.json() : {}).then(local => {
+    for (const [id, preset] of Object.entries(local)) {
+      if (id.startsWith('local-') && preset.thumb?.startsWith('data:image/jpeg;base64,')) portraitPresets[id] = preset;
+    }
+    if (mypForm && !$('myplayer').hidden) renderMyp();
+    if (!$('myplayers').hidden) renderMypList();
+  }).catch(() => {});
+}
 const mypClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));   // (clamp is defined further down)
 const MYP_TONES = [{ name: 'Light', v: 1 }, { name: 'Medium', v: 0.85 }, { name: 'Brown', v: 0.68 }, { name: 'Dark', v: 0.52 }];
 function mypRatings(m) {
@@ -1367,8 +1382,9 @@ function mypClean(m) {
   if (!m || typeof m !== 'object') return null;
   const name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 18), t = TEAMS.find(t => t.id === m.team);
   if (!name || !t || !(m.slot >= 0 && m.slot < t.players.length)) return null;
-  return { name, team: t.id, slot: m.slot | 0, left: !!m.left, type: ['F', 'M', 'O', 'L'].includes(m.type) ? m.type : '',
-           bat: Math.round(mypClamp(+m.bat || 60, MYP_MIN, MYP_MAX)), face: mypClamp(m.face | 0, 0, MYP_FACES - 1),
+  return { name, team: t.id, slot: m.slot | 0,
+           ...(typeof m.portraitId === 'string' ? {portraitId:m.portraitId} : {}), left: !!m.left, type: ['F', 'M', 'O', 'L'].includes(m.type) ? m.type : '',
+           bat: Math.round(mypClamp(+m.bat || 60, MYP_MIN, MYP_MAX)), face: replacementFace[m.face | 0] ?? mypClamp(m.face | 0, 0, MYP_FACES - 1),
            tone: mypClamp(m.tone | 0, 0, MYP_TONES.length - 1), num: mypClamp(m.num | 0, 1, 99),
            ...(mypPhotoOk(m.photo) ? { photo: m.photo, photo3d: m.photo3d !== false,
              ...(typeof m.lm === 'string' && /^[\d,]+$/.test(m.lm) && m.lm.length < 8000 ? { lm: m.lm } : {}),
@@ -1388,7 +1404,7 @@ for (const m of MYPS) {
   const t = TEAMS.find(t => t.id === m.team), r = mypRatings(m);
   (t.mypOrig || (t.mypOrig = {}))[m.slot] = t.players[m.slot]; m.replaced = t.players[m.slot].name;
   t.players[m.slot] = { key: 'myp:' + m.name, name: m.name, ...r, type: m.type, left: m.left || /[?&]lefty=1/.test(location.search),
-                        mine: true, face: [m.face, MYP_TONES[m.tone].v], num: m.num, ...(m.photo ? { photo: m.photo, photo3d: m.photo3d, lm: m.lm, hair: m.hair, shape: m.shape } : {}) };
+                        mine: true, portraitId: m.portraitId, face: [m.face, MYP_TONES[m.tone].v], num: m.num, ...(m.photo ? { photo: m.photo, photo3d: m.photo3d, lm: m.lm, hair: m.hair, shape: m.shape } : {}) };
 }
 // photos decoded early, so the 3D view can put one on a face from his first frame (render3d.js photoFace)
 window.CR_PHOTO_IMGS = new Map(MYPS.filter(m => m.photo && m.photo3d).map(m => { const im = new Image(); im.src = m.photo; return [m.photo, im]; }));
@@ -2998,7 +3014,7 @@ const mypOrig = (t, k) => (t.mypOrig && t.mypOrig[k]) || t.players[k];   // the 
 const mypTakenBy = (team, slot) => MYPS.findIndex((m, i) => i !== mypEdit && m.team === team && m.slot === slot);
 const mypDesc = m => { const t = TEAMS.find(t => t.id === m.team), r = mypRatings(m);
   return t.name + ' · in place of ' + m.replaced + ' · bat ' + r.bat + (m.type ? ' · ' + BOWL_TYPES[m.type].name.toLowerCase() + ' ' + r.bowl : ''); };
-const mypThumb = m => m.photo ? '<img class="myp-photo" alt="" src="' + m.photo + '">' : '<span class="myp-face" aria-hidden="true" style="background-position:' + (m.face * 100 / (MYP_FACES - 1)) + '% 0;filter:url(#tone' + m.tone + ')"></span>';
+const mypThumb = m => !m.photo && portraitPresets[m.portraitId]?.thumb ? '<img class="myp-photo" alt="" src="' + esc(portraitPresets[m.portraitId].thumb) + '">' : m.photo ? '<img class="myp-photo" alt="" src="' + m.photo + '">' : '<span class="myp-face" aria-hidden="true" style="background-position:' + (m.face * 100 / (MYP_FACES - 1)) + '% 0;filter:url(#tone' + m.tone + ')"></span>';
 function showMyp() {
   $('mypStatus').textContent = MYPS.length ? (MYPS.length === 1 ? MYPS[0].name + ' plays for ' + TEAMS.find(t => t.id === MYPS[0].team).name + '.' : MYPS.length + ' of your players are in teams.') + ' Only on this device.'
     : 'Make your own players and put them in any team.';
@@ -3040,8 +3056,24 @@ function renderMyp() {
   $('mypSkill').value = mypRatings(f).bat;
   $('mypSkillLbl').textContent = f.type ? 'Batting and bowling' : 'Batting';
   mypSkillText();
-  $('mypFaces').innerHTML = Array.from({ length: MYP_FACES }, (_, i) => '<button type="button" class="myp-face' + (i === f.face ? ' on' : '') + '" data-i="' + i +
-    '" role="radio" aria-checked="' + (i === f.face) + '" aria-label="Face ' + (i + 1) + '" style="background-position:' + (i * 100 / (MYP_FACES - 1)) + '% 0;filter:url(#tone' + f.tone + ')"></button>').join('');
+  $('mypFaces').innerHTML = selectableFaces.map(i => '<button type="button" class="myp-face' + (!f.portraitId && i === f.face ? ' on' : '') + '" data-i="' + i +
+    '" role="radio" aria-checked="' + (!f.portraitId && i === f.face) + '" aria-label="Face ' + (i + 1) + '" style="background-position:' + (i * 100 / (MYP_FACES - 1)) + '% 0;filter:url(#tone' + f.tone + ')"></button>').join('');
+  for (const [id, preset] of Object.entries(portraitPresets)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'myp-face' + (f.portraitId === id ? ' on' : '');
+    button.dataset.portrait = id;
+    button.setAttribute('role','radio');
+    button.setAttribute('aria-checked',String(f.portraitId === id));
+    button.setAttribute('aria-label',preset.label);
+    button.title = preset.label;
+    const label = document.createElement('span');
+    label.textContent = preset.label;
+    button.appendChild(label);
+    button.style.backgroundImage = 'url(' + preset.thumb + ')';
+    button.style.backgroundSize = 'cover';
+    $('mypFaces').appendChild(button);
+  }
   optButtons('mypTone', MYP_TONES.map(x => ({ html: x.name })), (it, k) => k === f.tone, (it, k) => { f.tone = k; renderMyp(); });
   $('mypNum').value = f.num;
   $('mypRemove').hidden = mypEdit < 0;
@@ -3049,9 +3081,9 @@ function renderMyp() {
   $('mypPhotoDel').hidden = !f.photo; $('mypPhotoAdd').textContent = f.photo ? 'Change photo' : 'Add photo';
   $('mypPhoto3dRow').hidden = !f.photo;
   $('mypPreview').hidden = !(R3D && R3D.active()) || !!M;   // (not from a paused match: the picture there is frozen)
-  $('mypTone').parentElement.hidden = !!(f.photo && f.photo3d !== false);   // the photo brings its own skin colour
-  optButtons('mypPhoto3d', [{ v: true, html: 'Photo face' }, { v: false, html: 'Cards only' }], it => it.v === (f.photo3d !== false), it => { f.photo3d = it.v; renderMyp(); });
-  $('mypFaceNote').textContent = f.photo && f.photo3d !== false ? 'hair, ears and head shape (your photo is the face)' : 'hair and head shape';
+  $('mypTone').parentElement.hidden = !!f.portraitId || !!(f.photo && f.photo3d !== false);   // the photo brings its own skin colour
+  optButtons('mypPhoto3d', [{ v: true, html: 'Photo face' }, { v: false, html: 'Cards only' }], it => it.v === (f.photo3d !== false), it => { f.photo3d = it.v; if (it.v) delete f.portraitId; renderMyp(); });
+  $('mypFaceNote').textContent = f.portraitId && portraitPresets[f.portraitId] ? portraitPresets[f.portraitId].label : f.photo && f.photo3d !== false ? 'hair, ears and head shape (your photo is the face)' : 'hair and head shape';
 }
 // The photo editor: the picture is moved (drag), zoomed (slider, pinch or wheel) and tilted under a fixed guide, and the square
 // under it is kept (MYP_GUIDE.size px, JPEG). The guide puts the eyes and mouth at the same places every time, so the 3D view can
@@ -3122,7 +3154,8 @@ function fitPhoto(img, pts) {
   const wid = Math.hypot(Q(454)[0] - Q(234)[0], Q(454)[1] - Q(234)[1]) / fhN, rr = wid / MYP_FIT.ratio, shape = [Math.max(0.9, Math.min(1.1, 1 + (rr - 1) * 0.7)), Math.max(0.9, Math.min(1.1, 1 - (rr - 1) * 0.5))].map(v => +v.toFixed(3));
   // closest hair, with a beard where he has one
   let best = 0, bestD = 1e9;
-  MYP_HAIR.forEach((h, i) => { if (hair && i === 13) return;   // (13 is balding: only when no hair shows)
+  selectableFaces.forEach(i => {
+    const h = MYP_HAIR[i];
     const dd = (hair ? Math.hypot(h[0] - hair[0], h[1] - hair[1], h[2] - hair[2]) : 0) + 60 * Math.abs((MYP_BEARD[i] || 0) - beard); if (dd < bestD) { bestD = dd; best = i; } });
   let q2 = 0.88, url = cv.toDataURL('image/jpeg', q2); while (url.length > 160000 && q2 > 0.5) url = cv.toDataURL('image/jpeg', q2 -= 0.08);
   return { photo: url, lm, hair, beard: +beard.toFixed(2), chin: +(chinL / Math.max(1, cheek)).toFixed(2), yaw: +yaw.toFixed(3), shape, face: best };
@@ -3138,6 +3171,7 @@ function mypCropOpen(file) {
     $('mypPhotoAdd').disabled = false;
     if (fit) {
       URL.revokeObjectURL(url); window.CR_LASTFIT = { hair: fit.hair, beard: fit.beard, chin: fit.chin, shape: fit.shape, face: fit.face };   // (tests)
+      delete mypForm.portraitId;
       Object.assign(mypForm, { photo: fit.photo, lm: fit.lm, shape: fit.shape, face: fit.face, photo3d: true }); if (fit.hair) mypForm.hair = fit.hair; else delete mypForm.hair;
       msg.textContent = 'Face found. His hair and head are picked to match: change the face below if you like. Tap See him in 3D.' +
         (Math.abs(fit.yaw) > MYP_FIT.yaw ? ' Your head is turned a little in this photo: one looking straight at the camera will look better.' : '');
@@ -3178,7 +3212,7 @@ $('mypCropCancel').addEventListener('click', mypCropClose);
 $('mypCropOk').addEventListener('click', () => {
   mypCropDraw(); let q = 0.86, url = $('mypCropCv').toDataURL('image/jpeg', q);
   while (url.length > 120000 && q > 0.5) url = $('mypCropCv').toDataURL('image/jpeg', q -= 0.08);
-  mypForm.photo = url; delete mypForm.lm; delete mypForm.hair; delete mypForm.shape; if (mypForm.photo3d === undefined) mypForm.photo3d = true; mypCropClose(); renderMyp();
+  mypForm.photo = url; delete mypForm.lm; delete mypForm.hair; delete mypForm.shape; if (mypForm.photo3d === undefined) mypForm.photo3d = true; if (mypForm.photo3d) delete mypForm.portraitId; mypCropClose(); renderMyp();
 });
 // "See him in 3D" (My player): the player as he is in the form, alone in the middle of the ground, bare-headed, the camera
 // circling his face slowly (or the whole of him). Drawn by the 3D view from pr.own (render3d.js ownOf), so it needs no match.
@@ -3199,7 +3233,7 @@ function previewCam() {
 }
 function mypPreviewOpen() {
   const f = mypForm, name = ($('mypName').value || '').trim() || 'Your player';
-  mypPrev = { t0: clock, whole: false, own: { name, num: f.num, mine: true, face: [f.face, MYP_TONES[f.tone].v], ...(f.photo ? { photo: f.photo, photo3d: f.photo3d !== false, lm: f.lm, hair: f.hair, shape: f.shape } : {}) } };
+  mypPrev = { t0: clock, whole: false, own: { name, num: f.num, mine: true, portraitId: f.portraitId, face: [f.face, MYP_TONES[f.tone].v], ...(f.photo ? { photo: f.photo, photo3d: f.photo3d !== false, lm: f.lm, hair: f.hair, shape: f.shape } : {}) } };
   if (f.photo) { window.CR_PHOTO_IMGS = window.CR_PHOTO_IMGS || new Map(); if (!window.CR_PHOTO_IMGS.has(f.photo)) { const im = new Image(); im.src = f.photo; window.CR_PHOTO_IMGS.set(f.photo, im); } }
   $('mypViewName').textContent = name + ' #' + f.num; $('mypViewZoom').textContent = 'Whole player';
   showScreen('mypview');
@@ -3229,7 +3263,15 @@ $('mypList').addEventListener('click', e => { const b = e.target.closest('button
 $('mypBack').addEventListener('click', () => openMypList());
 $('mypName').addEventListener('input', () => { mypForm.name = $('mypName').value; });
 $('mypSkill').addEventListener('input', () => { mypForm.bat = +$('mypSkill').value; mypSkillText(); });
-$('mypFaces').addEventListener('click', e => { const b = e.target.closest('.myp-face'); if (b) { mypForm.face = +b.dataset.i; renderMyp(); } });
+$('mypFaces').addEventListener('click', e => { const b = e.target.closest('.myp-face'); if (!b) return;
+  if (b.dataset.portrait) {
+    mypForm.portraitId = b.dataset.portrait;
+    if (mypForm.photo) mypForm.photo3d = false;
+  } else {
+    delete mypForm.portraitId;
+    mypForm.face = +b.dataset.i;
+  }
+  renderMyp(); });
 $('mypNum').addEventListener('input', () => { mypForm.num = +$('mypNum').value; });
 $('mypSave').addEventListener('click', () => {
   const m = mypClean({ ...mypForm, name: $('mypName').value, num: +$('mypNum').value || 0 });
@@ -6131,7 +6173,7 @@ function tossPeople() {
       j.elR = ik(j.shR, j.handR, UPARM * sy, FOREARM * sy, [-.34, -.8, .51]);
     }
     const p = M.teams[k].players[0];
-    list.push({ j, at: pos, team: k ? 'bowl' : 'bat', bare: true, faceKey: k, pid: p ? p.key || p.name : 'captain' + k, look: lookAt(j.head, t >= 0 && coin ? coin.pos : null) });
+    list.push({ j, at: pos, team: k ? 'bowl' : 'bat', bare: true, pid: p ? p.key || p.name : 'captain' + k, look: lookAt(j.head, t >= 0 && coin ? coin.pos : null) });
   }
   const up = [0, 0, TOSS_Z + 0.8], uj = figure(up, Math.PI, { seed: 41 });
   list.push({ j: uj, at: up, team: 'ump', umpire: true, faceKey: 2, pid: 'umpire0', look: lookAt(uj.head, t >= 0 && coin ? coin.pos : null) });
@@ -8549,7 +8591,7 @@ try {
   R3D = window.Cricket3D ? window.Cricket3D({
     touch, LIGHTS, BOARDS, STAND_IN, STAND_OUT, STAND_H, PITCH, CREASE, ROPE, lerp, people, ballPos, cam, deg, $,
     get poseTime() { return RP ? RP.t : clock; }, get poseSequence() { return RP || ball?.swing || ball; },
-    get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return inn || (tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : null); }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
+    get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
     get ball() { return RP ? RP.snap : ball; }, get stumps() { return stumpsNow(); }, get W() { return W; }, get H() { return H; }, get camShift() { return camShift; }, viewZoom, get projectionFocal() { return focal; },
   }) : null;
 } catch (e) { R3D = null; }

@@ -783,16 +783,15 @@ window.Cricket3D = function (G) {
   }
   // the textured player (vendor/player-rb.js): photo-textured cloth and skin. The cloth is neutral in the texture and takes the
   // team's colours here (mask: red = shirt, green = trousers, blue = bare skin); the skin takes each player's tone
-  const RB_KEY = { body: 'rb-body-2', head: 'rb-head-3' };
+  const RB_KEY = { body: 'rb-body-2', head: 'rb-head-4' };
   const BARE_ALL = /[?&]bare=1/.test(location.search);   // testing: no helmets or caps (the face pictures for Settings → My player)
   // faces: [face, shade] choices per team (the shade darkens a lighter face, for more variety); any team not listed uses them all
-  // faces 10-16 were added in November 2026 (dark-haired tan 12, bearded 14, goatee 16, blond 15, curly 10), 17-19 are older
-  // men (grey hair, grey beard, balding) for the umpires. A team's players take the pool in turn (see Person.fit), so with
-  // eleven or more entries no two teammates share a face.
-  const TAN = [[6, 1], [14, 1], [5, 1], [16, 1], [12, 0.8], [6, 0.82], [1, 0.6], [4, 0.58], [14, 0.85], [0, 0.6], [5, 0.85], [16, 0.88], [3, 0.56], [8, 0.7], [10, 0.62], [13, 0.6]],
-        FAIR = [[0, 1], [10, 1], [1, 1], [15, 1], [2, 1], [11, 1], [3, 1], [13, 1], [4, 1], [12, 1], [8, 1], [6, 1], [1, 0.85]],
-        DARK = [[7, 1], [9, 1], [5, 0.8], [16, 0.62], [7, 0.85], [14, 0.6], [9, 1.1], [6, 0.7], [12, 0.52], [16, 0.55], [14, 0.52], [1, 0.45]],
-        MIX = [...FAIR, [7, 1], [9, 1], [5, 1], [14, 1], [16, 1], [6, 1]], UMP = [[17, 1], [18, 1], [19, 1], [17, 0.8], [18, 0.85]];
+  // Use full hairlines throughout each XI. Texture IDs also select the
+  // matching thumbnails in the custom player editor.
+  const TAN = [[10,.83],[14,1],[12,1],[5,1],[6,.88],[0,.74],[16,.90],[11,.76],[3,.75],[4,.73],[8,.8],[14,.82],[16,.88],[12,.83],[6,1],[0,.88]],
+        FAIR = [[0,1],[10,1],[1,1],[15,1],[4,1],[11,1],[3,1],[14,1],[8,1],[12,1],[16,1],[6,1]],
+        DARK = [[6,.69],[14,.62],[5,.76],[16,.64],[12,.61],[0,.53],[10,.57],[4,.58],[3,.62],[11,.58],[8,.59]],
+        MIX = [...FAIR,[5,1],[14,.78],[16,.72],[6,.78]], UMP = [[8,1],[3,.86],[14,.9],[4,.85],[11,1]];
   const FACE_POOL = { ind: TAN, pak: TAN, sl: TAN, ban: TAN, afg: TAN, aus: FAIR, eng: FAIR, nz: FAIR, ire: FAIR, wi: DARK, sa: MIX, rsa: MIX, zim: MIX };
   // Your own player's photo on his face (My players, 22 November 2026, owner). The photo arrives lined up on the game's guide
   // (index.html MYP_GUIDE: eyes and mouth at fixed places), and every face picture shares one layout (FACE_MARKS, measured on
@@ -931,7 +930,7 @@ window.Cricket3D = function (G) {
     return mix(col, uHair * (0.7 + 0.6 * grain), clamp(a, 0.0, 0.92));
   }
 `;
-  // each player's own look from his name: his head's shape (and painted facial hair, off unless ?beard= asks for it); ?beard=s,m,c,f forces one facial hair for everyone, ?hshape=w,l,d one head shape (for checking)
+  // Facial hair options for previewing the head material; ?beard=s,m,c,f forces one facial hair for everyone, ?hshape=w,l,d one head shape (for checking)
   const LOOKS = {};
   function playerLook(name) {
     if (LOOKS[name]) return LOOKS[name];
@@ -942,23 +941,26 @@ window.Cricket3D = function (G) {
     // painted beards are off: on top of a photo they looked drawn on (owner, November 2026). Beards come from the photo faces
     // that have real ones (14, 16, 18); ?beard= still tries the painted kind.
     const hair = new T.Color().setRGB(0.045, 0.032, 0.024).multiplyScalar(0.8 + 0.5 * r(3));
-    const shape = name ? [0.94 + 0.12 * r(4), 0.96 + 0.09 * r(5), 0.97 + 0.06 * r(6)] : [1, 1, 1];
-    return LOOKS[name] = { beard: b, hair, shape };
+    return LOOKS[name] = { beard: b, hair };
   }
   function rbMaterial(src, body) {
     const m = new T.MeshStandardMaterial({ map: src.map, roughness: body ? (LOOK_REFINED ? 0.86 : 0.82) : (LOOK_REFINED ? 0.72 : 0.7), metalness: 0 });
     const u = m.userData.u = { uMask: { value: RIG.rbMask }, uShirt: { value: new T.Color(1, 1, 1) }, uPants: { value: new T.Color(1, 1, 1) },
                                uTrim: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) },
-                               uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
+                               uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
-      sh.fragmentShader = 'uniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
+      sh.fragmentShader = 'uniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
   vec4 mk = texture2D(uMask, vUv);
   float tr = mk.r * mk.g;   // red and green together = the trim (collar, cuffs, side panels, trouser stripe)
   diffuseColor.rgb *= mix(vec3(1.0), uShirt, mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);` : `#include <map_fragment>
   if (!(vUv.x < 0.36 && vUv.y > 0.6)) { diffuseColor.rgb *= uSkin; diffuseColor.rgb = facialHair(diffuseColor.rgb, vUv); }   // not the eyes and teeth`)
         .replace('#include <emissivemap_fragment>', body ? '#include <emissivemap_fragment>' : `#include <emissivemap_fragment>
   totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.08, 0.05);   // a faint warm glow, so the shadow side of a face isn't flat dark (light through skin)`);
+      // The portrait already carries diffuse shading around the eyes and nose.
+      // Keep some stadium light for depth without doubling the socket shadows.
+      if (!body) sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>',
+        'outgoingLight = mix(outgoingLight, diffuseColor.rgb, uPortraitFill);\n#include <output_fragment>');
     };
     m.customProgramCacheKey = () => RB_KEY[body ? 'body' : 'head'];
     return m;
@@ -1041,6 +1043,32 @@ window.Cricket3D = function (G) {
       R[b] = frame(v4.subVectors(r[to], r[b]).clone(), hint[tw], new T.Matrix4()).clone();
     }
   }
+  // All portraits use the same topology and weights, so the fitted face follows
+  // the head bone during a delivery, a replay or a change of ends.
+  function portraitHead(id, base) {
+    const asset = window.CR_ORIGINAL_PLAYER_FACES?.[id];
+    if (!asset?.image) return null;
+    if (RIG.originalFaces.has(id)) return RIG.originalFaces.get(id);
+    const geometry = base.clone(), positions = geometry.attributes.position;
+    const bytes = Uint8Array.from(atob(asset.offsets), c => c.charCodeAt(0));
+    if (bytes.length !== positions.count * 6) throw Error('Portrait and head mesh versions differ');
+    const offsets = new DataView(bytes.buffer);
+    for (let i = 0; i < positions.count; i++) {
+      const j = i * 6;
+      positions.setXYZ(i, positions.getX(i) + offsets.getInt16(j,true)/1e5,
+        positions.getY(i) + offsets.getInt16(j+2,true)/1e5, positions.getZ(i) + offsets.getInt16(j+4,true)/1e5);
+    }
+    geometry.name = 'Portrait of ' + asset.label;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    RIG.originalFaces.set(id,null);
+    new T.TextureLoader().load(asset.image, map => {
+      map.encoding = T.sRGBEncoding;
+      map.flipY = false;
+      RIG.originalFaces.set(id,{ geometry, map, skin:new T.Color().fromArray(asset.skin).convertSRGBToLinear() });
+    });
+    return null;
+  }
   function loadModel() {
     if (RIG.tried || !window.PLAYER_GLB || !T.GLTFLoader || !T.SkeletonUtils) return;
     RIG.tried = true;
@@ -1049,6 +1077,12 @@ window.Cricket3D = function (G) {
       new T.GLTFLoader().parse(bin, '', g => {
         RIG.tmpl = g.scene; RIG.kit = g.userData.kit; g.scene.updateMatrixWorld(true);
         RIG.faces = (g.userData.faces || []).map(f => ({ skin: new T.Color().setRGB(f.skin[0], f.skin[1], f.skin[2]).convertSRGBToLinear(), map: null }));
+        RIG.originalFaces = new Map();
+        g.scene.traverse(o => {
+          if (o.isMesh && o.material.name === 'RB_Head') {
+            for (const id of Object.keys(window.CR_ORIGINAL_PLAYER_FACES || {})) portraitHead(id,o.geometry);
+          }
+        });
         if (g.userData.bodySkin) RIG.bodySkin = new T.Color().fromArray(g.userData.bodySkin).convertSRGBToLinear();
         (g.userData.faces || []).forEach((f, i) => g.parser.getDependency('texture', f.tex).then(t => { t.encoding = T.sRGBEncoding; t.flipY = false; RIG.faces[i].map = t; }));
         g.scene.traverse(o => { if (o.isMesh && o.material.name === 'RB_Body' && o.material.emissiveMap) {   // the kit mask travels in the emissive slot
@@ -1546,6 +1580,7 @@ window.Cricket3D = function (G) {
         if (o.isBone) this.bones[o.name] = o;
         if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true;
           const n = o.material.name;
+          if (n === 'RB_Head') this.baseHead = o.geometry;
           if(useProduction && PLAYER_FIT && n==='KIT_Trousers' && renderQuery.get('hips')!=='old') o.geometry=window.CricketEquipmentPreview.smoothHips(o.geometry);
           if(useProduction && PLAYER_FIT && /^(SKIN_Human|KIT_Jersey|KIT_Trousers)$/.test(n)) o.geometry=window.CricketEquipmentPreview.fitBody(o.geometry);
           if(useProduction && PLAYER_FIT && renderQuery.get('clothes') !== 'tight' && /^(KIT_Jersey|KIT_Trousers)$/.test(n)) o.geometry=window.CricketEquipmentPreview.fitClothes(o.geometry,n);
@@ -1839,7 +1874,7 @@ window.Cricket3D = function (G) {
       const distanceScale = headSizeAt(pos.head);
       const headK = this.openerFit ? 1 + (distanceScale - 1) * .45 : distanceScale;
       // his own head shape (width, length, depth: bone x, y, z); the helmet, cap or hat grows to the largest so nothing pokes through
-      const hs = renderQuery.get('hshape') ? renderQuery.get('hshape').split(',').map(Number) : (ownOf(pr)?.shape ? [ownOf(pr).shape[0], ownOf(pr).shape[1], 1] : playerLook(pr.pid || '').shape);
+      const hs = renderQuery.get('hshape') ? renderQuery.get('hshape').split(',').map(Number) : (ownOf(pr)?.shape ? [ownOf(pr).shape[0], ownOf(pr).shape[1], 1] : [1, 1, 1]);
       B.head.scale.set(headK * hs[0], headK * hs[1], headK * hs[2]); this.headG.scale.setScalar(headK * Math.max(1, hs[0], hs[1], hs[2]));
       // fingers: a fist round the bat handle (gloves), relaxed otherwise
       const curl = rig.curl[(pr.team === 'bat' && pr.gloves) || pr.keeper ? 'grip' : 'relax'];
@@ -1854,7 +1889,13 @@ window.Cricket3D = function (G) {
         ub.uShirt.value.copy(shirt.color); ub.uPants.value.copy(pants.color); ub.uTrim.value.copy(shirt === M3.batShirt ? M3.batTrim.color : shirt === M3.umpShirt ? M3.umpPants.color : M3.bowlTrim.color);
         const pool = pr.umpire ? UMP : (team && FACE_POOL[team.id]) || MIX, at = team ? team.players.findIndex(p => (p.key || p.name) === pr.pid) : -1;
         const pl = pr.own || (at >= 0 && team.players[at].mine ? team.players[at] : null), own = pl ? pl.face : at >= 0 && team.players[at].face;   // your own player (Settings → My player) picked his face and skin tone
-        let [fi, shade] = own || pool[(pr.faceKey ?? (at >= 0 ? at + hash(team.id) : skinIdx)) % pool.length], face = RIG.faces[fi % RIG.faces.length];
+        const squadSlot = at >= 0 ? at + hash(team.id) : skinIdx;
+        let [fi, shade] = own || pool[(pr.faceKey ?? squadSlot) % pool.length], face = RIG.faces[fi % RIG.faces.length];
+        const id = pl?.portraitId || (!own && pr.pid);
+        const original = id && !(pl?.photo && pl.photo3d !== false) ? portraitHead(id,this.baseHead) : null;
+        P.RB_Head.geometry = original?.geometry || this.baseHead;
+        uh.uPortraitFill.value = original ? .38 : 0;
+        if (original) { face = original; shade = 1; }
         const pf = pl && pl.photo && pl.photo3d ? photoFace(pl, fi) : null;
         if (pf) { face = pf; shade = 1; }   // his photo on his face: its own skin colour, so no tone on top
         if (face && face.map && P.RB_Head.material.map !== face.map) { P.RB_Head.material.map = face.map; P.RB_Head.material.needsUpdate = true; }
