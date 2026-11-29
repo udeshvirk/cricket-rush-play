@@ -956,7 +956,7 @@ window.Cricket3D = function (G) {
   diffuseColor.rgb *= mix(vec3(1.0), uShirt, mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);` : `#include <map_fragment>
   if (!(vUv.x < 0.36 && vUv.y > 0.6)) { diffuseColor.rgb *= uSkin; diffuseColor.rgb = facialHair(diffuseColor.rgb, vUv); }   // not the eyes and teeth`)
         .replace('#include <emissivemap_fragment>', body ? '#include <emissivemap_fragment>' : `#include <emissivemap_fragment>
-  totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.08, 0.05);   // a faint warm glow, so the shadow side of a face isn't flat dark (light through skin)`);
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.08, 0.05) * (1.0 - uPortraitFill);   // a faint warm glow, so the shadow side of a face isn't flat dark (light through skin)`);
       // The portrait already carries diffuse shading around the eyes and nose.
       // Keep some stadium light for depth without doubling the socket shadows.
       if (!body) sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>',
@@ -1065,6 +1065,7 @@ window.Cricket3D = function (G) {
     new T.TextureLoader().load(asset.image, map => {
       map.encoding = T.sRGBEncoding;
       map.flipY = false;
+      map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       RIG.originalFaces.set(id,{ geometry, map, skin:new T.Color().fromArray(asset.skin).convertSRGBToLinear() });
     });
     return null;
@@ -1894,7 +1895,7 @@ window.Cricket3D = function (G) {
         const id = pl?.portraitId || (!own && pr.pid);
         const original = id && !(pl?.photo && pl.photo3d !== false) ? portraitHead(id,this.baseHead) : null;
         P.RB_Head.geometry = original?.geometry || this.baseHead;
-        uh.uPortraitFill.value = original ? .38 : 0;
+        uh.uPortraitFill.value = original ? .52 : 0;
         if (original) { face = original; shade = 1; }
         const pf = pl && pl.photo && pl.photo3d ? photoFace(pl, fi) : null;
         if (pf) { face = pf; shade = 1; }   // his photo on his face: its own skin colour, so no tone on top
@@ -1902,7 +1903,9 @@ window.Cricket3D = function (G) {
         // a darker tone from a lighter photo: take away more blue than red, as real darker skin has (an even darkening goes grey)
         uh.uSkin.value.setRGB(shade, Math.pow(shade, 1.22), Math.pow(shade, 1.5));
         const look = playerLook(pr.pid || '');   // his own facial hair (from his name)
-        uh.uBeard.value.copy(look.beard); uh.uHair.value.copy(look.hair);
+        if (original || pf) uh.uBeard.value.set(0, 0, 0, 0); // Photo textures already include facial hair and glasses.
+        else uh.uBeard.value.copy(look.beard);
+        uh.uHair.value.copy(look.hair);
         if (face && RIG.bodySkin) ub.uSkin.value.setRGB(face.skin.r / RIG.bodySkin.r, face.skin.g / RIG.bodySkin.g, face.skin.b / RIG.bodySkin.b).multiply(uh.uSkin.value);
         const ink = inkFor(shirt.color);
         drawBack(this.back, pr.umpire ? '' : pr.own ? pr.own.name : at >= 0 ? team.players[at].name : pr.pid || '', ink, pr.pid, pr.own ? pr.own.num : at >= 0 ? team.players[at].num : 0);   // the name shown (a names file may change it)

@@ -1366,7 +1366,13 @@ const portraitPresets = window.CR_ORIGINAL_PLAYER_FACES || {};
 if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
   fetch('.local-player-avatars.json', {cache:'no-store'}).then(r => r.ok ? r.json() : {}).then(local => {
     for (const [id, preset] of Object.entries(local)) {
-      if (id.startsWith('local-') && preset.thumb?.startsWith('data:image/jpeg;base64,')) portraitPresets[id] = preset;
+      if (!id.startsWith('local-') || !preset.thumb?.startsWith('data:image/jpeg;base64,')) continue;
+      // Older local players can keep their saved face after it joins the public picker.
+      if (preset.offsets === portraitPresets['face-18']?.offsets) {
+        Object.defineProperty(portraitPresets, id, {value:portraitPresets['face-18'], enumerable:false});
+        for (const player of MYPS) if (player.portraitId === id) player.portraitId = 'face-18';
+        if (mypForm?.portraitId === id) mypForm.portraitId = 'face-18';
+      } else portraitPresets[id] = preset;
     }
     if (mypForm && !$('myplayer').hidden) renderMyp();
     if (!$('myplayers').hidden) renderMypList();
@@ -6729,7 +6735,7 @@ function renderMirrored() {
     shadow(pr.at, 0.45);
     if (pr.team === 'bat') {
       const t = inn ? inn.bat : null;
-      drawCricketer(pr, { shirt: t ? t.col : '#3d7dff', pants: t ? t.dark : '#173f99', trim: t ? t.dark : '#173f99', pads: true, gloves: true, helmet: pr.helmet || '#18245a' });
+      drawCricketer(pr, { shirt: t ? t.col : '#3d7dff', pants: t ? t.dark : '#173f99', trim: t ? t.dark : '#173f99', pads: true, gloves: true, helmet: pr.helmOff || pr.bare ? null : (pr.helmet || '#18245a') });
     } else if (pr.umpire) drawCricketer(pr, { shirt: '#efece3', pants: '#23262d', trim: '#23262d', cap: '#1b1d22', plain: true });
     else if (pr.bowler) drawCricketer(pr, { shirt: fc, pants: fd, trim: fd });
     else if (pr.keeper) drawCricketer(pr, { shirt: fc, pants: fd, trim: fd, pads: true, gloves: true, helmet: fd });
@@ -7304,7 +7310,7 @@ function celSpots(c) {
   const sr = r(0.6, 0.55), nr = r(PITCH - 0.6, -1.5);
   return (c.spots = { s: sr ? sr.pos.slice() : [0.6 + guard, 0, 0.75], n: nr ? nr.pos.slice() : [-1.5, 0, PITCH - 0.4] });
 }
-// your batter's fifty or hundred. t from the start; returns the figure, his bat, his face, and whether the helmet is off
+// your batter's fifty or hundred. t from the start; returns the figure, his bat and his facing direction
 function milestoneFig(c, t) {
   const { s: at, n } = celSpots(c), hundred = c.kind === 100, toNs = norm([n[0] - at[0], 0, n[2] - at[2]]);
   const meet = (hundred ? CEL.nsHundred : CEL.nsFifty) + (dist2(at, n) - 0.6) / CEL.ns;
@@ -7315,13 +7321,9 @@ function milestoneFig(c, t) {
   const hop = hundred && t < 0.75 ? Math.sin(Math.PI * t / 0.75) * 0.42 : 0, p = [at[0], hop, at[2]];
   const P = (a, b, h) => add(p, add(add(mul(F, a), mul(L, b)), [0, h, 0]));
   const up = smooth(clamp(t / 0.35, 0, 1)), wave = Math.sin(t * 4.2) * 0.09 * smooth(clamp((t - 0.5) / 0.4, 0, 1));
-  let hR = P(0.05, -0.28 + wave, lerp(1.0, 2.15, up)), hL, helmOff = false;
-  if (!hundred) hL = P(0.1, 0.34 - wave, lerp(0.95, 1.72, smooth(clamp((t - 0.25) / 0.4, 0, 1))));
-  else {   // both arms up in the leap; the left hand takes the helmet off and holds it up; both arms high
-    const toHead = smooth(clamp((t - 0.75) / 0.25, 0, 1)), lift = smooth(clamp((t - 1.1) / 0.4, 0, 1));
-    hL = t < 0.75 ? P(0.05, 0.3, lerp(1.0, 2.25, up)) : lerp3(lerp3(P(0.05, 0.3, 2.25), P(0.02, 0.06, 1.86), toHead), P(0.05, 0.3, 2.3), lift);
-    helmOff = t > 1.15;
-  }
+  let hR = P(0.05, -0.28 + wave, lerp(1.0, 2.15, up));
+  let hL = hundred ? P(0.05, 0.3, lerp(1.0, 2.25, up))
+    : P(0.1, 0.34 - wave, lerp(0.95, 1.72, smooth(clamp((t - 0.25) / 0.4, 0, 1))));
   // meeting the partner: gloves touched (fifty), a hug (hundred); the bat hangs behind him
   const hug = tm * (1 - after);
   if (hug > 0) {
@@ -7330,7 +7332,7 @@ function milestoneFig(c, t) {
   }
   const j = armsTo(figure(p, face, { seed: 9 }), hL, hR, L);
   const tip = add(hR, lerp3([-0.1 * up, 0.85 * up - 0.6 * (1 - up), 0], add(mul(F, -0.1), [0, -0.8, 0]), hundred ? hug : 0));
-  return { j, at: p, face, look: F, helmOff, bat: { carry: true, carryHand: 'r', hands: hR, tip } };
+  return { j, at: p, face, look: F, bat: { carry: true, carryHand: 'r', hands: hR, tip } };
 }
 // the non-striker runs down to him and touches gloves or hugs him
 function nsJoinFig(c, t) {
@@ -7669,7 +7671,7 @@ function livePeople() {
     out.push({ j: w.j, at: w.at, team: 'bat', helmet, gloves: true, pid: strikerId, look: null, bat: w.bat });
   } else if (cel && cel.kind && phaseT >= celT0(cel)) {   // your fifty or hundred
     const m = milestoneFig(cel, phaseT - celT0(cel)); cel.mAt = m.at; cel.mFace = m.face;
-    out.push({ j: m.j, at: m.at, team: 'bat', helmet, gloves: true, pid: strikerId, look: m.look, bat: m.bat, helmOff: m.helmOff });
+    out.push({ j: m.j, at: m.at, team: 'bat', helmet, gloves: true, pid: strikerId, look: m.look, bat: m.bat });
   } else if (winT >= 0 && !sOut) {   // beaten: head down where he stands
     const at = celSpots(cel).s, j = downFig(at, Math.PI, winT, 4);
     out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look: null, bat: { carry: true, carryHand: 'r', hands: j.handR, tip: add(j.handR, [0, -0.8, 0.1]) } });
@@ -7837,6 +7839,10 @@ function livePeople() {
       }
     } else cel.walkAt = out[0].at;
   }
+  const bareBatters = !!BOWL_TYPES[btype(inn && bowlerP())]?.turn || !!cel?.milestone;
+  const dismissedEnd = cel?.out ? Math.max(0, cel.wicketPair?.indexOf(cel.dismissed) ?? 0) : -1;
+  out[0].helmOff = bareBatters || dismissedEnd === 0;
+  out[1].helmOff = bareBatters || dismissedEnd === 1;
   // the bowler, then the fielders (once the ball is hit, the bowler is one of the fielders)
   const afterHit = !!(ball && ball.play);
   const fid = w => inn && w !== null && w !== undefined && inn.bowl.players[w] ? inn.bowl.players[w].key || inn.bowl.players[w].name : 'f' + w;
