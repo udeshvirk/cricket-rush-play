@@ -7726,7 +7726,7 @@ function livePeople() {
         }
       }
     }
-    out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat });
+    out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat, headBow: .12 * gazeTurn });
   } else if (cel && cel.milestone && phaseT > 0.5) {   // a fifty or a hundred: the bat raised to the crowd
     const at = [0.6 + guard, 0, 0.75], face = -0.6, u = smooth(clamp((phaseT - 0.5) / 0.4, 0, 1));
     const L = [Math.cos(face), 0, -Math.sin(face)];
@@ -7832,7 +7832,7 @@ function livePeople() {
           const oldAxis = sub(bat.tip, bat.hands), newAxis = sub(exit.bat.tip, exit.bat.hands);
           const axis = CricketMotion.blendDirection(norm(oldAxis), norm(newAxis), w);
           const tip = add(hands, mul(axis, lerp(len(oldAxis), len(newAxis), w)));
-          out[slot] = { ...player, j, at: lerp3(player.at, exit.at, w), look: exit.look,
+          out[slot] = { ...player, j, at: lerp3(player.at, exit.at, w), look: exit.look, headBow: .12 * w,
                         bat: { ...exit.bat, hands, tip, carryWidthWeight: w } };
           cel.walkAt = out[slot].at;
         }
@@ -8152,6 +8152,7 @@ function batCard(p, c, team, kind, how) {
   el.querySelector('.st').innerHTML = '<span><b>' + c.fours + '</b> fours</span><span><b>' + c.sixes + '</b> sixes</span><span>SR <b>' + (c.balls ? Math.round(c.runs / c.balls * 100) : 0) + '</b></span>';
   el.querySelector('.how').textContent = how || '';
   el.style.setProperty('--c', team.col); el.style.setProperty('--k', kind === 50 || kind === 100 || kind === 'golden' ? '#ffd36a' : kind === 'duck' ? '#f3efe4' : '#ff6a5a');
+  el.classList.toggle('milestone', kind === 50 || kind === 100);
   el.classList.toggle('gold', kind === 100 || kind === 'golden');
   bcFrom = clock + (typeof kind === 'number' ? (celebrate?.kind ? celT0(celebrate) + (kind === 100 ? 1.7 : 1.1) : BATCARD.milAt) : BATCARD.outAt); bcUntil = bcFrom + BATCARD.dur;
 }
@@ -8246,7 +8247,7 @@ function replayPose() {
         : lerp(bat.carryWidthWeight ?? (bat.width ? 1 : 0), nextWeight, u);
       bat = { ...bat, hands, tip, elbowWeight:lerp(bat.elbowWeight || 0,q.bat.elbowWeight || 0,u), release: lerp(bat.release || 0, q.bat.release ?? (q.bat.carry ? 1 : 0), u), width: width ?? (nextWeight !== undefined ? q.bat.width : undefined), carryWidthWeight };
     }
-    return { ...p, j: mixJoints(p.j, q.j, u), at: lerp3(p.at, q.at, u), bat };
+    return { ...p, headBow: lerp(p.headBow || 0, q.headBow || 0, u), j: mixJoints(p.j, q.j, u), at: lerp3(p.at, q.at, u), bat };
   });
   RP.ball = a.ball && b.ball ? lerp3(a.ball, b.ball, u) : a.ball;
   RP.snap = { tilt: a.tilt, tiltT: lerp(a.tiltT, b.tiltT, u), bails: a.bails, play: a.play, trail: RP.trail };

@@ -783,7 +783,7 @@ window.Cricket3D = function (G) {
   }
   // the textured player (vendor/player-rb.js): photo-textured cloth and skin. The cloth is neutral in the texture and takes the
   // team's colours here (mask: red = shirt, green = trousers, blue = bare skin); the skin takes each player's tone
-  const RB_KEY = { body: 'rb-body-2', head: 'rb-head-4' };
+  const RB_KEY = { body: 'rb-body-2', head: 'rb-head-5' };
   const BARE_ALL = /[?&]bare=1/.test(location.search);   // testing: no helmets or caps (the face pictures for Settings → My player)
   // faces: [face, shade] choices per team (the shade darkens a lighter face, for more variety); any team not listed uses them all
   // Use full hairlines throughout each XI. Texture IDs also select the
@@ -947,14 +947,32 @@ window.Cricket3D = function (G) {
     const m = new T.MeshStandardMaterial({ map: src.map, roughness: body ? (LOOK_REFINED ? 0.86 : 0.82) : (LOOK_REFINED ? 0.72 : 0.7), metalness: 0 });
     const u = m.userData.u = { uMask: { value: RIG.rbMask }, uShirt: { value: new T.Color(1, 1, 1) }, uPants: { value: new T.Color(1, 1, 1) },
                                uTrim: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) },
-                               uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
+                               uBlink: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
-      sh.fragmentShader = 'uniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
+      if (!body) sh.vertexShader = 'uniform float uBlink; varying float vLidCover;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        // Upper lid arcs in the shared 768px head atlas, before skinning.
+        vec2 eye = vec2(abs(uv.x * 768.0 - 384.0) - 53.0, uv.y * 768.0);
+        float span = clamp(1.0 - eye.x * eye.x / 430.0, 0.0, 1.0);
+        float rim = 218.0 - 9.0 * span;
+        float lid = span * smoothstep(rim-15.0,rim-2.0,eye.y) * (1.0-smoothstep(rim+2.0,rim+6.0,eye.y));
+        vLidCover = lid * uBlink;
+        transformed.y -= 0.012 * lid * uBlink;
+        transformed.z += 0.0035 * lid * uBlink;`);
+      sh.fragmentShader = (body ? '' : 'varying float vLidCover;\n') + 'uniform vec3 uComplexion;\nuniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
   vec4 mk = texture2D(uMask, vUv);
   float tr = mk.r * mk.g;   // red and green together = the trim (collar, cuffs, side panels, trouser stripe)
   diffuseColor.rgb *= mix(vec3(1.0), uShirt, mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);` : `#include <map_fragment>
-  if (!(vUv.x < 0.36 && vUv.y > 0.6)) { diffuseColor.rgb *= uSkin; diffuseColor.rgb = facialHair(diffuseColor.rgb, vUv); }   // not the eyes and teeth`)
+  if (!(vUv.x < 0.36 && vUv.y > 0.6)) { vec3 texel = diffuseColor.rgb;
+    float relativeLight = dot(texel,vec3(.213,.715,.072)) / max(.015,dot(uComplexion,vec3(.213,.715,.072)));
+    vec2 lip = (vUv * 768.0 - vec2(384.,310.)) / vec2(47.,18.);
+    float skin = smoothstep(.20,.65,relativeLight) * smoothstep(.7,1.15,length(lip));
+    // Preserve the fine relief of lids and lips while using one hue across the skin.
+    vec2 eyeZone = (abs(vUv * 768.0 - vec2(384.,201.)) - vec2(52.,0.)) / vec2(48.,28.);
+    skin *= mix(.4,1.,smoothstep(.55,1.1,length(eyeZone)));
+    vec3 baseSkin = uComplexion * clamp(.78 + .22 * relativeLight,.82,1.10);
+    diffuseColor.rgb = mix(mix(texel,baseSkin,skin),uComplexion*.82,smoothstep(.24,.75,vLidCover)) * uSkin;
+    diffuseColor.rgb = facialHair(diffuseColor.rgb, vUv); }   // not the eyes and teeth`)
         .replace('#include <emissivemap_fragment>', body ? '#include <emissivemap_fragment>' : `#include <emissivemap_fragment>
   totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.08, 0.05) * (1.0 - uPortraitFill);   // a faint warm glow, so the shadow side of a face isn't flat dark (light through skin)`);
       // The portrait already carries diffuse shading around the eyes and nose.
@@ -1079,11 +1097,6 @@ window.Cricket3D = function (G) {
         RIG.tmpl = g.scene; RIG.kit = g.userData.kit; g.scene.updateMatrixWorld(true);
         RIG.faces = (g.userData.faces || []).map(f => ({ skin: new T.Color().setRGB(f.skin[0], f.skin[1], f.skin[2]).convertSRGBToLinear(), map: null }));
         RIG.originalFaces = new Map();
-        g.scene.traverse(o => {
-          if (o.isMesh && o.material.name === 'RB_Head') {
-            for (const id of Object.keys(window.CR_ORIGINAL_PLAYER_FACES || {})) portraitHead(id,o.geometry);
-          }
-        });
         if (g.userData.bodySkin) RIG.bodySkin = new T.Color().fromArray(g.userData.bodySkin).convertSRGBToLinear();
         (g.userData.faces || []).forEach((f, i) => g.parser.getDependency('texture', f.tex).then(t => { t.encoding = T.sRGBEncoding; t.flipY = false; RIG.faces[i].map = t; }));
         g.scene.traverse(o => { if (o.isMesh && o.material.name === 'RB_Body' && o.material.emissiveMap) {   // the kit mask travels in the emissive slot
@@ -1776,6 +1789,10 @@ window.Cricket3D = function (G) {
         frame(v4.subVectors(pos[to], pos[b]).clone(), rollHint, m4a);
         m4b.copy(rig.restQ[b]).transpose();
         const q = (W[b] || (W[b] = new T.Quaternion())).setFromRotationMatrix(m4a.multiply(m4b));
+        if (b === 'head' && (pr.headBow || G.preview)) {
+          const pitch = G.preview ? -.10 : pr.headBow;
+          q.premultiply(qa.setFromAxisAngle(hint.look, pitch));
+        }
         Wp[b] = pos[b];
         const p = PARENT[b], bone = B[b];
         if (!p) { bone.quaternion.copy(q); bone.position.copy(pos[b]); continue; }
@@ -1896,9 +1913,14 @@ window.Cricket3D = function (G) {
         const original = id && !(pl?.photo && pl.photo3d !== false) ? portraitHead(id,this.baseHead) : null;
         P.RB_Head.geometry = original?.geometry || this.baseHead;
         uh.uPortraitFill.value = original ? .52 : 0;
-        if (original) { face = original; shade = 1; }
+        if (original) { face = original; shade = .85; }
         const pf = pl && pl.photo && pl.photo3d ? photoFace(pl, fi) : null;
         if (pf) { face = pf; shade = 1; }   // his photo on his face: its own skin colour, so no tone on top
+        if (face) uh.uComplexion.value.copy(face.skin);
+        const blinkCycle = 3.2 + (skinIdx % 19) * .089;
+        const blinkTime = (G.poseTime + (skinIdx % 103) * .127) % blinkCycle;
+        uh.uBlink.value = .16 + .84 * T.MathUtils.smoothstep(blinkTime, 0, .09) *
+          (1 - T.MathUtils.smoothstep(blinkTime, .115, .23));
         if (face && face.map && P.RB_Head.material.map !== face.map) { P.RB_Head.material.map = face.map; P.RB_Head.material.needsUpdate = true; }
         // a darker tone from a lighter photo: take away more blue than red, as real darker skin has (an even darkening goes grey)
         uh.uSkin.value.setRGB(shade, Math.pow(shade, 1.22), Math.pow(shade, 1.5));
@@ -2012,7 +2034,7 @@ window.Cricket3D = function (G) {
       this.neck.material = skin; seg(this.neck, j.neck, [hp[0], hp[1] - 0.07, hp[2]], 0.05);
       const lookDir = pr.look ? vd.set(pr.look[0], pr.look[1], pr.look[2]) : vd.copy(vf).setY(0).normalize();
       const yaw = Math.atan2(lookDir.x, lookDir.z);
-      this.headG.position.set(hp[0], hp[1], hp[2]); this.headG.rotation.set(-0.08, yaw, 0, 'YXZ');
+      this.headG.position.set(hp[0], hp[1], hp[2]); this.headG.rotation.set(-0.08 + (pr.headBow || 0), yaw, 0, 'YXZ');
       this.gear.position.set(0, -0.105, 0.0);   // without the model, the head joint is the middle of the head
       for (const m of [this.skull, this.jaw, this.nose, this.earL, this.earR]) m.material = skin;
       const helm = (bat || keeper) && !pr.bare && !pr.helmOff && !BARE_ALL;   // (helmOff: a batter's helmet off to celebrate his hundred)

@@ -163,4 +163,17 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .pause-controls summary{cursor:pointer;font-weight:700}
 .pause-controls p{margin:8px 0}
 #game:has(#minimap.milestone-map) #tvcard{visibility:hidden}
-@media(min-height:461px){#game:has(#minimap.milestone-map) #batcard{bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+/* Give the announcement and stats the same lower corner throughout the camera move. */
+#batcard.milestone, #banner.bmil {
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  top: auto; right: auto; text-align: left; transform: translateY(8px);
+}
+#batcard.milestone.show, #banner.bmil.show { transform: none; }
+#batcard.milestone { width: min(310px, calc(100% - 32px)); }
+#banner.bmil .head { font-size: clamp(30px, 5vw, 52px); }
+#game:has(> #batcard.milestone.show) #banner.bmil { visibility: hidden; }
+@media (max-height: 460px) {
+  #batcard.milestone, #banner.bmil { left: auto; right: calc(10px + env(safe-area-inset-right, 0px)); }
+  #batcard.milestone { width: min(220px, 32vw); }
+}
