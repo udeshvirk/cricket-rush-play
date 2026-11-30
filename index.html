@@ -1214,6 +1214,7 @@
 <script src="player-production/on-drive-recordings.js"></script>
 <script src="player-production/straight-drive-recordings.js"></script>
 <script src="player-production/leg-recordings.js"></script>
+<script src="player-production/kohli-flick-recordings.js"></script>
 <script src="player-production/slog-recordings.js"></script>
 <script src="player-production/stance-recordings.js"></script>
 <script src="player-production/sweep-recordings.js"></script>
@@ -1505,6 +1506,12 @@ const NEAR = 0.3;
 // so the batter stays big enough on an upright phone. ?pz= tries another strength for upright screens.
 const PZ = +(new URLSearchParams(location.search).get('pz')) || 0.42;
 function viewZoom(aspect) { return aspect >= 1.35 ? 1 : Math.pow(aspect / 1.35, aspect < 0.8 ? PZ : 0.5); }
+function nearBattingViewEdge(view, point, aspect) {
+  const forward = norm(sub(view.tgt, view.pos)), right = norm(cross(forward, [0, 1, 0]));
+  const offset = sub(point, view.pos);
+  const halfWidth = dot(offset, forward) * Math.tan(view.fov * deg / 2) * aspect / viewZoom(aspect);
+  return Math.abs(dot(offset, right)) >= .82 * halfWidth;
+}
 // A fixed stand viewpoint for each shot: follow the travel, then frame the take.
 function fieldTrackingView(play, bp, aspect) {
   const res=play.res, end=Math.cos((play.angle||0)*deg)<-.15?-1:1;
@@ -1784,7 +1791,7 @@ function drawCricketer(pr, kit) {
   const j = pr.j, S = p => { const c = toCam(p); if (c[2] <= NEAR) return null; const q = proj(c); return { x: q[0], y: q[1], s: focal / c[2], z: c[2] }; };
   const hd = S(j.head); if (!hd) return;
   const ol = clamp(0.012 * hd.s, 0.7, 2.6), seed = hashStr(pr.pid || 'x'), lod = hd.s < lodPx;   // far away: flat colours, no small details
-  const skin = SKINS2D[seed % SKINS2D.length], hair = ['#1b1410', '#2a1d14', '#120d0a', '#3a2718'][seed % 4];
+  const skin = portraitPresets[pr.own?.portraitId || pr.pid]?.matchSkin || SKINS2D[seed % SKINS2D.length], hair = ['#1b1410', '#2a1d14', '#120d0a', '#3a2718'][seed % 4];
   const up = sub(j.neck, j.pelvis), fwd = norm(cross(sub(j.shL, j.shR), up)), toCamDir = norm(sub(cam.pos, j.head));
   const look = norm(pr.look ? [pr.look[0], 0, pr.look[2]] : [fwd[0], 0, fwd[2]]);
   const LIGHT = [-0.55, -0.83], parts = [];
@@ -2217,7 +2224,7 @@ function strokeFamily(a, loft, defend, push, short, spin, at, playerStroke = fal
 function strokeKeys(sw) {   // every stroke family has staged key poses in player-production/motion.js
   // (keep the random stream as it was, so deliveries play out the same)
   if (!sw.vary) sw.vary = { l: rand(-4, 4), y: rand(-7, 7), h: [rand(-0.08, 0.08), rand(-0.1, 0.1), rand(-0.06, 0.06)], f: rand(-0.03, 0.05), hold: rand(0.8, 1.3) };
-  const family = isGroundCover(sw) ? 'coverDrive' : ({ scoop: 'sweep', helicopter: 'flick', insideOut: 'drive' }[sw.fam] || sw.fam);
+  const family = isGroundCover(sw) ? 'coverDrive' : isGroundFlick(sw) ? 'midwicketFlick' : ({ scoop: 'sweep', helicopter: 'flick', insideOut: 'drive' }[sw.fam] || sw.fam);
   return CricketMotion[family + 'Keys']({ start: sw.visualStart || PREPARE, target: sw.target, aim: sw.intent, loft: sw.loft, short: sw.short, stance: styled(STANCE, batStyle()), impact: SWING_LAG });
 }
 // The bat must never pass through the batter. Body parts as capsules (from, to, radius in metres, with pads, shirt and
@@ -2323,7 +2330,9 @@ const TOPLIFT = { ...TRIGGER, h: [0.34, 1.14, 0.78], lean: 23, bd: norm([-0.3, 0
 // own rhythm of taps. Strokes start from wherever this has got to, so they carry it too.
 const styleCache = {};
 function batStyle() {
-  const name = inn && inn.bat.players[inn.striker] ? inn.bat.players[inn.striker].key || inn.bat.players[inn.striker].name : '';
+  const striker = phase === 'result' ? celebrate?.battingPair?.[0] ?? inn?.striker : inn?.striker;
+  const player = inn?.bat.players[striker];
+  const name = player?.key || player?.name || '';
   if (styleCache[name]) return styleCache[name];
   let h = 2166136261; for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   const r = i => (((h >>> (i * 4)) & 15) / 15) - 0.5;   // eight numbers from -0.5 to 0.5
@@ -2481,6 +2490,9 @@ function recordedBladeCurve(c) {
 function isGroundCover(sw) {
   return sw.fam === 'drive' && !sw.loft && sw.intent >= -75 && sw.intent < -35;
 }
+function isGroundFlick(sw) {
+  return sw.fam === 'flick' && !sw.loft;
+}
 function recordingFor(sw) {
   const clips = clipsOn() && window.BATTING_CLIPS;
   if (!clips || isGroundCover(sw)) return null;
@@ -2611,8 +2623,21 @@ function clipBody(sw, motionTime, frontLift = 0) {
   const carry = sharedLoft && ['pull', 'hook', 'cut', 'glance', 'flick'].includes(sw.fam)
     ? smooth(clamp(tc / .14, 0, 1)) : 0;
   h[1] += .075 * carry;
-  const bd = carry ? norm(add(f.bd, [0, .24 * carry, 0])) : f.bd;
-  return { j, h, bd, headYaw: f.headYaw, batRoll: f.batRoll, bladeCurve: recordedBladeCurve(c), bladeTime: SWING_LAG + (ft - c.contact) / c.fps, poleL: sub(f.elL, mul(add(f.shL, f.handL), 0.5)), poleR: sub(f.elR, mul(add(f.shR, f.handR), 0.5)) };
+  let bd = carry ? norm(add(f.bd, [0, .24 * carry, 0])) : f.bd;
+  let wristTurn = 0;
+  if (!sw.loft && sw.fam === 'glance' && tc > 0) {
+    const aim = clamp(sw.intent ?? 135, 115, 155) * Math.PI / 180;
+    const release = smooth(clamp(tc / .13, 0, 1));
+    const finish = smooth(clamp((tc - .07) / .14, 0, 1));
+    const angle = aim + .12 * finish;
+    const guide = norm([Math.sin(angle), -.42 + .52 * finish, Math.cos(angle)]);
+    bd = CricketMotion.blendDirection(bd, guide, release);
+    h[0] += .065 * release * Math.sin(aim);
+    h[2] += .065 * release * Math.cos(aim);
+    h[1] -= .055 * finish;
+    wristTurn = .18 * release;
+  }
+  return { j, h, bd, headYaw: f.headYaw, batRoll: f.batRoll, wristTurn, bladeCurve: recordedBladeCurve(c), bladeTime: SWING_LAG + (ft - c.contact) / c.fps, poleL: sub(f.elL, mul(add(f.shL, f.handL), 0.5)), poleR: sub(f.elR, mul(add(f.shR, f.handR), 0.5)) };
 }
 function blendBody(a, b, w) {   // joints part way from a to b (the limbs re-solved so they keep their lengths)
   if (w >= 0.999) return b; const o = {};
@@ -2657,7 +2682,7 @@ function batterPose(sw) {
     if (!sw.keys) sw.keys = strokeKeys(sw);
     if(!sw.curve)sw.curve=CricketMotion.prepare(sw.keys);
     // Upper cuts keep the rear support planted and fold the front leg.
-    const S = dt => CricketMotion[sw.fam==='ucut'?'sampleUpperCut':sw.fam==='drive'?'sampleDrive':'sampleCut'](sw.curve,sw.t+dt,sw.contactAge,SWING_LAG);
+    const S = dt => CricketMotion[sw.fam==='ucut'?'sampleUpperCut':(sw.fam==='drive'||isGroundFlick(sw))?'sampleDrive':'sampleCut'](sw.curve,sw.t+dt,sw.contactAge,SWING_LAG);
     const sampled=S(0);
     k=sampled.pose;motionTime=sampled.time;
     // the downswing whips: the bat and upper body are slower away from the top and fastest as they come into the ball
@@ -2758,7 +2783,11 @@ function batterPose(sw) {
     k = { ...k, h, bd };
   }
   bd = bladeClear(j, k.h, bd);
-  const follow=sw?smooth(clamp((motionTime-SWING_LAG-.04)/.32,0,1)):0;
+  const checkedFlick = sw && isGroundFlick(sw) && !cb;   // the recorded flick has its own head
+  const headBow = checkedFlick ? .28 * smooth(clamp(motionTime / SWING_LAG, 0, 1))
+    * (1 - smooth(clamp((motionTime - SWING_LAG - .16) / .25, 0, 1))) : 0;
+  const lookDelay = checkedFlick ? .17 : .04;
+  const follow=sw?smooth(clamp((motionTime-SWING_LAG-lookDelay)/.32,0,1)):0;
   const gazeLimit = sw?.fam === 'sweep' ? 32 : 70;
   let gaze = facing(sw ? clamp(sw.intent || 0, -gazeLimit, gazeLimit) * follow : 0);
   if (Number.isFinite(cb?.headYaw)) gaze = norm(lerp3(gaze, facing(cb.headYaw), clipWeight));
@@ -2780,7 +2809,7 @@ function batterPose(sw) {
   if(sw?.loft)j.head[2]-=.035*follow;
   let width = sw && clipWeight < 1 ? CricketMotion.pathWidth(sw.curve, motionTime, bd, k.batRoll || 0) : null;
   if (clipWeight > 0) {
-    const recordedWidth = CricketMotion.pathWidth(cb.bladeCurve, cb.bladeTime, bd, cb.batRoll ?? k.batRoll ?? 0);
+    const recordedWidth = CricketMotion.pathWidth(cb.bladeCurve, cb.bladeTime, bd, (cb.batRoll ?? k.batRoll ?? 0) + cb.wristTurn);
     if (width) {
       const rollAngle = Math.atan2(dot(bd, cross(width, recordedWidth)), dot(width, recordedWidth)) * clipWeight;
       width = add(mul(width, Math.cos(rollAngle)), mul(cross(bd, width), Math.sin(rollAngle)));
@@ -2798,7 +2827,7 @@ function batterPose(sw) {
       width = cross(bd, p)[1] < cross(bd, m)[1] ? p : m;
     }
   }
-  return { j, hands: k.h.slice(), tip: add(k.h, mul(bd, 0.85)), pose:k,look:gaze,motionTime,width,elbowWeight:sw?.fam==='fdef'?clipWeight:0,guardWeight:Math.abs(gripTurn)/Math.max(.001,Math.abs(GRIP_TURN)) };
+  return { j, hands: k.h.slice(), tip: add(k.h, mul(bd, 0.85)), pose:k,look:gaze,headBow,motionTime,width,elbowWeight:sw?.fam==='fdef'?clipWeight:0,guardWeight:Math.abs(gripTurn)/Math.max(.001,Math.abs(GRIP_TURN)) };
 }
 
 // --- the bowler: run in, bound, deliver from just behind the crease (the ball leaves the hand at REL), follow through
@@ -5150,7 +5179,7 @@ function finishBall(o, line) {
   const k = o.out && o.out.how === 'run out' && o.runs % 2 === 0 ? i.non : i.striker;   // (a run out can be the non-striker)
   if (o.notOut) line = { bowled: 'Bowled', caught: 'Caught', stumped: 'Stumped' }[o.notOut] + (o.noBall ? ', but not out' : ' off the free hit');
   else if (o.noBall) line = o.runs ? (o.runs >= 4 ? 'No-ball · ' : plural(o.runs, 'run') + ' and a no-ball · ') + line : 'One extra run';
-  const wicketPair = o.out ? [i.striker, i.non] : null;
+  const battingPair = [i.striker, i.non];   // Keep the delivery roles through the result animation.
   recMark(o, line);
   recordBall(o);
   rec.decidingInnings = i.target && inningsOver() && !quiet && !ff && !M.autoplay ? i : null;
@@ -5178,7 +5207,7 @@ function finishBall(o, line) {
   // the umpire's signals, one after another: out (not for bowled), no-ball, wide, four, six, then a free hit to come
   const signals = [o.out && o.out.how !== 'bowled' && 'out', o.noBall && 'nb', o.wide && 'wide', o.runs === 6 && 'six', o.runs === 4 && 'four',
     (o.noBall || o.wide) && i.freeHit && 'fh'].filter(s => s && !ff && !M.autoplay && !quiet);
-  celebrate = { out: o.out || null, wicketPair, dismissed: o.out ? k : null, runs: o.runs || 0, milestone: !!milestone, signals };
+  celebrate = { out: o.out || null, battingPair, dismissed: o.out ? k : null, runs: o.runs || 0, milestone: !!milestone, signals };
   // streaks: boundaries in a row (a wide doesn't break it), and a bowler's wickets on his balls in a row (the hat-trick)
   const boundary = !o.out && o.runs >= 4;
   if (boundary && ball && ball.play && ball.decision && ball.decision.you && !o.wide) (i.hits || (i.hits = [])).push({ a: Math.round(ball.play.angle), six: o.runs === 6 });   // for the captain (adaptField)
@@ -6634,8 +6663,10 @@ function update(dt) {
   const HC = homeCam(); let tp = HC.pos, tt = HC.tgt, tf = HC.fov, rate = 2.5;
   // Keep the helicopter's wrist turn and shoulder wrap in the batting view.
   const followDelay = ball?.swing?.fam === 'helicopter' && ball.decision?.kind === 'hit' ? .56 : .3;
-  if (camMode === 'chase' && ball && ball.play && ball.play.t > followDelay) {
-    const bp=RP?RP.ball:liveBallPos(),view=fieldTrackingView(ball.play,bp,W/H),end=view.end;
+  const chaseBall = camMode === 'chase' && ball?.play ? (RP ? RP.ball : liveBallPos()) : null;
+  if (chaseBall && (cam.end || ball.play.t > followDelay ||
+      (W < H && nearBattingViewEdge(HC, chaseBall, W / H)))) {
+    const view=fieldTrackingView(ball.play,chaseBall,W/H),end=view.end;
     tp=view.pos;tt=view.tgt;tf=view.fov;rate=5;
     if (cam.end !== end) { cam.end = end; cam.pos = tp.slice(); cam.tgt = tt.slice(); cam.fov = tf; }
   } else cam.end = 0;
@@ -7663,8 +7694,8 @@ function livePeople() {
   const sr = runner(0.6, 0.55);
   const cel = phase === 'result' && celebrate ? celebrate : null;
   // Scoring may have already replaced the dismissed player and changed ends.
-  const strikerId = pid(cel?.wicketPair?.[0] ?? inn?.striker ?? 0);
-  const nonStrikerId = pid(cel?.wicketPair?.[1] ?? inn?.non ?? 1);
+  const strikerId = pid(cel?.battingPair?.[0] ?? inn?.striker ?? 0);
+  const nonStrikerId = pid(cel?.battingPair?.[1] ?? inn?.non ?? 1);
   const winT = cel && cel.win && phaseT >= cel.win.at ? phaseT - cel.win.at : -1, sOut = !!(cel && cel.out && cel.out.how !== 'run out');
   if (winT >= 0 && cel.win.bat) {   // the winning hit: the batters run together
     const w = winBatFig(cel, winT, 's');
@@ -7740,10 +7771,10 @@ function livePeople() {
     const runBat = runningBatCarry(j, 'R', sr.face, sr.runWeight);
     let hand = runBat.hands, tip = runBat.tip, look = null;
     const sb = ball.swing ? 1 - smooth(clamp(runT / 0.3, 0, 1)) : 0;
-    let edgeLook = null;
+    let shotLook = null, headBow = 0;
     if (sb > 0) {   // out of the shot's finish into the run, not a snap: the bat comes down to his side as he sets off
       const p = batterPose(ball.swing), o = [guard, 0, ball.charge ? STEP * smooth(clamp(ball.charge.t / 0.4, 0, 1)) : 0], pj = {};
-      if (ball.play.edge) edgeLook = p.look;
+      shotLook = p.look; headBow = p.headBow * sb;
       for (const n in p.j) pj[n] = Array.isArray(p.j[n]) && !/^foot(Dir|Pitch)/.test(n) ? add(p.j[n], o) : p.j[n];
       j = mixJ(j, pj, sb);
       const runVector = sub(tip, hand), shotVector = sub(p.tip, p.hands);
@@ -7756,12 +7787,12 @@ function livePeople() {
       const fw = [Math.sin(sr.face), 0, Math.cos(sr.face)], tb = norm([bp[0] - sr.pos[0], 0, bp[2] - sr.pos[2]]);
       if (dot(fw, tb) > -0.3) look = norm(lerp3(fw, tb, 0.55));
     }
-    if (edgeLook) look = CricketMotion.blendDirection(look || facing(sr.face / deg), edgeLook, sb);
+    if (shotLook) look = CricketMotion.blendDirection(look || facing(sr.face / deg), shotLook, sb);
     if (dw > 0) { const s = stretchFig(sr.pos, sr.face, 'r'); j = mixJ(j, s.j, dw); hand = lerp3(hand, s.hand, dw); tip = lerp3(tip, s.tip, dw); look = null; }
-    out.push({ j, at: sr.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look,
+    out.push({ j, at: sr.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow,
                bat: { ...runBat, hands: hand, tip, carryWidthWeight:(1-sb)*(1-dw) } });
   } else {
-    let { j, hands, tip,look,width:authoredWidth,guardWeight,elbowWeight } = batterPose(ball && ball.swing ? ball.swing : null);
+    let { j, hands, tip,look,headBow,width:authoredWidth,guardWeight,elbowWeight } = batterPose(ball && ball.swing ? ball.swing : null);
     let contact = ball && ball.swing && ball.swing.target ? ball.swing.target.slice() : null;
     let at = [0.6 + guard, 0, 0.75];
     if (guard) { const o = [guard, 0, 0]; for (const n in j) if(!/^foot(Dir|Pitch)/.test(n))j[n] = add(j[n], o); hands = add(hands, o); tip = add(tip, o); if(contact)contact=add(contact,o); }
@@ -7782,8 +7813,8 @@ function livePeople() {
       const wh = wj.handR, wt = add(wh, add([0, -0.72, 0], mul(fw, 0.22)));
       j = mixJ(j, wj, iw.w); hands = lerp3(hands, wh, iw.w); tip = lerp3(tip, wt, iw.w);
       if (iw.w > 0.5) { out.push({ j, at: iw.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look: null, bat: { carry: true, carryHand: 'r', hands, tip } }); }
-      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat: { carry: false, hands, tip, contact, width, guardWeight, elbowWeight } });
-    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat: { carry: false, hands, tip, contact,width,guardWeight,elbowWeight } });
+      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, contact, width, guardWeight, elbowWeight } });
+    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, contact,width,guardWeight,elbowWeight } });
   }
   // the non-striker
   const ns = runner(PITCH - 0.6, -1.5), ndw = diveW(ns), nb = nsBackup();
@@ -7819,7 +7850,7 @@ function livePeople() {
              bat: restingBat || { ...(runBat && !cel ? runBat : {}), carry: true, carryHand: 'l', hands: nHand, tip: nTip, carryWidthWeight:1-ndw } });
   if (cel?.out && phaseT > .7 && winT < 0) {
     if (cel.out.how === 'run out') {
-      const slot = cel.wicketPair?.indexOf(cel.dismissed);
+      const slot = cel.battingPair?.indexOf(cel.dismissed);
       const run = slot === 0 ? sr : ns;
       if (run && (slot === 0 || slot === 1)) {
         // Let the runner ground the bat before turning away. The partner stays at the far crease.
@@ -7840,7 +7871,7 @@ function livePeople() {
     } else cel.walkAt = out[0].at;
   }
   const bareBatters = !!BOWL_TYPES[btype(inn && bowlerP())]?.turn || !!cel?.milestone;
-  const dismissedEnd = cel?.out ? Math.max(0, cel.wicketPair?.indexOf(cel.dismissed) ?? 0) : -1;
+  const dismissedEnd = cel?.out ? Math.max(0, cel.battingPair?.indexOf(cel.dismissed) ?? 0) : -1;
   out[0].helmOff = bareBatters || dismissedEnd === 0;
   out[1].helmOff = bareBatters || dismissedEnd === 1;
   // the bowler, then the fielders (once the ball is hit, the bowler is one of the fielders)

@@ -494,7 +494,8 @@ window.Cricket3D = function (G) {
       const rx = .058 - (y < -.3 ? .008 : 0);
       if (fitted) {
         // Flat webbing wraps the calf and meets the shell on either side.
-        const edge = h => arc(h, rx + .009, .071, 1.52, 2 * Math.PI - 1.52, 16);
+        const calfDepth = y > -.2 ? .051 : y > -.35 ? .044 : .039;
+        const edge = h => arc(h, rx + .004, calfDepth, 1.52, 2 * Math.PI - 1.52, 16, .009);
         straps.push(gLoft([edge(y - .013), edge(y + .013)], false));
       } else straps.push(gTube(arc(y, rx, .062, 1.7, 2 * Math.PI - 1.7, 12), .0065, 14, 5));
     }
@@ -510,7 +511,7 @@ window.Cricket3D = function (G) {
         const wing = Math.min(1, Math.abs(x) / .07);
         const ankle = T.MathUtils.smoothstep(-y, .365, .475);
         pos.setXYZ(i, x, y - Math.max(0, y - .045) * (.23 + .29 * wing * wing)
-          + ankle * (.009 + .024 * wing * wing), z + .008 * ankle);
+          + ankle * (.036 + .025 * wing * wing), z + .008 * ankle);
       }
       shellMesh.computeVertexNormals();
     }
@@ -1084,7 +1085,10 @@ window.Cricket3D = function (G) {
       map.encoding = T.sRGBEncoding;
       map.flipY = false;
       map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      RIG.originalFaces.set(id,{ geometry, map, skin:new T.Color().fromArray(asset.skin).convertSRGBToLinear() });
+      const skin = new T.Color().fromArray(asset.skin).convertSRGBToLinear();
+      const tint = asset.matchSkin ? new T.Color(asset.matchSkin) : null;
+      if (tint) tint.setRGB(tint.r / skin.r, tint.g / skin.g, tint.b / skin.b);
+      RIG.originalFaces.set(id,{ geometry, map, skin, tint });
     });
     return null;
   }
@@ -1440,37 +1444,105 @@ window.Cricket3D = function (G) {
     obj.matrix.setPosition(at); obj.matrixWorldNeedsUpdate = true;
   }
 
-  // One opening batter in the local comparison. Shape the shirt and its printed
-  // chest/back panels in bind space so they deform together through the drive.
+  // The opener wears a purpose-built skinned kit. The body, both prints and
+  // the equipment all use the existing animated skeleton and grip solve.
   const openerFit = renderQuery.get('batterFit') === '1';
-  const fittedShirts = new WeakMap();
-  function fitShirt(source, shadeJersey) {
-    if (fittedShirts.has(source)) return fittedShirts.get(source);
-    const geometry = source.clone(), positions = geometry.attributes.position;
-    const smooth = T.MathUtils.smoothstep;
-    const colors = shadeJersey ? new Float32Array(positions.count * 3) : null;
-    for (let i = 0; i < positions.count; i++) {
-      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
-      const torso = (1 - smooth(Math.abs(x), .23, .35)) * smooth(y, .89, 1.01) * (1 - smooth(y, 1.43, 1.52));
-      const chest = smooth(y, 1.10, 1.35);
-      // Pull the loose shirt in at the hips and give the ribcage depth
-      // in profile, where the bowler-end camera sees most of the batter.
-      positions.setXYZ(i, x * (1 + torso * (.34 * chest - .14)), y,
-        z * (1 + torso * (.37 * chest - .13)));
-      if (colors) {
-        // A dark shoulder yoke continues into the sleeve cap. Fade before
-        // the collar and cuff so the face, arms and team trim retain their colour.
-        const side = Math.abs(x);
-        const cap = smooth(side, .09, .16) * (1 - smooth(side, .26, .32));
-        const yoke = smooth(y, 1.32, 1.36) * (1 - smooth(y, 1.48, 1.53));
-        const shade = 1 - .72 * cap * yoke;
-        colors.fill(shade, i * 3, i * 3 + 3);
+  let openerBody;
+
+  function buildOpenerBody(body) {
+    const source = body.geometry, bones = body.skeleton.bones;
+    const boneIndex = Object.fromEntries(bones.map((bone, i) => [bone.name, i]));
+    // Keep the original connected islands belonging to the arms and boots.
+    // Their existing UVs and weights preserve skin tones and finger animation.
+    const pos = source.attributes.position, ids = source.index.array;
+    const parent = Array.from({length:pos.count}, (_, i) => i);
+    function root(i) {
+      while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+      return i;
+    }
+    for (let i = 0; i < ids.length; i += 3) {
+      const a = root(ids[i]);
+      parent[root(ids[i+1])] = a;
+      parent[root(ids[i+2])] = a;
+    }
+    const extremities = new Set(), highest = new Map();
+    for (let i = 0; i < pos.count; i++) {
+      const island = root(i);
+      highest.set(island, Math.max(highest.get(island) ?? -Infinity, pos.getY(i)));
+      if (Math.abs(pos.getX(i)) > .48) extremities.add(island);
+    }
+    // The leather upper and outsole have separate UV islands.
+    for (const [island, top] of highest) if (top < .12) extremities.add(island);
+    const skin = source.clone();
+    skin.setIndex(Array.from(ids).filter(i => extremities.has(root(i))));
+
+    const vertices = [], joints = [], weights = [], faces = [[], [], []], prints = [[], []];
+    // Each section has a centre, elliptical radii and weights for two bones.
+    // A sloped sleeve ring lies perpendicular to the arm in the bind pose.
+    const sides = 24;
+    function garment(rows, material, sleeveSlope = 0, printed = false) {
+      const first = vertices.length / 3;
+      for (const [x,y,z,rx,rz,bone,next=bone,mix=0] of rows) {
+        for (let k = 0; k < sides; k++) {
+          const angle = k * 2*Math.PI/sides, across = rx*Math.sin(angle);
+          vertices.push(x+across*Math.cos(sleeveSlope), y+across*Math.sin(sleeveSlope), z+rz*Math.cos(angle));
+          joints.push(boneIndex[bone],boneIndex[next],0,0);
+          weights.push(1-mix,mix,0,0);
+        }
+      }
+      for (let row=0; row<rows.length-1; row++) for (let k=0;k<sides;k++) {
+        const a=first+row*sides+k, b=first+row*sides+(k+1)%sides;
+        const tri=[a,b,a+sides,b,b+sides,a+sides];
+        // A narrow team-colour insert runs from hem to underarm.
+        const flank = printed && rows[row+1][1] <= 1.33 && Math.abs(Math.sin((k+.5)*2*Math.PI/sides)) > .98;
+        faces[flank ? 2 : material].push(...tri);
+        const facing=Math.cos((k+.5)*2*Math.PI/sides);
+        if (printed && rows[row][1]>=.99 && rows[row+1][1]<=1.45 && Math.abs(facing)>.36)
+          prints[facing>0?0:1].push(...tri);
       }
     }
-    if (colors) geometry.setAttribute('color', new T.BufferAttribute(colors, 3));
-    geometry.computeBoundingSphere();
-    fittedShirts.set(source, geometry);
-    return geometry;
+    const trunk = [
+      [.91,.149,.107,'pelvis','spine_01',.12],[.99,.145,.103,'pelvis','spine_01',.65],
+      [1.09,.139,.101,'spine_01','spine_02',.50],[1.21,.153,.108,'spine_02','spine_03',.28],
+      [1.33,.166,.115,'spine_03'],[1.425,.167,.099,'spine_03'],
+      [1.465,.128,.081,'spine_03','neck_01',.12],[1.495,.064,.062,'spine_03','neck_01',.30]
+    ];
+    garment(trunk.map(([y,w,d,...binding])=>[0,y,-.009,w,d,...binding]),0,0,true);
+    garment([[0,1.49,-.009,.066,.064,'spine_03','neck_01',.30],
+             [0,1.518,-.009,.059,.055,'spine_03','neck_01',.58]],2);
+    garment([[0,.80,-.004,.149,.107,'pelvis'],[0,.87,-.007,.154,.115,'pelvis'],
+             [0,.925,-.006,.144,.10,'pelvis','spine_01',.15]],1);
+    for (const [side,sign] of [['l',1],['r',-1]]) {
+      const arm='upperarm_'+side, clav='clavicle_'+side, thigh='thigh_'+side, calf='calf_'+side;
+      const cuff=[sign*.336,1.296,-.023,.058,.061,arm];
+      garment([cuff,[sign*.284,1.35,-.023,.063,.068,arm],
+        [sign*.212,1.410,-.023,.062,.068,arm,clav,.34],
+        [sign*.175,1.432,-.020,.056,.067,clav,'spine_03',.40],
+        [sign*.138,1.440,-.019,.036,.049,'spine_03',clav,.35]],0,sign*.80);
+      garment([[sign*.348,1.284,-.023,.057,.059,arm],cuff],2,sign*.80);
+      garment([[.117*sign,.075,-.008,.048,.050,calf],
+        [.114*sign,.20,-.006,.051,.055,calf],[.110*sign,.36,.006,.064,.069,calf],
+        [.109*sign,.49,.016,.064,.067,calf,thigh,.53],
+        [.104*sign,.61,.002,.075,.080,thigh],[.091*sign,.755,-.003,.091,.104,thigh,'pelvis',.12],
+        [.077*sign,.85,-.003,.084,.106,thigh,'pelvis',.68],
+        [.073*sign,.90,-.004,.073,.096,'pelvis']],1);
+    }
+    const kit=new T.BufferGeometry();
+    kit.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    kit.setAttribute('skinIndex',new T.Uint16BufferAttribute(joints,4));
+    kit.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+    kit.setIndex(faces.flat());
+    let offset=0;
+    faces.forEach((indices,i)=>{kit.addGroup(offset,indices.length,i);offset+=indices.length;});
+    kit.computeVertexNormals();
+    function printGeometry(indices, sign) {
+      const g=new T.BufferGeometry(), uv=[];
+      for (const name of ['position','normal','skinIndex','skinWeight']) g.setAttribute(name,kit.attributes[name]);
+      for (let i=0;i<vertices.length;i+=3) uv.push(.5+sign*vertices[i]/.34,(1.43-vertices[i+1])/.34);
+      g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
+      return g;
+    }
+    return {kit,RB_Body:skin,RB_Chest:printGeometry(prints[0],1),RB_Back:printGeometry(prints[1],-1)};
   }
 
   function makeForearmGuard() {
@@ -1582,6 +1654,8 @@ window.Cricket3D = function (G) {
     attach() {
       const useProduction = PRODUCTION && PRODUCTION.ready && PRODUCTION.slots.includes(pool.indexOf(this));
       if (this.model) {
+        // The kit borrows the shared team materials; detach it before disposal.
+        if (this.openerKit) { this.openerKit.removeFromParent(); this.openerKit = null; }
         scene.remove(this.model);
         this.model.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) m.dispose(); });
       }
@@ -1632,6 +1706,7 @@ window.Cricket3D = function (G) {
       pos.headTop = v1.subVectors(headC, pos.head).normalize().multiplyScalar(0.16).add(pos.head).clone();
       for (const s of ['l', 'r']) {
         const S = s.toUpperCase(), sh = A(j['sh' + S]), el = A(j['el' + S]), hd = A(j['hand' + S]);
+        if (this.openerFit) sh.addScaledVector(side, s === 'l' ? -.022 : .022).addScaledVector(up, -.012 / Lt);
         pos['upperarm_' + s] = sh; pos['lowerarm_' + s] = el;
         const fd = v1.subVectors(hd, el).normalize().clone();
         pos['hand_' + s] = hd.clone().addScaledVector(fd, -0.06);
@@ -1924,9 +1999,12 @@ window.Cricket3D = function (G) {
         if (face && face.map && P.RB_Head.material.map !== face.map) { P.RB_Head.material.map = face.map; P.RB_Head.material.needsUpdate = true; }
         // a darker tone from a lighter photo: take away more blue than red, as real darker skin has (an even darkening goes grey)
         uh.uSkin.value.setRGB(shade, Math.pow(shade, 1.22), Math.pow(shade, 1.5));
+        if (original?.tint && !pf) uh.uSkin.value.copy(original.tint);
         const look = playerLook(pr.pid || '');   // his own facial hair (from his name)
-        if (original || pf) uh.uBeard.value.set(0, 0, 0, 0); // Photo textures already include facial hair and glasses.
-        else uh.uBeard.value.copy(look.beard);
+        if (original || pf) {
+          const stubble = original && id === 'S. Gilmann' ? 1 : 0;
+          uh.uBeard.value.set(stubble, 0, 0, 0);
+        } else uh.uBeard.value.copy(look.beard);
         uh.uHair.value.copy(look.hair);
         if (face && RIG.bodySkin) ub.uSkin.value.setRGB(face.skin.r / RIG.bodySkin.r, face.skin.g / RIG.bodySkin.g, face.skin.b / RIG.bodySkin.b).multiply(uh.uSkin.value);
         const ink = inkFor(shirt.color);
@@ -1975,16 +2053,42 @@ window.Cricket3D = function (G) {
         const opener = G.inn?.bat?.players[0];
         const fitted = !!(bat && opener && pr.pid === (opener.key || opener.name));
         if (this.openerFit !== fitted) {
+          const body = this.parts.RB_Body;
+          if (fitted && !this.openerKit) {
+            openerBody ??= buildOpenerBody(body);
+            this.openerKit = new T.SkinnedMesh(openerBody.kit, [M3.batShirt, M3.batPants, M3.batTrim]);
+            this.openerKit.name = 'OpenerKit';
+            this.openerKit.bind(body.skeleton, body.bindMatrix);
+            this.openerKit.frustumCulled = false;
+            this.openerKit.castShadow = this.openerKit.receiveShadow = true;
+            body.parent.add(this.openerKit);
+          }
           for (const key of ['RB_Body', 'RB_Chest', 'RB_Back']) {
             const part = this.parts[key];
             part.userData.originalGeometry ??= part.geometry;
-            part.geometry = fitted ? fitShirt(part.userData.originalGeometry, key === 'RB_Body') : part.userData.originalGeometry;
-            if (key === 'RB_Body') {
-              part.material.vertexColors = fitted;
-              part.material.needsUpdate = true;
-            }
+            part.geometry = fitted ? openerBody[key] : part.userData.originalGeometry;
           }
+          if (this.openerKit) this.openerKit.visible = fitted;
           this.openerFit = fitted;
+        }
+      }
+      if (this.openerFit && !this.bootShadows) {
+        this.bootShadows = ['L', 'R'].map(() => {
+          const shadow = new T.Mesh(blobGeo, blobMat.clone());
+          shadow.scale.set(.21, 1, .35);
+          this.g.add(shadow);
+          return shadow;
+        });
+      }
+      if (this.bootShadows) {
+        for (const [index, side] of ['L', 'R'].entries()) {
+          const shadow = this.bootShadows[index], foot = j['foot' + side], dir = j['footDir' + side];
+          shadow.visible = this.openerFit && !!dir && foot[1] < .14;
+          if (shadow.visible) {
+            shadow.position.set(foot[0] + dir[0] * .045, .016, foot[2] + dir[2] * .045);
+            shadow.rotation.y = Math.atan2(dir[0], dir[2]);
+            shadow.material.opacity = .86 * (1 - T.MathUtils.smoothstep(foot[1], .015, .14));
+          }
         }
       }
       const ump = !!pr.umpire, shirt = bat ? M3.batShirt : ump ? M3.umpShirt : M3.bowlShirt, pants = bat ? M3.batPants : ump ? M3.umpPants : M3.bowlPants;

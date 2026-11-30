@@ -431,6 +431,35 @@
       [impact+.067,release],[impact+.22,finish],[impact+.66,hold],[impact+1.5,{...stance,batRoll:0}]];
   }
 
+  // Kohli's checked flick, zVHq_bB-rFY, opening take 1.26–1.96 s.
+  // The front view gives the pad, hands and blade silhouette. Depth is fitted
+  // to the delivery so the stroke can meet balls at different heights.
+  function midwicketFlickKeys({start,target,stance,aim=45,impact=.15}) {
+    const line=clamp(target[0],-.32,.32), low=clamp((.55-target[1])/.5,0,1);
+    const fr=[.20+line*.85,0,1.23], kpL=[-.22,0,1];
+    const bd=unit([-.12,-1,.10]);
+    const lever=clamp(.85-(target[1]-.055)/-bd[1],.49,.83);
+    const h=add(target,scale(bd,-lever));
+    const contact={...start,fr,kpL,pel:[.40+line*.8,.80-.06*low,.94],
+      hy:-75,sy:-81,lean:26+5*low,side:6,h,bd,rearFootPitch:.16,batRoll:0};
+    const load={...between(start,contact,.38),bd:unit([-.40,.76,-.51]),
+      h:add(start.h,[0,-.025,.015])};
+    const slot={...between(load,contact,.72),fr,kpL,bd:unit([-.32,.18,-.93]),
+      h:add(h,[-.03,.13,-.09])};
+    const across=clamp((aim-45)/60,-.2,1);
+    const through={...contact,sy:-61,hy:-67,lean:contact.lean+4,side:-4,
+      h:add(h,[.12+.09*across,.02,.18-.06*across]),bd:unit([-.52,-.57,.64]),batRoll:.22,rearFootPitch:.26};
+    const gatherFoot=[fr[0]-.12,0,fr[2]-.34];
+    const turn={...through,bk:stepFoot(start.bk,gatherFoot,.44,.065),sy:-36+8*across,side:-13,
+      h:add(h,[.27+.08*across,.10,.28-.09*across]),
+      bd:unit([-.73,.14,.66]),batRoll:.46};
+    const finish={...turn,bk:gatherFoot,pel:add(contact.pel,[.01,.025,.04]),sy:-26+11*across,hy:-54,side:-22,lean:25,
+      h:[fr[0]+.22+.09*across,1.12,1.45-.09*across],bd:unit([-.57,.82,.18+.14*across]),rearFootPitch:.10,batRoll:.58};
+    const hold={...finish,h:add(finish.h,[.01,-.025,-.025]),rearFootPitch:.04};
+    return [[0,start],[impact*.31,load],[impact*.72,slot],[impact,contact],
+      [impact+.056,through],[impact+.11,turn],[impact+.22,finish],[impact+.67,hold],[impact+1.5,stance]];
+  }
+
   // A flick transfers forward into the pad, then turns the wrists across it.
   function flickKeys({start,target,stance,aim=45,loft=false,impact=.15}) {
     const square=clamp((aim-20)/100,0,1), low=clamp((.8-target[1])/.55,0,1);
@@ -646,6 +675,6 @@
     result.pose.fr=authored.fr;result.pose.kpL=authored.kpL;
     return result;
   }
-  const api={sampleUpperCut,prepare,sample,contactTime,sampleDrive,coverDriveKeys,driveKeys,cutKeys,pullKeys,hookKeys,ucutKeys,paddleKeys,sweepKeys,rsweepKeys,lcutKeys,glanceKeys,flickKeys,bdriveKeys,fdefKeys,bdefKeys,pushKeys,slogKeys,sampleCut,cutWidth,pathWidth,sweepWidth,blendDirection:slerp};root.CricketMotion=api;
+  const api={sampleUpperCut,prepare,sample,contactTime,sampleDrive,coverDriveKeys,driveKeys,cutKeys,pullKeys,hookKeys,ucutKeys,paddleKeys,sweepKeys,rsweepKeys,lcutKeys,glanceKeys,flickKeys,midwicketFlickKeys,bdriveKeys,fdefKeys,bdefKeys,pushKeys,slogKeys,sampleCut,cutWidth,pathWidth,sweepWidth,blendDirection:slerp};root.CricketMotion=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

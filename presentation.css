@@ -173,6 +173,11 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 #batcard.milestone { width: min(310px, calc(100% - 32px)); }
 #banner.bmil .head { font-size: clamp(30px, 5vw, 52px); }
 #game:has(> #batcard.milestone.show) #banner.bmil { visibility: hidden; }
+@media (orientation: portrait) {
+  #game:has(> #batpad:not([hidden])) :is(#batcard.milestone, #banner.bmil) {
+    bottom: calc(154px + env(safe-area-inset-bottom, 0px));
+  }
+}
 @media (max-height: 460px) {
   #batcard.milestone, #banner.bmil { left: auto; right: calc(10px + env(safe-area-inset-right, 0px)); }
   #batcard.milestone { width: min(220px, 32vw); }
