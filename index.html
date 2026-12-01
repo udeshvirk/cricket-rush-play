@@ -938,6 +938,11 @@
         <p class="how" id="mypStatus">Make your own players and put them in any team.</p>
         <div class="row"><button class="btn ghost" id="mypOpen" type="button">My players</button></div>
       </div>
+      <div class="setsec" id="progSec">
+        <div class="sechead">Move my progress</div>
+        <p class="how" id="progStatus" aria-live="polite">Playing in another browser or on another phone? Copy this link and open it there to bring your stats, records and saved games. Nothing is uploaded: it all travels in the link.</p>
+        <div class="row"><button class="btn ghost" id="progCopy" type="button">Copy progress link</button></div>
+      </div>
       <div class="row"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">Privacy</a><a class="btn ghost" href="credits.html" target="_blank" rel="noopener">Credits &amp; licences</a></div>
       <details><summary>How to play · controls</summary>
       <p class="how"><b>Batting:</b> choose <b>Defend</b>, <b>Shot</b> or <b>Loft</b> before the ball arrives. As it reaches the bat,
@@ -5363,19 +5368,22 @@ const chalClean = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16);
 function fnv(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) h = Math.imul(h ^ str.charCodeAt(k), 16777619); return (h >>> 0).toString(36); }
 const b64u = b => { let s2 = ''; for (const x of b) s2 += String.fromCharCode(x); return btoa(s2).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = t => { const s2 = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s2, c => c.charCodeAt(0)); };
-async function chalPack(o) {
-  o = { ...o, h: '' }; o.h = fnv(CHAL.salt + JSON.stringify(o));
+// A link's data: JSON with a check (salt per kind of link), squeezed when the browser can, in URL-safe base64 ('z' squeezed, 'j' plain).
+async function linkPack(salt, o) {
+  o = { ...o, h: '' }; o.h = fnv(salt + JSON.stringify(o));
   let bytes = new TextEncoder().encode(JSON.stringify(o)), z = false;
   if (typeof CompressionStream === 'function') try { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); z = true; } catch (e) {}
   return (z ? 'z' : 'j') + b64u(bytes);
 }
-async function chalUnpack(t) {
+async function linkUnpack(salt, t) {
   let bytes = unb64u(t.slice(1));
   if (t[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   const o = JSON.parse(new TextDecoder().decode(bytes)), h = o.h; o.h = '';
-  if (h !== fnv(CHAL.salt + JSON.stringify(o)) || o.v !== CHAL.v) throw new Error('bad check');
+  if (h !== fnv(salt + JSON.stringify(o))) throw new Error('bad check');
   return o;
 }
+const chalPack = o => linkPack(CHAL.salt, o);
+async function chalUnpack(t) { const o = await linkUnpack(CHAL.salt, t); if (o.v !== CHAL.v) throw new Error('bad version'); return o; }
 // links always lead to the game's own site; inside another site's frame (itch.io) the page's own address can't be shared
 const CHAL_HOME = 'https://stumpflare.starquill.org/';
 const chalBase = () => /(^|\.)(starquill\.org|pages\.dev|github\.io)$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + location.pathname : CHAL_HOME;
@@ -5514,6 +5522,56 @@ function chalShowResult(d) {   // the setter sees how his friend did
 }
 window.addEventListener('hashchange', chalFromHash);
 window.CR_CHAL = () => chalLink;   // (tests)
+
+// ---- Move my progress (Settings): everything the game keeps in this browser, in one link to open in another browser or on another
+// phone. Each browser keeps its own copy of a site's saves (the Play app runs in the phone's default browser, which may not be the
+// one you played in). Nothing is uploaded: the data travels in the part of the link after #, which never reaches the server.
+// Player photos stay behind (up to 160 KB each, too long for a link); those players keep everything else and a ready-made face.
+const PROG = { salt: 'stumpflare-progress-v1', v: 1, skip: new Set(['cricket-rush-gfx']) };   // graphics quality suits one device
+const progOwn = k => /^(cricket|boundary)-rush-/.test(k) && !PROG.skip.has(k);
+function progKeys() { const out = []; try { for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (progOwn(key)) out.push(key); } } catch (e) {} return out; }
+function progCollect() {
+  const d = {}; let photos = 0;
+  for (const k of progKeys()) {
+    let val = localStorage.getItem(k);
+    if (k === MYP_KEY) try {
+      const list = [].concat(JSON.parse(val) || []);
+      for (const m of list) if (m && m.photo) { photos++; delete m.photo; delete m.photo3d; }
+      val = JSON.stringify(list);
+    } catch (e) {}
+    if (typeof val === 'string') d[k] = val;
+  }
+  return { d, photos };
+}
+async function progCopy() {
+  const st = $('progStatus'), { d, photos } = progCollect();
+  if (!Object.keys(d).length) { st.textContent = 'Nothing is saved in this browser yet.'; return; }
+  const link = chalBase() + '#p=' + await linkPack(PROG.salt, { v: PROG.v, t: Date.now(), d });
+  const how = 'Now open it in the other browser (paste it into the address bar) or send it to your other phone.' +
+    (photos ? ' Player photos aren\'t included: add them again in My players.' : '');
+  try { await navigator.clipboard.writeText(link); $('progCopy').textContent = 'Copied!'; st.textContent = 'Link copied. ' + how; }
+  catch (e) { st.textContent = how; prompt('Copy this link:', link); }
+}
+$('progCopy').addEventListener('click', progCopy);
+async function progFromHash() {
+  const m = /^#p=([jz][A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);   // (a reload doesn't offer it again)
+  let o; try { o = await linkUnpack(PROG.salt, m[1]); if (o.v !== PROG.v || !o.d || typeof o.d !== 'object') throw new Error('bad'); }
+  catch (e) { ask('This progress link doesn\'t work', 'It may have been cut short. Copy it again from Settings → Move my progress.', 'OK', null); return; }
+  const keys = Object.keys(o.d).filter(k => progOwn(k) && typeof o.d[k] === 'string'), here = progKeys().length;
+  const when = o.t ? ' (copied ' + new Date(o.t).toLocaleDateString() + ')' : '';
+  ask('Move your progress here?', (here ? 'Your stats, records and saved games from the link' + when + ' replace the ones in this browser.'
+    : 'Your stats, records and saved games from the link' + when + ' come into this browser.'), 'Move progress', () => {
+    const before = {}; for (const k of progKeys()) before[k] = localStorage.getItem(k);
+    try { for (const k in before) localStorage.removeItem(k); for (const k of keys) localStorage.setItem(k, o.d[k]); }
+    catch (e) {   // (storage full or blocked: put back what was here)
+      try { for (const k of progKeys()) localStorage.removeItem(k); for (const k in before) localStorage.setItem(k, before[k]); } catch (e2) {}
+      ask('Your progress couldn\'t be moved', 'This browser wouldn\'t save it. Nothing here has changed.', 'OK', null); return;
+    }
+    location.reload();
+  });
+}
+window.addEventListener('hashchange', progFromHash);
 
 // ---- saved stats and records: your team's results and your players' runs and wickets, kept on this device for each format
 const STATS_KEY = 'cricket-rush-stats';
@@ -5838,7 +5896,7 @@ function renderSettings(){
   optButtons('nbPick',[{v:0,html:'Off'},{v:1,html:'On'},{v:2,html:'On, with a free hit'}],it=>it.v===setup.noBall,it=>{setup.noBall=it.v;saveSetup();renderSettings();});
   $('setNext').hidden=settingsFrom!=='pause';
 }
-function openSettings(from){settingsFrom=from;renderSettings();showScreen('settings');}
+function openSettings(from){settingsFrom=from;renderSettings();$('progCopy').textContent='Copy progress link';showScreen('settings');}
 function closeSettings(){if(settingsFrom==='pause')showScreen('pause');else if(settingsFrom==='setup'){renderSetup();showScreen('setup');}else showScreen('menu');}
 // Tournament progress is separate from saved single matches and mini series.
 const CUP_KEY='cricket-rush-tournament';
@@ -8561,6 +8619,7 @@ $('netsExit').addEventListener('click', toMenu);
 $('goChase').addEventListener('click', () => { audio(); renderLevels(); showScreen('chaseMenu'); });
 renderDailyLine();
 chalFromHash();   // opened from a challenge or result link
+progFromHash();   // opened from a Move my progress link
 $('setupBack').addEventListener('click', toMenu);
 $('chaseBack').addEventListener('click', toMenu);
 $('toToss').addEventListener('click', () => { audio(); if(chalSetup)return chalStartSet(); if(setup.tournament)return newTournament(); if (setup.series) newSeries(); startTossOne(); });
