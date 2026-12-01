@@ -1,12 +1,1 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "org.starquill.stumpflare",
-      "sha256_cert_fingerprints": [
-        "65:65:2A:EB:07:B9:9A:49:84:FE:B7:1C:3D:84:F7:AB:40:21:0C:C5:33:44:75:E0:DF:AA:E2:20:E6:C5:64:13"
-      ]
-    }
-  }
-]
+[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"org.starquill.stumpflare","sha256_cert_fingerprints":["65:65:2A:EB:07:B9:9A:49:84:FE:B7:1C:3D:84:F7:AB:40:21:0C:C5:33:44:75:E0:DF:AA:E2:20:E6:C5:64:13","D4:B6:4D:79:50:4B:46:C1:2F:8E:CF:FE:A6:50:1E:EA:E6:11:D3:D4:8C:B0:CA:73:BB:B0:1A:B4:C3:60:C2:07"]}}]
