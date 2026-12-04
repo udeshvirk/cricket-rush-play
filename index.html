@@ -2203,8 +2203,9 @@ function strokeFamily(a, loft, defend, push, short, spin, at, playerStroke = fal
   const h = at ? at[1] : 0.5, wide = at ? at[0] < -0.12 : false;
   if (short || h > 1.05) {   // short, or chest high off a good length: a back-foot shot
     const off = short ? -45 : -40, leg = short ? 25 : 20;
-    if (a < off) return ((loft && h > 1.05) || h > 1.4 || (a < -115 && h > 1.05)) ? 'ucut'   // an upper cut needs height, even when loft is selected
-      : a < -115 && a >= -155 ? 'lcut' : 'cut';
+    // the upper cut only when lofted (it needs height too); a high ball cut along the ground is the square cut (owner,
+    // December 2026: "for grounded upper cut we can use square cut only")
+    if (a < off) return loft && h > 1.05 ? 'ucut' : h > 1.05 ? 'cut' : a < -115 && a >= -155 ? 'lcut' : 'cut';
     if (a > leg) return h > 1.4 ? 'hook' : 'pull';   // shoulder high or above: the hook
     return 'bdrive';
   }
@@ -2498,16 +2499,69 @@ function isGroundCover(sw) {
 function isGroundFlick(sw) {
   return sw.fam === 'flick' && !sw.loft;
 }
+// A grounded stroke that plays a lofted recording keeps its footwork, swing path and contact, but looks kept down (owner,
+// December 2026: "looks like lofted shots but staying grounded ... speed we reduce slightly, bat swing can be reduced"):
+// a slightly lower backlift (lift), a slower follow-through (after), the body rising less after contact (body), the hands
+// finishing lower (hands) and the bat pointing up less (bat). Contact and the last GROUND_LOOK.near s before it are unchanged.
+const GROUND_LOOK = { after: 0.8, body: 0.4, hands: 0.6, bat: 0.65, lift: 0.88, near: 0.04, ramp: 0.12, bdrive: { hands: 0.4 } };
+const groundedClips = new WeakMap();
+// the bat's angle above horizontal scaled by k (straight up with nothing to lean on: tilted toward the bowler)
+function flattenBat(bd, k) {
+  const h = Math.hypot(bd[0], bd[2]), e = Math.atan2(bd[1], h);
+  if (e <= 0 || k >= 1) return bd;
+  const dx = h > 0.05 ? bd[0] / h : 0, dz = h > 0.05 ? bd[2] / h : 1, e2 = e * k;
+  return [Math.cos(e2) * dx, Math.sin(e2), Math.cos(e2) * dz];
+}
+function groundedClip(c, fam) {
+  if (groundedClips.has(c)) return groundedClips.get(c);
+  const G = { ...GROUND_LOOK, ...(GROUND_LOOK[fam] || {}) }, ref = clipFrame(c, c.contact), hc = (ref.handL[1] + ref.handR[1]) / 2, pc = ref.pelvis[1];
+  const upper = ['pelvis', 'hipL', 'hipR', 'neck', 'shL', 'shR', 'head', 'elL', 'elR', 'handL', 'handR'];
+  const lower = (f, joints, dy) => { for (const k of joints) f[k] = [f[k][0], f[k][1] - dy, f[k][2]]; };
+  const frames = c.frames.map((frame, i) => {
+    const t = (i - c.contact) / c.fps;
+    const f = t > 0 ? clipFrame(c, c.contact + (i - c.contact) * G.after) : { ...frame };
+    const hy = () => (f.handL[1] + f.handR[1]) / 2;
+    if (t > 0) {
+      const r = smooth(clamp(t / G.ramp, 0, 1));
+      lower(f, upper, Math.max(0, f.pelvis[1] - pc) * (1 - G.body) * r);
+      const dh = Math.max(0, hy() - hc) * (1 - G.hands) * r;
+      lower(f, ['handL', 'handR'], dh); lower(f, ['elL', 'elR'], dh * 0.6);
+      f.bd = flattenBat(f.bd, 1 - (1 - G.bat) * r);
+    } else {
+      const w = smooth(clamp((-t - G.near) / G.ramp, 0, 1));
+      const dh = Math.max(0, hy() - hc) * (1 - G.lift) * w;
+      lower(f, ['handL', 'handR'], dh); lower(f, ['elL', 'elR'], dh * 0.6);
+      f.bd = flattenBat(f.bd, 1 - (1 - G.lift) * w);
+    }
+    return f;
+  });
+  const g = { ...c, frames, grounded: true };
+  groundedClips.set(c, g);
+  return g;
+}
+// grounded strokes that borrow the lofted motion: every drive, the back-foot drive, the flick (it plays the slog)
+const groundLook = sw => !sw.loft && !sw.defend && (sw.fam === 'drive' || sw.fam === 'bdrive' || (sw.fam === 'flick' && (sw.intent ?? 0) < 120));
 function recordingFor(sw) {
+  const c = recordingCore(sw);
+  return c && groundLook(sw) ? groundedClip(c, sw.fam) : c;
+}
+function recordingCore(sw) {
   const clips = clipsOn() && window.BATTING_CLIPS;
-  if (!clips || isGroundCover(sw)) return null;
+  if (!clips) return null;
   if (sw.stokesReverse) return clips.stokesReverse;
-  const loft = sw.loft ? 'Loft' : '';
+  // Grounded drives (every direction) and the grounded back-foot drive play the lofted strokes' match-footage motion
+  // (owner, December 2026: the coaching-demo takes looked stiff; "use same motion as in loft but make it grounded").
+  // Only the look: the ball still goes along the ground, and the wrists still roll over after contact (ROLL).
+  if (sw.fam === 'bdrive' && !sw.loft && clips.bdriveLoft) return clips.bdriveLoft;
+  // the grounded flick: Shift on the same aim plays the slog, so the flick along the ground plays the slog's motion (owner, December 2026)
+  if (sw.fam === 'flick' && !sw.loft && (sw.intent ?? 0) < 120 && clips.slog) return clips.slog;
+  const a0 = sw.intent || 0, loftLook = sw.loft || sw.fam === 'drive';   // every drive, the cover drive too (owner, December 2026)
+  const loft = loftLook ? 'Loft' : '';
   if (sw.fam === 'drive') {
-    const a = sw.intent || 0;
+    const a = a0;
     const name = a < -75 ? 'Square' : a < -35 ? 'Cover' : a < -10 ? 'Off' : a <= 10 ? 'Straight' : 'On';
     const variant = clips['drive' + name + loft];
-    const loftBase = sw.loft && (clips.driveStraightLoft || clips.driveLoft);
+    const loftBase = loftLook && (clips.driveStraightLoft || clips.driveLoft);
     const canonical = loftBase ? 'Straight' : 'Cover';
     const base = loftBase || clips.driveCover || clips.drive;
     if (variant && (name === canonical || variant !== base)) return variant;
@@ -4419,10 +4473,29 @@ function flightPath(start, v, angle, elev, airborne) {
 const catchSkill = () => inn.userBats ? M.diff.catchAI : M.diff.userCatch;
 
 // who gets to the ball first, and what that means
-function resolvePlay(fp, airborne) {
+// A middled ground shot of yours can beat a deep fielder who has to run for it (owner, December 2026: with the captain's field
+// change a deep fielder stood on every grounded drive and stopped nearly all of them). Only your own grounded attacking shots
+// (strike() passes the timing quality); one straight at him is still stopped, and a mistimed one never beats him.
+// Chance = BEAT.p × timing (q from BEAT.q0) × ball speed when he gets to it (from BEAT.v0, full at v0 + vk) × how far wide
+// of him the ball passes (closest approach of its ground path to where he stands: none within BEAT.side0, full at side0 + sideK).
+// Not how far he ran: running in at a ball hit straight at him is not being beaten (owner, December 2026: "if a batter is hitting
+// the grounded shot in fielder's direction it should be stopped, doesn't matter if it is perfect shot").
+const BEAT = { p: 0.6, q0: 0.6, v0: 12, vk: 10, side0: 3, sideK: 5, deep: 40 };
+function beatChance(f, s, path, i, q) {
+  if (f.keeper || f.bowler || Math.hypot(f.pos[0], f.pos[2]) < BEAT.deep || i + 1 >= path.length) return 0;
+  const v = dist2(path[i + 1].p, s.p) / (path[i + 1].t - s.t);
+  let side = 1e9;
+  for (const pt of path) { if (Math.hypot(pt.p[0], pt.p[2]) > ropeR()) break; side = Math.min(side, dist2(f.pos, pt.p)); }
+  return BEAT.p * clamp((q - BEAT.q0) / (1 - BEAT.q0), 0, 1) * clamp((v - BEAT.v0) / BEAT.vk, 0, 1) * clamp((side - BEAT.side0) / BEAT.sideK, 0, 1);
+}
+function resolvePlay(fp, airborne, beatQ = null) {
   const { path, rope } = fp;
   let best = null;
+  const beaten = new Map();   // fielder → where he just failed to stop it
+  for (let pass = 0; pass < 3; pass++) {
+  best = null;
   for (const f of fielders) {
+    if (beaten.has(f)) continue;
     for (let i = 0; i < path.length; i++) {
       const s = path[i];
       if (rope && s.t >= rope.t) break;
@@ -4442,6 +4515,9 @@ function resolvePlay(fp, airborne) {
       }
     }
   }
+  if (!best || best.catchChance || beatQ === null || Math.random() >= beatChance(best.f, path[best.i], path, best.i, beatQ)) break;
+  beaten.set(best.f, best.point.slice());   // past him: who else gets to it (or the rope)
+  }
   // the ball stopped in the field before anyone reached it on its way: nearest fielder walks to it
   if (!best && !rope) {
     const end = path[path.length - 1];
@@ -4449,7 +4525,7 @@ function resolvePlay(fp, airborne) {
     for (const f of fielders) { const t = 0.3 + Math.max(0, dist2(f.pos, end.p) - 1) / f.speed; if (t < tt) { tt = t; f0 = f; } }
     best = { f: f0, t: Math.max(tt, end.t), i: path.length - 1, catchChance: false, margin: 0, point: end.p.slice(), stopped: true };
   }
-  const res = { fielder: best ? best.f : null, t: best ? best.t : null, point: best ? best.point : null, rope };
+  const res = { fielder: best ? best.f : null, t: best ? best.t : null, point: best ? best.point : null, rope, beaten };
   if (rope && (!best || rope.t <= best.t)) {
     res.kind = rope.six ? 'six' : 'four';
     res.runs = rope.six ? 6 : 4;
@@ -4498,9 +4574,11 @@ function resolvePlay(fp, airborne) {
   let runs = 0;
   if (avail > RUN1) runs = 1 + Math.floor((avail - RUN1) / RUN_MORE);
   // a tight extra run: when they very nearly have time for one more, now and then they go for it. Mostly they make it;
-  // sometimes the throw beats the batter running to the keeper's end (run out). Never off a no-ball.
+  // sometimes the throw beats the batter running to the keeper's end (run out). Never off a no-ball, and never when the
+  // player bats with automatic running (owner, December 2026: a run-out he had no say in felt wrong; "I call the runs" keeps them).
   const done = runs ? RUN1 + (runs - 1) * RUN_MORE : 0, q = (avail - done) / (runs ? RUN_MORE : RUN1);
-  if (runs < 3 && !res.dropped && !(ball && ball.noBall) && q > RUN_RISK.q && Math.random() < RUN_RISK.go) {
+  const youAuto = !!inn && inn.userBats && !quiet && !M.autoplay;
+  if (!youAuto && runs < 3 && !res.dropped && !(ball && ball.noBall) && q > RUN_RISK.q && Math.random() < RUN_RISK.go) {
     if (Math.random() < RUN_RISK.make + (q - RUN_RISK.q) / (1 - RUN_RISK.q) * 0.35) runs++; else res.runOut = true;
   }
   res.runs = Math.min(3, runs);
@@ -4658,7 +4736,8 @@ function strike() {
   }
   if (ball.playedOn) return { playedOn: true };   // dragged onto the stumps: carries on as bowled
   const fp = flightPath(atBat, Math.max(2, v), angle, elev, airborne);
-  return { fp, res: resolvePlay(fp, airborne), angle };
+  const beatQ = d.you && d.kind === 'hit' && !d.defend && !airborne ? d.q : null;   // a middled ground shot of yours can beat a deep fielder (BEAT)
+  return { fp, res: resolvePlay(fp, airborne, beatQ), angle };
 }
 
 // at the moment the bat meets (or misses) the ball
@@ -4686,6 +4765,10 @@ function contact() {
         const a = watchAng(f, ball.play, 1e9, res.point);
         f.target = [res.point[0] - Math.sin(a) * 0.5, 0, res.point[2] - Math.cos(a) * 0.5];
       }
+    }
+    else if (res.beaten && res.beaten.has(f)) {   // beaten by a middled shot: he runs for it and just misses (BEAT)
+      const p = res.beaten.get(f), d = dist2(f.pos, p), k = d > 1.5 ? (d - 1.2) / d : 0;
+      f.target = [f.pos[0] + (p[0] - f.pos[0]) * k, 0, f.pos[2] + (p[2] - f.pos[2]) * k];
     }
     else if (res.kind === 'four' || res.kind === 'six') f.target = null;
     else {
@@ -8194,23 +8277,34 @@ function drawAimGuide() {
   line3([mk.x, 0.01, mk.z - 0.13], [mk.x, 0.01, mk.z + 0.13], 0.025, '#ffb02e');
 }
 
+// The mini-map, styled after the owner's Cricket 07 screenshot (December 2026): a see-through charcoal disc with a dark
+// rim and a faint inner highlight, nothing drawn inside, amber fielders, green batters, a light grey ball. Fixed colours,
+// whatever the teams wear. Its size is set by the CSS (#minimap).
+const MAP_COL = { disc: 'rgba(24,27,22,0.6)', rim: 'rgba(14,16,12,0.85)', shine: 'rgba(255,255,240,0.13)',
+                  fielder: '#ffc600', batter: '#009502', ball: '#dcdcdc', shadow: 'rgba(0,0,0,0.35)' };
 function renderMap(bp) {
   mapCanvas.classList.toggle('milestone-map', phase === 'result' && cam.cc === 'mil' && !RP);
-  const S = mapCanvas.width, c = S / 2, k = (S / 2 - 8) / STAND_IN;
+  const S = mapCanvas.width, c = S / 2, R = S / 2 - 3, k = (S / 2 - 8) / STAND_IN;
   mctx.clearRect(0, 0, S, S);
-  mctx.fillStyle = 'rgba(10,16,36,0.78)'; mctx.beginPath(); mctx.arc(c, c, S / 2 - 2, 0, Math.PI * 2); mctx.fill();
-  mctx.fillStyle = '#2a7a36'; mctx.beginPath(); mctx.arc(c, c, BOARDS * k, 0, Math.PI * 2); mctx.fill();
-  mctx.strokeStyle = 'rgba(243,239,228,0.85)'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(c, c, ropeR() * k, 0, Math.PI * 2); mctx.stroke();
+  mctx.fillStyle = MAP_COL.disc; mctx.beginPath(); mctx.arc(c, c, R, 0, Math.PI * 2); mctx.fill();
+  mctx.lineWidth = 4; mctx.strokeStyle = MAP_COL.rim; mctx.beginPath(); mctx.arc(c, c, R - 1, 0, Math.PI * 2); mctx.stroke();
+  mctx.lineWidth = 1.5; mctx.strokeStyle = MAP_COL.shine; mctx.beginPath(); mctx.arc(c, c, R - 4.5, 0, Math.PI * 2); mctx.stroke();
   // seen from above the way the match camera sees it (from behind the bowler): the batter at the top, the bowler's end at the
   // bottom, off side on the left (on the right for a left-hander), so a dot moves the same way as the ball on screen
   const M2 = p => [c + p[0] * k * MIR, c + (p[2] - PITCH / 2) * k];
-  const a = M2([-1.5, 0, -1]), b = M2([1.5, 0, PITCH + 1]);
-  mctx.fillStyle = '#c9b48a'; mctx.fillRect(Math.min(a[0], b[0]), a[1], Math.abs(b[0] - a[0]), b[1] - a[1]);
-  const dotAt = (p, r, col) => { const m = M2(p); mctx.fillStyle = col; mctx.beginPath(); mctx.arc(m[0], m[1], r, 0, Math.PI * 2); mctx.fill(); };
-  const fc = fieldCol();
-  for (const f of fielders) dotAt(f.bowler && !(ball && ball.play) ? [0.6, 0, PITCH] : f.pos, 5, f.keeper ? '#f3efe4' : fc);
-  dotAt([0.6, 0, 0.6], 5, '#f3efe4');
-  if (bp) dotAt(MIR < 0 ? mx(bp) : bp, 4, '#ffffff');   // (bp comes mirrored already; M2 mirrors it back)
+  mctx.save(); mctx.beginPath(); mctx.arc(c, c, R - 3, 0, Math.PI * 2); mctx.clip();
+  const dotAt = (p, r, col) => {
+    const m = M2(p);
+    mctx.fillStyle = MAP_COL.shadow; mctx.beginPath(); mctx.arc(m[0], m[1] + 1.2, r, 0, Math.PI * 2); mctx.fill();
+    mctx.fillStyle = col; mctx.beginPath(); mctx.arc(m[0], m[1], r, 0, Math.PI * 2); mctx.fill();
+  };
+  for (const f of fielders) dotAt(f.bowler && !(ball && ball.play) ? [0.6, 0, PITCH] : f.pos, 5, MAP_COL.fielder);
+  // both batters where they are (people() comes mirrored for a left-hander; M2 mirrors it back)
+  const bats = people().filter(q => q.team === 'bat' && q.j && q.j.pelvis);
+  if (bats.length) for (const q of bats) dotAt(MIR < 0 ? mx(q.j.pelvis) : q.j.pelvis, 5, MAP_COL.batter);
+  else dotAt([0.6, 0, 0.6], 5, MAP_COL.batter);
+  if (bp) dotAt(MIR < 0 ? mx(bp) : bp, 4, MAP_COL.ball);   // (bp comes mirrored already; M2 mirrors it back)
+  mctx.restore();
 }
 
 // ======================================================================= loop and input
