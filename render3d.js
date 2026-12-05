@@ -526,6 +526,8 @@ window.Cricket3D = function (G) {
   // Coordinates are metres from the head bone (the top of the neck), +z = the face. Brow 0.135 up, eyes 0.10, nose tip 0.06 (0.146 out),
   // chin -0.005, ears +-0.085 across at 0.06, top of the hair 0.235.
   const HEAD_SIZE = +(renderQuery.get('head')) || (LOOK_PLAYER ? 1.1 : 1.3);
+  // the batters' heads: one size wherever the camera is (the body's own head reads small; 1.3 read as a bobblehead); ?bhead= to try others
+  const BAT_HEAD = +(renderQuery.get('bhead')) || 1.15;
   // how big to draw a head at p: HEAD_SIZE when it is small on screen, 1 when it is big (see Person.fit); ?head= forces one size
   function headSizeAt(p) {
     if (renderQuery.get('head')) return HEAD_SIZE;
@@ -1965,7 +1967,9 @@ window.Cricket3D = function (G) {
       // a bigger head only where the head is small on screen (the long-lens match camera, under about 3% of the screen's height),
       // true size in close-ups (the toss, wicket close-ups, replays: over about 6%), so close up they don't look like bobbleheads
       const distanceScale = headSizeAt(pos.head);
-      const headK = this.openerFit ? 1 + (distanceScale - 1) * .45 : distanceScale;
+      // the batters keep one head size (BAT_HEAD): the distance-scaled head read too big, stuck out in front of the neck and
+      // grew and shrank as the camera moved; true size read too small (owner, 5 December 2026)
+      const headK = pr.team === 'bat' && !renderQuery.get('head') ? BAT_HEAD : this.openerFit ? 1 + (distanceScale - 1) * .45 : distanceScale;
       // his own head shape (width, length, depth: bone x, y, z); the helmet, cap or hat grows to the largest so nothing pokes through
       const hs = renderQuery.get('hshape') ? renderQuery.get('hshape').split(',').map(Number) : (ownOf(pr)?.shape ? [ownOf(pr).shape[0], ownOf(pr).shape[1], 1] : [1, 1, 1]);
       B.head.scale.set(headK * hs[0], headK * hs[1], headK * hs[2]); this.headG.scale.setScalar(headK * Math.max(1, hs[0], hs[1], hs[2]));

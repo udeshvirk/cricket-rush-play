@@ -125,26 +125,30 @@
     const contactAlong=clamp(.72-(target[1]-.045)/-bd[1],.48,.70);
     const h=add(target,scale(bd,-contactAlong));
     // In the filmed ground drive the hips dip and the rear heel lifts just after contact.
-    const pelvis=[mix(start.pel[0],fr[0],.76),.795-low*.80,1.0-.12*Math.max(0,(-angle-45)/55)];   // into the front knee
-    const contact={...start,fr,pel:pelvis,hy:p[3],sy:p[4],lean:29+low*50,side:4,h,bd,
+    // Ian Bell's drive in GZawiOz2GpM (side-on replay 18–30 s): folded forward from the hips toward the bowler, head over
+    // the front foot and the ball, eyes down; the trunk bends toward the bowler (side), not only toward the off side (lean).
+    const pelvis=[mix(start.pel[0],fr[0],.76),.775-low*.80,1.03-.12*Math.max(0,(-angle-45)/55)];   // into the front knee
+    const contact={...start,fr,pel:pelvis,hy:p[3],sy:p[4],lean:26+low*40,side:22,h,bd,
       kpL:[dx*.65-.10,0,1],...(start.kpR?{kpR:[-.85,-.12,.5]}:{}),rearFootPitch:.18};   // the back knee softens toward the pitch, up on the back toe
     const load={...start,pel:add(start.pel,[0,-.015,.025]),hy:start.hy+6,sy:start.sy-5,
       h:add(start.h,[.01,.025,-.025]),bd:slerp(unit(start.bd),unit([-.4,.76,-.51]),.3)};
     const slot={...blend(start,contact,.65),hy:mix(start.hy,contact.hy,.85),sy:mix(start.sy,contact.sy,.45),
       h:[mix(start.h[0],h[0],.7),h[1]+.1,h[2]-.12],bd:unit([-.18+dx*.12,-.32,-.92])};
-    const through={...contact,pel:add(pelvis,[0,-.035,.05]),hy:p[3]+12,sy:p[4]+12,lean:22+low*30,side:5,
-      h:add(h,[dx*.16,.035,dz*.20]),bd:unit([dx*.55-.04,-.65,.75*dz]),rearFootPitch:.42};
-    const extension={...contact,pel:add(pelvis,[0,loft?.04:-.012,.08]),hy:p[3]+22,sy:p[4]+28,lean:loft?14:19,side:loft?2:5,
-      h:add(h,[dx*.24,.18+(loft?.15:0),.30*dz]),bd:unit([dx*.9-.04,loft?.4:.12,.96*dz]),rearFootPitch:.58};
-    // along the ground the drive is checked: the bat stops pointing up in front, at the shoulders; lofted, it goes right through
-    const height=loft?Math.max(1.60,p[5]+.15):p[5]-.1;
-    // weight stays on the bent front knee, head and front shoulder over it (a lofted drive comes up taller)
-    const finish={...contact,pel:[pelvis[0]+.015,loft?.83:.79,1.04-.12*Math.max(0,(-angle-45)/55)],
-      hy:p[3]+30,sy:p[6],lean:loft?10:16,side:loft?2:5,rearFootPitch:.38,
-      // hands up beside the head on its off side, not in front of the face (it hid the face from the bowler's end)
-      h:[pelvis[0]-.24+dx*.18,height,1.08-.1*Math.abs(dx)],
-      bd:loft?unit([dx*.9-.12,.86,.30]):unit([dx*.45-.2,mix(.55,.95,Math.max(0,1-Math.abs(angle)/100)),.3])};
-    const settle={...finish,pel:add(finish.pel,[0,.03,-.02]),h:add(finish.h,[0,-.06,loft?0:.06]),lean:loft?8:12,side:loft?1:3,rearFootPitch:.25};
+    // the back toe drags forward behind the front foot as the weight goes through (Bell: back knee drops, heel up)
+    const drag=start.bk?{bk:add(start.bk,[-.02,0,.07])}:{};
+    const through={...contact,...drag,pel:add(pelvis,[0,-.03,.05]),hy:p[3]+12,sy:p[4]+12,lean:24+low*30,side:21,
+      h:add(h,[dx*.12,.10,dz*.16]),bd:unit([dx*.3-.06,-.9,.38*dz]),rearFootPitch:.48};   // the hands rise up the line, the bat still hanging straight down
+    const extension={...contact,...drag,pel:add(pelvis,[0,loft?.04:-.02,.08]),hy:p[3]+22,sy:p[4]+28,lean:loft?14:22,side:loft?2:19,
+      h:add(h,[dx*.2,loft?.33:.34,.26*dz]),bd:loft?unit([dx*.9-.04,.4,.96*dz]):unit([dx*.45-.08,-.72,.55*dz]),rearFootPitch:.58};   // grounded: hands at the chest, bat still pointing down the ball's path
+    // Bell's held finish: both gloves rise above the helmet on its off side, the bat up over the off shoulder, while the
+    // head stays down over the front knee, still looking at where the ball was hit
+    const height=loft?Math.max(1.60,p[5]+.15):p[5]+.30;
+    const finish={...contact,...drag,pel:[pelvis[0]+.015,loft?.83:.765,1.07-.12*Math.max(0,(-angle-45)/55)],
+      hy:p[3]+30,sy:p[6],lean:loft?10:24,side:loft?2:22,rearFootPitch:.62,
+      // hands beside and above the head on its off side, not in front of the face (it hid the face from the bowler's end)
+      h:[pelvis[0]-(loft?.28:.18)+dx*.18,height,(loft?1.14:1.30)-.1*Math.abs(dx)],
+      bd:loft?unit([dx*.9-.12,.86,.30]):unit([dx*.6-.18,.82,.16])};
+    const settle={...finish,pel:add(finish.pel,[0,.03,-.02]),h:add(finish.h,[0,-.06,loft?0:.02]),lean:loft?8:18,side:loft?1:12,rearFootPitch:.5};
     return [[0,start],[impact*.26,load],[impact*.63,slot],[impact,contact],
       [impact+.075,through],[impact+.18,extension],[impact+.42,finish],
       [impact+.95,settle],[impact+1.6,stance]];

@@ -4,7 +4,8 @@ window.BATTING_CLIPS = window.BATTING_CLIPS || {};
 Object.assign(window.BATTING_CLIPS, {
   flick: {
     fps: 25,
-    contact: 15.4,
+    contact: 15.4, grounded:true,   // a grounded stroke as captured: played as it is, not flattened from a lofted take
+   
     source: "Kohli flick, https://www.youtube.com/shorts/zVHq_bB-rFY, broadcast 1.03-1.98 s (25 fps, behind the bowler); impact between 1.62 and 1.66 s",
     frames: [
       {"pelvis":[0.0,0.8363,0.0],"hipL":[0.0638,0.8545,0.0878],"hipR":[-0.0638,0.8182,-0.0878],"neck":[-0.1749,1.3576,0.0],"shL":[-0.1005,1.338,0.1786],"shR":[-0.2176,1.2825,-0.1786],"head":[-0.1935,1.5366,0.0],"kneeL":[-0.0054,0.4622,0.2256],"kneeR":[-0.2531,0.4441,-0.0641],"footL":[0.1056,0.0,0.205],"footR":[-0.2505,0.0,-0.1845],"elL":[0.0183,1.0986,0.2355],"elR":[-0.0982,1.0338,-0.0857],"handL":[-0.0449,0.8371,0.2371],"handR":[-0.0309,0.8885,0.1525],"footDirL":[-0.7507,0.0,0.6606],"footPitchL":0.0,"footDirR":[-0.8,0.0,0.6],"footPitchR":-0.0,"bd":[-0.53,0.814,-0.238]},

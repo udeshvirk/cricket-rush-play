@@ -1220,6 +1220,9 @@
 <script src="player-production/straight-drive-recordings.js"></script>
 <script src="player-production/leg-recordings.js"></script>
 <script src="player-production/kohli-flick-recordings.js"></script>
+<script src="player-production/root-cover-recordings.js"></script>
+<script src="player-production/babar-straight-recordings.js"></script>
+<script src="player-production/kohli-off-recordings.js"></script>
 <script src="player-production/slog-recordings.js"></script>
 <script src="player-production/stance-recordings.js"></script>
 <script src="player-production/sweep-recordings.js"></script>
@@ -2198,7 +2201,7 @@ const DUCK = { ...LEAVE, pel: [0.66, 0.56, 0.7], lean: 48, h: [0.62, 1.0, 0.62],
 // which stroke the batter plays (it shapes the swing, not where the ball goes)
 // which stroke it looks like, from where the player aimed (a: 0 straight, - off side, + leg side), the ball's length and
 // where it reaches the batter (at: x across, y height). Only the look depends on it.
-function strokeFamily(a, loft, defend, push, short, spin, at, playerStroke = false) {
+function strokeFamily(a, loft, defend, push, short, spin, at, playerStroke = false, length = '') {
   if (defend) return short ? 'bdef' : push ? 'push' : 'fdef';
   const h = at ? at[1] : 0.5, wide = at ? at[0] < -0.12 : false;
   if (short || h > 1.05) {   // short, or chest high off a good length: a back-foot shot
@@ -2214,6 +2217,8 @@ function strokeFamily(a, loft, defend, push, short, spin, at, playerStroke = fal
     if (a >= 115 && a <= 155 && sweepableSpin) return 'sweep'; // Up + leg side; Shift lifts the same sweep
     if (!loft && a > 115 && a <= 155 && !(spin && h < 0.75)) return 'glance';   // fine on the leg side: the leg glance (spin, low: the fine sweep)
     if (loft) return a < 120 ? 'slog' : 'glance';   // fine: lifted off the pads over fine leg (the glance keys, lofted)
+    // along the ground off a good length: the pull, as to a short ball; full balls and yorkers keep the flick (owner, 5 December 2026)
+    if (length === 'Good length') return 'pull';
     return 'flick'; // side-only leg aim stays a standing stroke
   }
   // Grounded shots behind point use the late cut.
@@ -2543,18 +2548,29 @@ function groundedClip(c, fam) {
 const groundLook = sw => !sw.loft && !sw.defend && (sw.fam === 'drive' || sw.fam === 'bdrive' || (sw.fam === 'flick' && (sw.intent ?? 0) < 120));
 function recordingFor(sw) {
   const c = recordingCore(sw);
-  return c && groundLook(sw) ? groundedClip(c, sw.fam) : c;
+  return c && groundLook(sw) && !c.grounded ? groundedClip(c, sw.fam) : c;
 }
 function recordingCore(sw) {
   const clips = clipsOn() && window.BATTING_CLIPS;
   if (!clips) return null;
+  // The grounded cover drive has its own motion: Joe Root's drive (owner's reference 5OGkvFUl3G8, root-cover-recordings.js);
+  // without it, the staged coverDriveKeys (shaped on Bell's drive, GZawiOz2GpM). The borrowed lofted take read nothing
+  // like either (owner, 5 December 2026).
+  if (isGroundCover(sw)) return clips.coverDriveRoot || null;
+  // the grounded straight drive: Babar Azam's (hYqv73IJxKA, babar-straight-recordings.js; owner, 5 December 2026)
+  if (sw.fam === 'drive' && !sw.loft && Math.abs(sw.intent || 0) <= 10 && clips.straightDriveBabar) return clips.straightDriveBabar;
+  // the grounded off drive: Virat Kohli's (5OGkvFUl3G8, kohli-off-recordings.js)
+  if (sw.fam === 'drive' && !sw.loft && sw.intent >= -35 && sw.intent < -10 && clips.offDriveKohli) return clips.offDriveKohli;
+  // the sweep along the ground plays its staged keys (lowSweepKeys): the tracked take half-crouched, blocked and stood up
+  // with the bat in the air; the staged one kneels and sweeps across the line (owner, 5 December 2026)
+  if (sw.fam === 'sweep' && !sw.loft) return null;
   if (sw.stokesReverse) return clips.stokesReverse;
   // Grounded drives (every direction) and the grounded back-foot drive play the lofted strokes' match-footage motion
   // (owner, December 2026: the coaching-demo takes looked stiff; "use same motion as in loft but make it grounded").
   // Only the look: the ball still goes along the ground, and the wrists still roll over after contact (ROLL).
   if (sw.fam === 'bdrive' && !sw.loft && clips.bdriveLoft) return clips.bdriveLoft;
-  // the grounded flick: Shift on the same aim plays the slog, so the flick along the ground plays the slog's motion (owner, December 2026)
-  if (sw.fam === 'flick' && !sw.loft && (sw.intent ?? 0) < 120 && clips.slog) return clips.slog;
+  // the grounded flick plays Kohli's flick as captured (zVHq_bB-rFY); the slog's motion kept down read as a slog (5 December 2026)
+  if (sw.fam === 'flick' && !sw.loft && (sw.intent ?? 0) < 120 && clips.flick) return clips.flick;
   const a0 = sw.intent || 0, loftLook = sw.loft || sw.fam === 'drive';   // every drive, the cover drive too (owner, December 2026)
   const loft = loftLook ? 'Loft' : '';
   if (sw.fam === 'drive') {
@@ -2843,9 +2859,12 @@ function batterPose(sw) {
   }
   bd = bladeClear(j, k.h, bd);
   const checkedFlick = sw && isGroundFlick(sw) && !cb;   // the recorded flick has its own head
+  // the grounded cover drive keeps the head down over where the ball was hit well into the finish (Bell, GZawiOz2GpM)
+  const groundCover = sw && isGroundCover(sw) && !cb;
   const headBow = checkedFlick ? .28 * smooth(clamp(motionTime / SWING_LAG, 0, 1))
-    * (1 - smooth(clamp((motionTime - SWING_LAG - .16) / .25, 0, 1))) : 0;
-  const lookDelay = checkedFlick ? .17 : .04;
+    * (1 - smooth(clamp((motionTime - SWING_LAG - .16) / .25, 0, 1)))
+    : groundCover ? .32 * smooth(clamp(motionTime / SWING_LAG, 0, 1)) * (1 - smooth(clamp((motionTime - SWING_LAG - .38) / .35, 0, 1))) : 0;
+  const lookDelay = checkedFlick ? .17 : groundCover ? .3 : .04;
   const follow=sw?smooth(clamp((motionTime-SWING_LAG-lookDelay)/.32,0,1)):0;
   const gazeLimit = sw?.fam === 'sweep' ? 32 : 70;
   let gaze = facing(sw ? clamp(sw.intent || 0, -gazeLimit, gazeLimit) * follow : 0);
@@ -4192,7 +4211,7 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
   else if (helicopter) preFam = 'helicopter';
   else if (scoop) preFam = 'scoop';
   else if (stokesReverse) preFam = 'rsweep';
-  else if (aimed) preFam = strokeFamily(wrapA(aim.angle), loft && !isDef, isDef, isDef, ball.short, spinB, atBat, you);
+  else if (aimed) preFam = strokeFamily(wrapA(aim.angle), loft && !isDef, isDef, isDef, ball.short, spinB, atBat, you, ball.length);
   w *= { helicopter: .82, rsweep: 0.85, hook: 0.9, lcut: 1.1, glance: loft ? 1 : 1.1 }[preFam] || 1;
   if (you && !isDef && (M.mode === 'match' || M.mode === 'nets') && M.diff.plan > 0 && ball.length === 'Good length' && !SLOWER.has(ball.vname)) {
     w *= M.diff.plan === 2 ? .81 : .88;
@@ -4229,7 +4248,7 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
   // how it looks: the stroke, and where the bat meets the ball (relative to the batter's guard)
   ball.swing.intent = wrapA(aimed ? aim.angle : angle);
   ball.swing.push = !!(aim && aim.defend && aimed);
-  ball.swing.fam = preFam || strokeFamily(ball.swing.intent, ball.swing.loft, ball.swing.defend, ball.swing.push, ball.short, spinB, atBat, you);
+  ball.swing.fam = preFam || strokeFamily(ball.swing.intent, ball.swing.loft, ball.swing.defend, ball.swing.push, ball.short, spinB, atBat, you, ball.length);
   if (ball.swing.fam === 'ucut' || scoop) ball.swing.loft = true;
   ball.swing.short = !!ball.short;   // (looks: up on the toes for the upper cut to a short ball)
   const reach = shotReach(ball.swing.fam, atBat, ball.swing.intent);
