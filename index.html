@@ -8605,7 +8605,9 @@ function onMove(e) {
 function onUp(e) {
   if (!pending || pending.keys || e.pointerId !== pending.id) return;
   // A quick drag can deliver its first displacement with the release event.
-  if (e.type === 'pointercancel') { pending = null; swipeVis = null; return; }
+  // Android cancels the touch when the system grabs it (edge back-gesture, gesture bar, notification shade, palm):
+  // still play the shot, in the direction swiped so far (a cancel's own coordinates are unreliable, often 0,0).
+  if (e.type === 'pointercancel') { finishPress(pending.dir); return; }
   finishPress(slideAim(e.clientX - pending.x, e.clientY - pending.y));
 }
 for (const b of $('shotSel').querySelectorAll('button')) {
