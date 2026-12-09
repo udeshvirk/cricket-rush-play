@@ -182,3 +182,23 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
   #batcard.milestone, #banner.bmil { left: auto; right: calc(10px + env(safe-area-inset-right, 0px)); }
   #batcard.milestone { width: min(220px, 32vw); }
 }
+/* Back button, the same place on every screen (testers, 9 December 2026) */
+.backbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:-10px 0 -6px -8px;padding:7px 12px 7px 9px;border:1px solid #b1cad632;border-radius:999px;background:#ffffff08;color:#dce7ee;font:700 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.backbtn span{font-size:20px;line-height:12px;margin-top:-2px}
+.backbtn:hover,.backbtn:active{background:#ffffff14}
+.screen>.backbtn{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));margin:0;pointer-events:auto;background:#0b1626cc}
+#toss .backbtn{background:#0b1626aa}
+@media(max-height:460px){.backbtn{margin:-4px 0 -4px -4px;padding:5px 10px 5px 8px}}
+/* How to play */
+.howto{margin:0;padding:0;list-style:none;counter-reset:h;display:flex;flex-direction:column;gap:12px}
+.howto li{counter-increment:h;position:relative;padding:12px 14px 12px 50px;border:1px solid var(--line);border-radius:12px;background:#ffffff05;color:#c9d6e0;font-size:15px;line-height:1.5}
+.howto li::before{content:counter(h);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:#ffc268;color:#14202f;font:800 13px/24px var(--ui);text-align:center}
+.howto li>b:first-child{display:block;color:var(--chalk);font-size:16px;margin-bottom:2px}
+.howto .hi{color:#ffd58a}.howto .ok{color:#4fd67a}
+.swipemap{display:block;width:min(170px,100%);margin:10px auto 0}
+.swipemap .ph{fill:#ffffff06;stroke:#b1cad655;stroke-width:1.5}
+.swipemap .dot{fill:#ffc268}
+.swipemap .ar{fill:none;stroke:#ffc268;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.swipemap .tx{fill:#dce7ee;font:600 11px var(--ui);text-anchor:middle}
+body:not(.touchui) .touchonly,body.touchui .keysonly{display:none}
+@media(max-height:460px){.howto{gap:8px}.howto li{font-size:13px;padding:8px 10px 8px 42px}.howto li::before{left:10px;top:8px}.swipemap{width:140px}}

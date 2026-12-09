@@ -860,7 +860,7 @@
         <button class="level" type="button" id="goChase"><span class="n">Challenges</span><span class="d">Daily · challenge a friend</span>
           <span class="s">Quick chases: Gully · Club · Super Over</span><span class="best"></span></button>
       </div>
-      <div class="row"><button class="btn ghost" id="goStats" type="button">Stats &amp; records</button><button class="btn ghost" id="goMyp" type="button">My players</button><button class="btn ghost" id="goSettings" type="button">Settings</button><button class="btn ghost" id="fsMenu" type="button" hidden>Play full screen</button></div>
+      <div class="row"><button class="btn ghost" id="goHowto" type="button">How to play</button><button class="btn ghost" id="goStats" type="button">Stats &amp; records</button><button class="btn ghost" id="goMyp" type="button">My players</button><button class="btn ghost" id="goSettings" type="button">Settings</button><button class="btn ghost" id="fsMenu" type="button" hidden>Play full screen</button></div>
       <div class="menu-footnote">Bat. Bowl. Chase glory.</div>
       </div>
     </div>
@@ -944,7 +944,8 @@
         <div class="row"><button class="btn ghost" id="progCopy" type="button">Copy progress link</button></div>
       </div>
       <div class="row"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">Privacy</a><a class="btn ghost" href="credits.html" target="_blank" rel="noopener">Credits &amp; licences</a></div>
-      <details><summary>How to play · controls</summary>
+      <div class="row"><button class="btn ghost" id="settingsHowto" type="button">How to play</button></div>
+      <details><summary>All the controls</summary>
       <p class="how"><b>Batting:</b> choose <b>Defend</b>, <b>Shot</b> or <b>Loft</b> before the ball arrives. As it reaches the bat,
         <b>swipe anywhere</b> in the direction you want it to go: down the screen is straight back past the bowler, left is the
         off side, right is the leg side, up is behind you. Loft goes in the air: more runs, but it can be caught.</p>
@@ -1098,6 +1099,33 @@
     </div>
   </div>
 
+  <div id="howto" class="screen" hidden>
+    <div class="card">
+      <div class="title sm">HOW TO <span>PLAY</span></div>
+      <ol class="howto">
+        <li><b>The game</b>Score more runs than the other team. Each team bats once, and a bowler bowls 6 balls an over.
+          Hit the ball past the fielders and run for runs. Over the rope along the ground is <b class="hi">4</b>, in the air <b class="hi">6</b>.
+          You're <b class="hi">out</b> if the ball hits your stumps or a fielder catches it before it lands.</li>
+        <li class="touchonly"><b>Batting</b>Pick <b class="hi">DEFEND</b> (just block it), <b class="hi">SHOT</b> (along the ground) or
+          <b class="hi">LOFT</b> (in the air: more runs, but it can be caught). When the ball reaches the bat, <b class="hi">swipe</b> the way you want the ball to go on the screen.
+          <svg class="swipemap" viewBox="40 0 140 150" aria-hidden="true">
+            <rect x="60" y="8" width="100" height="134" rx="14" class="ph"/>
+            <circle cx="110" cy="75" r="7" class="dot"/>
+            <path d="M110 64V30M110 30l-7 9M110 30l7 9" class="ar"/><path d="M110 86v34M110 120l-7-9M110 120l7-9" class="ar"/>
+            <path d="M99 75H70M70 75l9-7M70 75l9 7" class="ar"/><path d="M121 75h29M150 75l-9-7M150 75l-9 7" class="ar"/>
+            <text x="110" y="24" class="tx">Behind you</text><text x="110" y="138" class="tx">Past the bowler</text>
+          </svg></li>
+        <li class="keysonly"><b>Batting</b>Hold an <b class="hi">arrow key</b> for the direction and press <b class="hi">S</b> as the ball reaches the bat.
+          They point where you want the ball to go on the screen: down sends it straight back past the bowler. Hold <b class="hi">Shift</b> to hit it in the air (more runs, but it can be caught).
+          <b class="hi">S</b> on its own just blocks it; <b class="hi">A</b> leaves it.</li>
+        <li><b>Timing</b>The circle on the pitch shows where the ball will bounce. A ring closes in on the bat:
+          <span class="touchonly">swipe</span><span class="keysonly">press S</span> when it turns <b class="ok">green</b>.</li>
+        <li><b>Bowling</b>The computer bowls for you. To bowl yourself, change it in Settings.</li>
+      </ol>
+      <div class="row"><button class="btn" id="howtoDone" type="button">Got it</button></div>
+    </div>
+  </div>
+
   <div id="toss" class="screen" hidden>
     <div class="card">
       <div class="title sm" id="tossTitle">THE <span>TOSS</span></div>
@@ -1157,6 +1185,7 @@
         <button class="btn ghost" id="autoInn" type="button">Simulate this innings</button>
         <button class="btn ghost" id="autoBowlToggle" type="button">Computer bowls for me</button>
         <button class="btn ghost" id="pauseSettings" type="button">Settings</button>
+        <button class="btn ghost" id="pauseHowto" type="button">How to play</button>
         <button class="btn ghost" id="restartMatch" type="button">Rematch</button>
         <button class="btn ghost" id="quit" type="button">Quit match</button>
       </div>
@@ -5585,7 +5614,7 @@ $('chalCopy').addEventListener('click', chalCopy);
 // --- opening a link: a challenge to accept, or a result to see
 async function chalFromHash() {
   const m = /^#([cr])=([jz][A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
-  history.replaceState(null, '', location.pathname + location.search);   // (a reload doesn't open it again)
+  history.replaceState(history.state, '', location.pathname + location.search);   // (a reload doesn't open it again)
   let d; try { d = await chalUnpack(m[2]); } catch (e) { ask('This challenge link doesn\'t work', 'It may have been cut short or changed. Ask your friend to send it again.', 'OK', null); return; }
   if (!TEAMS[d.a] || !TEAMS[d.b]) return;
   if (m[1] === 'r') return chalShowResult(d);
@@ -5657,7 +5686,7 @@ async function progCopy() {
 $('progCopy').addEventListener('click', progCopy);
 async function progFromHash() {
   const m = /^#p=([jz][A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
-  history.replaceState(null, '', location.pathname + location.search);   // (a reload doesn't offer it again)
+  history.replaceState(history.state, '', location.pathname + location.search);   // (a reload doesn't offer it again)
   let o; try { o = await linkUnpack(PROG.salt, m[1]); if (o.v !== PROG.v || !o.d || typeof o.d !== 'object') throw new Error('bad'); }
   catch (e) { ask('This progress link doesn\'t work', 'It may have been cut short. Copy it again from Settings → Move my progress.', 'OK', null); return; }
   const keys = Object.keys(o.d).filter(k => progOwn(k) && typeof o.d[k] === 'string'), here = progKeys().length;
@@ -5868,7 +5897,7 @@ function renderTabs(tabsId, cardId, sel) {
 }
 
 // ----------------------------------------------------------------------- screens
-const SCREENS = ['menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
+const SCREENS = ['howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
 function showScreen(id) { if (id !== 'end') $('winningBall').hidden = true; for (const s of SCREENS) $(s).hidden = s !== id; if (id === 'menu') renderQuickLine(); syncWake(id); }
 // Keep the screen awake while a match is on (owner, 22 November 2026: phones dimmed and locked mid-chase): during play, the toss
 // and the innings break; let go on the menus, the pause menu and the end screen. The browser lets go by itself when the page is
@@ -8777,11 +8806,87 @@ $('quit').addEventListener('click', () => {
 // ask(question, why, yes label, then): a yes/cancel box over the menu (Escape or Cancel closes it)
 let askThen = null;
 function ask(q, why, yes, then) { $('askQ').textContent = q; $('askWhy').textContent = why; $('askYes').textContent = yes; askThen = then; $('ask').hidden = false; $('askYes').focus(); }
-function closeAsk() { $('ask').hidden = true; askThen = null; }
+function closeAsk() { $('ask').hidden = true; askThen = null; $('askNo').hidden = false; }
 $('askNo').addEventListener('click', closeAsk);
 $('askYes').addEventListener('click', () => { const f = askThen; closeAsk(); if (f) f(); });
 $('ask').addEventListener('click', e => { if (e.target === $('ask')) closeAsk(); });
 document.addEventListener('keydown', e => { if (!$('ask').hidden && e.key === 'Escape') { e.stopPropagation(); closeAsk(); } }, true);
+
+// Back (testers, 9 December 2026: the phone's back button closed the app mid-match; some screens had no back button).
+// One goBack() for the phone's back button and the "‹ Back" button on every screen: it does what that screen's own way
+// out does; in a match it pauses; on the main menu it asks, and a second press closes the app (as Ludo Pitara does).
+function goBack() {
+  if (RP) { endReplay(); return; }
+  if (!$('ask').hidden) { closeAsk(); return; }
+  if ($('rosterPicker').open) { $('rosterPicker').close(); return; }
+  const scr = SCREENS.find(s => !$(s).hidden);
+  if (scr === 'myplayer' && !$('mypCrop').hidden) { $('mypCropCancel').click(); return; }
+  const own = { howto: 'howtoDone', setup: 'setupBack', stats: 'statsBack', settings: 'settingsBack', myplayers: 'mypListBack',
+    myplayer: 'mypBack', mypview: 'mypViewBack', tournament: 'tournamentBack', nets: 'netsExit', chaseMenu: 'chaseBack',
+    chalIn: 'chalDecline', pause: 'resume', end: 'toMenu' }[scr];
+  if (own) { $(own).click(); return; }
+  if (scr === 'toss') { ask('Leave the toss?', "The match hasn't started yet.", 'Main menu', toMenu); return; }
+  if (scr === 'break') { $('quit').click(); return; }
+  if (scr === 'menu' || !M) { leaveAsk(); return; }
+  if (!$('pick').hidden) { $('pickPause').click(); return; }
+  openPause();
+}
+function leaveAsk() {
+  ask('Leave Stumpflare?', 'Press back again to close the game.', 'Keep playing', null);
+  $('askNo').hidden = true;   // (closeAsk brings it back)
+}
+// The phone's back button walks the browser's history, and the game had none, so the app closed. Keep one entry of our
+// own above the page: back lands on the page (popstate) and the game handles it. Chrome skips entries a page adds without
+// the player touching it, so the entry is added (again) on a touch or key press, never from popstate.
+let backLvl = history.state && history.state.sf === 1 ? 1 : 0;
+function armBack() {
+  if (backLvl) return;
+  try { history.pushState({ sf: 1 }, ''); backLvl = 1; } catch (e) {}
+}
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, armBack, true);
+window.addEventListener('popstate', e => {
+  const lvl = e.state && e.state.sf === 1 ? 1 : 0;
+  if (lvl >= backLvl) { backLvl = lvl; return; }   // (forward)
+  backLvl = lvl;
+  goBack();
+});
+for (const id of SCREENS) {
+  if (id === 'menu') continue;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'backbtn'; b.innerHTML = '<span aria-hidden="true">‹</span> Back';
+  b.addEventListener('click', () => { audio(); goBack(); });
+  const card = $(id).querySelector(':scope > .card');
+  if (card) card.prepend(b); else $(id).prepend(b);
+}
+
+// How to play (testers: "I am not very familiar with cricket ... a little confused about the controls"): a short guide,
+// from the menu, the pause menu and Settings, and once before the first game on this device (`HOWTO_KEY`).
+const HOWTO_KEY = 'cricket-rush-howto';
+let howtoFrom = 'menu', howtoThen = null;
+document.body.classList.toggle('touchui', touch);
+function openHowto(then) {
+  howtoFrom = SCREENS.find(s => !$(s).hidden) || 'menu'; howtoThen = then || null;
+  try { localStorage.setItem(HOWTO_KEY, '1'); } catch (e) {}
+  showScreen('howto'); $('howto').scrollTop = 0;
+}
+$('howtoDone').addEventListener('click', () => {
+  const then = howtoThen; howtoThen = null;
+  showScreen(howtoFrom);
+  if (then) then();
+});
+$('goHowto').addEventListener('click', () => { audio(); openHowto(); });
+$('pauseHowto').addEventListener('click', () => openHowto());
+$('settingsHowto').addEventListener('click', () => openHowto());
+function howtoSeen() {
+  try { return !!localStorage.getItem(HOWTO_KEY) || !!localStorage.getItem(CAREER_KEY); } catch (e) { return true; }
+}
+const PLAY_BTNS = ['goQuick', 'goMatch', 'goSeries', 'goTournament', 'goNets', 'goChase', 'goResume'];
+document.addEventListener('click', e => {   // the first game on this device: the guide first, then on to what was picked
+  const b = e.target.closest && e.target.closest('button');
+  if (!b || !PLAY_BTNS.includes(b.id) || howtoSeen()) return;
+  e.stopPropagation(); audio();
+  openHowto(() => b.click());
+}, true);
 let restartArmed = false;
 $('restartMatch').addEventListener('click', () => ask(M?.mode === 'nets' ? 'Restart net practice?' : 'Restart this match?', 'The score so far will be lost.', 'Restart', () => { audio(); rematch(); }));
 $('endRematch').addEventListener('click', () => { audio(); rematch(true); });
