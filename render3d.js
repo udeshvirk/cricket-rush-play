@@ -2489,10 +2489,11 @@ window.Cricket3D = function (G) {
       trailGeo.attributes.position.needsUpdate = true;
     }
     if (bp && G.ball && G.ball.play) { const t2 = G.ball.trail || (G.ball.trail = []); t2.push(bp.slice()); if (t2.length > 12) t2.shift(); }
-    { const b = G.ball, d = b && b.decision, big = !!(tr && b.play && d && d.kind === 'hit' && b.play.res && b.play.res.kind === 'six' && b.play.t < 2.5);
+    { const b = G.ball, d = b && b.decision, mega = !!(b && b.play && b.play.res && b.play.res.mega);   // out of the park: a bigger, brighter, longer comet
+      const big = !!(tr && b.play && d && d.kind === 'hit' && b.play.res && b.play.res.kind === 'six' && b.play.t < (mega ? 5 : 2.5));
       comet.forEach((sp, i) => { const q = big && tr[tr.length - 1 - i]; sp.visible = !!q; if (!q) return;
-        const k = 1 - i / COMET; sp.position.set(q[0], q[1], q[2]); sp.material.color.setHex(0xfff2d0);
-        sp.material.opacity = 0.18 * k; sp.scale.setScalar(Math.max(0.12, camera.position.distanceTo(sp.position) * 0.006) * k); }); }
+        const k = 1 - i / COMET; sp.position.set(q[0], q[1], q[2]); sp.material.color.setHex(mega ? 0xffd77a : 0xfff2d0);
+        sp.material.opacity = (mega ? 0.5 : 0.18) * k; sp.scale.setScalar(Math.max(0.12, camera.position.distanceTo(sp.position) * (mega ? 0.016 : 0.006)) * k); }); }
     if (perf) renderer.info.reset();
     const perfSubmit = perf ? performance.now() : 0;
     if (composer) composer.render(); else renderer.render(scene, camera);

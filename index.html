@@ -706,6 +706,10 @@
     animation: popIn 0.55s cubic-bezier(.18,1.5,.4,1) both, shine 1.3s ease-in-out 0.35s 2; }
   #banner.b4 { --c1: var(--teal); --c2: rgba(46,196,182,0.45); }
   #banner.b6, #banner.bmil { --c1: var(--amber); --c2: rgba(255,176,46,0.55); }
+  /* out of the park: a longer word, so a little smaller, and it shines on */
+  #banner.bmega .head { font-size: clamp(38px, 9vw, 108px); white-space: nowrap; --c2: rgba(255,210,90,0.85);
+    animation: popIn 0.7s cubic-bezier(.18,1.5,.4,1) both, shine 1.1s ease-in-out 0.35s 4; }
+  @media (max-height: 460px) { #banner.bmega .head { font-size: clamp(30px, 8vh, 48px); } }
   @keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
   #banner.bw .head { animation: slam 0.45s cubic-bezier(.2,1.4,.4,1) both; }
   @keyframes slam { 0% { transform: translateY(-40px) scale(1.5); opacity: 0; } 60% { transform: translateY(4px) scale(0.97); opacity: 1; } 100% { transform: none; } }
@@ -3804,8 +3808,14 @@ function fxPerfect() {   // kept small (owner's request): a soft glow, one ring,
 function fxResult(kind, ours, teamCol) {
   if (!fxOn()) return;
   if (['six','four','wicket','out','milestone','streak'].includes(kind)) fxAccents(kind);
+  if (kind === 'mega') fxAccents('six');
   const bx = W / 2, by = H * 0.38;
-  if (kind === 'six') {
+  if (kind === 'mega') {   // out of the park: the one six that gets the full show
+    sndWhoosh(1); sndStinger('six');
+    fxRing(bx, by, 'rgba(255,211,106,0.85)', Math.min(W, H) * 0.5); fxRing(bx, by, 'rgba(255,255,255,0.5)', Math.min(W, H) * 0.32);
+    fxSparks(bx, by, FX_COLS.gold, 60, 560, 420, 0.05);
+    fxFireworks(6, teamCol, 1.1); fxFireworks(5, '#ffd36a', 1, 1.1); fxConfetti(160, null, null, 0.5, FX_COLS.gold.concat(['#ffffff', teamCol]));
+  } else if (kind === 'six') {
     // kept subtle (owner's request): a soft ring, a few sparks, three small fireworks, no screen flash
     sndWhoosh(0.8);
     fxRing(bx, by, 'rgba(255,211,106,0.6)', Math.min(W, H) * 0.3);
@@ -4590,7 +4600,7 @@ function aiPlanInner(b, s, aggr) {
 
 // ----------------------------------------------------------------------- after the bat
 // what the ball does after the bat, as a path sampled every 1/120 s
-function flightPath(start, v, angle, elev, airborne) {
+function flightPath(start, v, angle, elev, airborne, maxR = STAND_IN) {
   const path = [];
   let p = start.slice(), vel = [Math.sin(angle * deg) * Math.cos(elev * deg) * v, Math.sin(elev * deg) * v, Math.cos(angle * deg) * Math.cos(elev * deg) * v];
   let t = 0, bounced = !airborne, dt = 1 / 120, rope = null;
@@ -4598,7 +4608,7 @@ function flightPath(start, v, angle, elev, airborne) {
     const r = Math.hypot(p[0], p[2]);
     path.push({ t, p: p.slice(), air: !bounced });
     if (rope === null && r >= ropeR()) rope = { t, six: !bounced && p[1] > 0.05, i: path.length - 1 };
-    if (r > STAND_IN) break;
+    if (r > maxR) break;
     const sp = len(vel);
     vel = add(vel, [0, -G * dt, 0]);
     vel = mul(vel, 1 - 0.0016 * sp * dt);   // air drag
@@ -4844,6 +4854,12 @@ function nearestTo(p) { let b = null, d = 1e9; for (const f of fielders) { const
 // how hard the striker hits it, from his batting rating: full power at 85 and over, about 81% for a number 11 (12), so a
 // tail-ender's middled slog mostly comes down inside the rope. Not in quick chases (everyone there is the same 'you').
 const POWER = { lo: 0.78, k: 0.26, min: 0.8, max: 1.02 };
+// Out of the park (December 2026, owner: "a gigantic six when the hit is too perfect, rarely, so the player feels he hit it out
+// of the park"): your own lofted shot timed within a hair of perfect (q from MEGA.q, about 10 ms either side on Medium), now
+// and then (MEGA.p), at most MEGA.max an innings, flies clean over the stands (about 125-150 m). A low camera behind the batter
+// watches it go (megaCam), it slows down longer, and "OUT OF THE PARK!" with big fireworks and the crowd on its feet.
+const MEGA_TEST = typeof location !== 'undefined' && /[?&]mega=1/.test(location.search);   // (tests: every lofted hit goes out of the park)
+const MEGA = { q: 0.9, p: 0.5, max: 2, v: [40, 43.5], elev: [31, 34], far: 220, slow: 1.6, hero: 0.9 };
 const batPower = () => !M || M.mode !== 'match' || !inn ? 1 : clamp(POWER.lo + POWER.k * batterP(inn.striker).bat / 100, POWER.min, POWER.max);
 function strike() {
   const d = ball.decision, atBat = ball.contactPoint || samplePath(ball.path, ball.contactT), pw = d && d.you ? youPower() : batPower();
@@ -4872,6 +4888,7 @@ function strike() {
       const yk = ball.length === 'Yorker';
       if (d.q < sky + (yk ? YORKER.sky : 0)) { v = rand(15, 21); elev = rand(50, 63); }
       else { v = ((17 + 16 * d.q) * pw * (1 - BOWL_YOU.power * Math.max(0, ub)) + rand(-1.2, 1.2) + (d.fam === 'hook' ? 2 : 0)) * (yk ? YORKER.power : 1); elev = rand(24, 34); }
+      if (inn && !quiet && (MEGA_TEST || (d.you && d.q >= MEGA.q && (inn.mega || 0) < MEGA.max && Math.random() < MEGA.p))) { v = rand(...MEGA.v); elev = rand(...MEGA.elev); ball.mega = true; }
       airborne = true;
     } else {
       const k = { lcut: 0.72, glance: 0.75, rsweep: 0.85, hook: 1.08 }[d.fam] || 1;   // deflections run slower, the hook flies
@@ -4888,9 +4905,12 @@ function strike() {
     if (d.loft && Math.random() < 0.5) { angle = rand(-150, 150); v = rand(13, 18); elev = rand(58, 70); airborne = true; }
   }
   if (ball.playedOn) return { playedOn: true };   // dragged onto the stumps: carries on as bowled
-  const fp = flightPath(atBat, Math.max(2, v), angle, elev, airborne);
+  const fp = flightPath(atBat, Math.max(2, v), angle, elev, airborne, ball.mega ? MEGA.far : undefined);
   const beatQ = d.you && d.kind === 'hit' && !d.defend && !airborne ? d.q : null;   // a middled ground shot of yours can beat a deep fielder (BEAT)
-  return { fp, res: resolvePlay(fp, airborne, beatQ), angle };
+  const res = resolvePlay(fp, airborne, beatQ);
+  if (ball.mega && res.kind === 'six') { res.mega = true; inn.mega = (inn.mega || 0) + 1; }
+  else ball.mega = false;
+  return { fp, res, angle };
 }
 
 // at the moment the bat meets (or misses) the ball
@@ -4906,6 +4926,7 @@ function contact() {
   const { fp, res, angle } = h;
   // the sparkle at the bat only when a perfectly timed hit is going for six (owner's request: not for a four or a catch)
   if (ball.perfect && !d.defend && res.kind === 'six') { buzz('perfect'); fxPerfect(); $('timing').classList.add('perfect'); }
+  if (res.mega) { slowmo = MEGA.slow; shake = Math.max(shake, 0.35); sndCrowd(0.8, 2); }   // out of the park: the moment stretches
   ball.play = { fp, res, t: 0, angle, startT: clock, edge: d.kind === 'edge' };
   phase = 'play'; phaseT = 0;
   camMode = 'chase';
@@ -5474,6 +5495,7 @@ function finishBall(o, line) {
   } else if (o.wide) showBanner('WIDE', line, 'small');
   else if (o.notOut) showBanner(o.noBall ? 'NO BALL' : 'NOT OUT', line, o.noBall ? 'small bnb' : 'small');
   else if (o.noBall && o.runs < 4) showBanner('NO BALL', line, 'small bnb');
+  else if (o.runs === 6 && ball && ball.play && ball.play.res.mega) { showBanner('OUT OF THE PARK!', line, 'b6 bmega', 0, streak); fxResult('mega', ours, i.bat.col); buzz('six'); sndCrowd(1, 6); sndCheer(1); sndCheer(0.8); sndClap(1, 7); sndHorn(); cheer = 1; protect(3); }
   else if (o.runs === 6) { showBanner('SIX!', line, 'b6', 0, streak); fxResult('six', ours, i.bat.col); if (ours) { buzz('six'); sndCrowd(1, 3.5); sndCheer(1); sndClap(0.8, 5); sndHorn(); cheer = 1; } else { sndCrowd(0.3, 2); sndClap(0.35); } }
   else if (o.runs === 4) { showBanner('FOUR!', line, 'b4', 0, streak); fxResult('four', ours); if (ours) { buzz('four'); sndCrowd(0.5, 2.2); sndCheer(0.6); sndClap(0.6); cheer = 0.7; } else { sndCrowd(0.2, 1.5); sndClap(0.3); } }
   else if (o.runs === 0) showBanner('', line || 'Dot ball', 'small quiet');   // a dot ball is the commonest ball: no big word for it
@@ -6822,7 +6844,7 @@ function update(dt) {
   const fhOn = !!(inn && inn.freeHit) && ['wait', 'aim', 'runup', 'flight'].includes(phase) && !ff && !quiet && !(M && M.autoplay);
   if (fhOn && phase === 'wait' && !RP && fhKey !== inn.balls + '/' + inn.over.length) {   // (after any replay)
     fhKey = inn.balls + '/' + inn.over.length;
-    showBanner('FREE HIT', "Can't be out bowled, caught or stumped", 'bfh', 1.8);
+    showBanner('FREE HIT', '', 'bfh', 1.8);   // (no explanation line: owner, 15 December 2026)
   }
   const fb = $('fhBadge'); if (fb.hidden === (fhOn && !gapOn && !$('banner').classList.contains('bfh'))) fb.hidden = !fb.hidden;
   if (phase === 'wait' && phaseT >= 0) { phase = 'runup'; phaseT = 0; $('delivery').classList.remove('show'); sndBuzz(0.16); }
@@ -6966,6 +6988,11 @@ function update(dt) {
       (W < H && nearBattingViewEdge(HC, chaseBall, W / H)))) {
     const view=fieldTrackingView(ball.play,chaseBall,W/H),end=view.end;
     tp=view.pos;tt=view.tgt;tf=view.fov;rate=5;
+    if (ball.play.res.mega && !RP && ball.play.t < MEGA.hero) {   // out of the park: first a shot from behind him as it leaves the bat
+      const a = (ball.play.angle || 0) * deg, dir = [Math.sin(a), 0, Math.cos(a)], side = [dir[2], 0, -dir[0]];
+      tp = [-dir[0] * 5.5 + side[0] * 1.4, 1.7, -dir[2] * 5.5 + side[2] * 1.4];
+      tt = lerp3([0.6, 1.5, 0.9], chaseBall, 0.35); tf = 52; rate = 9;
+    }
     if (cam.end !== end) { cam.end = end; cam.pos = tp.slice(); cam.tgt = tt.slice(); cam.fov = tf; }
   } else cam.end = 0;
   // a run-out (3D): low and square at the keeper's end as the throw comes in, the batter stretching for the crease
@@ -7887,7 +7914,14 @@ function walkoffGripWrists(hands, shotAxis, width) {
 }
 
 // Sample the filmed stride in world metres. people() applies the match mirror.
-function recordedWalkOff(at, face, distance, mirror = MIR) {
+// How a dismissed batter walks (December 2026, owner: "dismissal walk ... still not natural"; the filmed carry hung both arms dead
+// straight and the bat vertical beside the pad, bolt upright). WALK_OFF: lean (forward tilt of the spine), slump (shoulders
+// rounded forward, metres), drop (carry hand raised by bending the elbow, metres), trail (blade angled back, degrees, with
+// sway the share of the filmed swing kept), pace (m/s), rub (the free hand to the back of his head, a moment of frustration: from, to, s; his helmet is already off, see helmOff).
+const WALK_OFF = { lean: .11, slump: .035, drop: .07, fwd: .05, trail: 34, sway: .45, pace: 1.2, rub: [.95, 1.85], bow: .3,
+  acts: ['rub', 'glove', 'sky', 'shake', 'none'] };
+const pickWalkAct = () => new URLSearchParams(location.search).get('walkact') || WALK_OFF.acts[Math.floor(Math.random() * WALK_OFF.acts.length)];   // (?walkact= forces one, for tests)   // his reaction, picked at random for each dismissal (owner: not the same one every time)
+function recordedWalkOff(at, face, distance, mirror = MIR, u = 0, act = 'rub') {
   const clip = walkOffClip;
   const forward = [Math.sin(face), 0, Math.cos(face)], side = [forward[2], 0, -forward[0]];
   const rotate = v => add(add(mul(side, v[0]), mul(forward, v[2])), [0, v[1], 0]);
@@ -7907,17 +7941,29 @@ function recordedWalkOff(at, face, distance, mirror = MIR) {
     const free = carry === 'R' ? 'L' : 'R';
     const arms = clipFrame(walkOffCarry, 1 + phase * walkOffCarry.count);
     const filmedNeck = sub(joints.neck, joints.pelvis), filmedHead = sub(joints.head, joints.neck);
-    const axis = norm(lerp3(sub(gait.neck, gait.pelvis), filmedNeck, .28));
+    const axis = norm(add(norm(lerp3(sub(gait.neck, gait.pelvis), filmedNeck, .28)), [0, 0, WALK_OFF.lean]));   // a slight stoop
     joints.neck = add(gait.pelvis, mul(axis, .55));
     joints.head = add(joints.neck, mul(norm(lerp3(sub(gait.head, gait.neck), filmedHead, .55)), .18));
-    const center = add(gait.pelvis, mul(axis, .50)), span = mul(norm(sub(gait.shL, gait.shR)), .19);
+    const center = add(add(gait.pelvis, mul(axis, .50)), [0, -.012, WALK_OFF.slump]), span = mul(norm(sub(gait.shL, gait.shR)), .19);   // shoulders rounded
     joints.shL = add(center, span); joints.shR = sub(center, span);
     // The front view sets glove clearance. The side view supplies the swing
     // along the walking direction. Both wrists follow the planted-foot clock.
     const [cx, cy, cz] = arms.carry, [fx, fy, fz] = arms.free;
-    fitWalkoffArm(joints, carry, [sign * (cx - .028), cy, cz], [sign * .08, -.15, -.65]);
-    fitWalkoffArm(joints, free, [-sign * fx, fy, fz], [-sign * .08, -.15, -.65]);
-    carryPitch = arms.pitch * deg;
+    // the carrying arm a little bent, the hand just ahead of the hip; the blade trails behind him, swaying with the stride
+    fitWalkoffArm(joints, carry, [sign * (cx - .028), cy + WALK_OFF.drop, cz + WALK_OFF.fwd], [sign * .15, -.2, -.9]);
+    const [r0, r1] = WALK_OFF.rub, rub = smooth(clamp((u - r0) / .35, 0, 1)) * (1 - smooth(clamp((u - r1) / .4, 0, 1)));
+    let freeReach = [-sign * fx, fy, fz], freePole = [-sign * .08, -.15, -.65];
+    const g = act === 'none' || act === 'shake' ? 0 : rub;
+    if (g > 0) {
+      // rub: the free hand to the back of his head; glove: it pulls at the glove on the bat hand; sky (he looks up): hand on hip
+      const target = act === 'glove' ? add(joints['hand' + carry], [-sign * .05, .06, .06])
+        : act === 'sky' ? add(gait.pelvis, [-sign * .2, .06, -.03]) : add(joints.head, [-sign * .05, .06, -.09]);
+      freeReach = lerp3(freeReach, sub(target, joints['sh' + free]), g);
+      freePole = lerp3(freePole, act === 'glove' ? [-sign * .5, -.4, .3] : act === 'sky' ? [-sign * .9, 0, -.3] : [-sign * .75, .35, -.1], g);
+    }
+    fitWalkoffArm(joints, free, freeReach, freePole);
+    const handY = joints['hand' + carry][1], minTrail = Math.acos(clamp((handY - .05) / .85, 0, 1));
+    carryPitch = -Math.max(minTrail, WALK_OFF.trail * deg - arms.pitch * deg * WALK_OFF.sway);
     for (const key of ['pelvis', 'hipL', 'hipR', 'kneeL', 'kneeR', 'footL', 'footR',
       'footDirL', 'footDirR', 'footPitchL', 'footPitchR']) joints[key] = gait[key];
   }
@@ -7932,15 +7978,15 @@ function recordedWalkOff(at, face, distance, mirror = MIR) {
   return { j, bat, look: norm(rotate(pose.look)) };
 }
 
-function walkoff(u, origin, carrySide) {
-  const ramp = .38, pace = 1.45, r = clamp(u / ramp, 0, 1);
+function walkoff(u, origin, carrySide, act) {
+  const ramp = .38, pace = WALK_OFF.pace, r = clamp(u / ramp, 0, 1);
   const face = lerp(-Math.PI / 2, -2.2, smooth(r));
   // Integrate eased speed so footfalls stay tied to distance through the turn.
   const distance = pace * (u < ramp ? ramp * (r ** 3 - .5 * r ** 4) : u - ramp / 2);
   const at = add(origin, mul([Math.sin(-2.2), 0, Math.cos(-2.2)], distance));
   const sourceHand = window.BATTING_WALK_OFF?.carryHand || 'l';
   const mirror = carrySide && carrySide !== sourceHand ? -1 : 1;
-  return { at, ...recordedWalkOff(at, face, distance, mirror) };
+  return { at, ...recordedWalkOff(at, face, distance, mirror, u, act) };
 }
 
 // Turn from the wicket pose into a stride without narrowing the hips or
@@ -8007,7 +8053,8 @@ function livePeople() {
   } else if (cel && cel.out && cel.out.how !== 'run out' && phaseT > 0.7) {   // out: carry the blade down beside the leg
     const u = phaseT - 0.7, turn = smooth(clamp(u / .45, 0, 1));
     const charge = ball?.charge ? STEP * smooth(clamp(ball.charge.t / .4, 0, 1)) : 0;
-    const { at, j: recorded, bat: carry, look: recordedLook } = walkoff(u, [0.6 + guard, 0, 0.75 + charge]);
+    const act = cel.walkAct || (cel.walkAct = pickWalkAct());
+    const { at, j: recorded, bat: carry, look: recordedLook } = walkoff(u, [0.6 + guard, 0, 0.75 + charge], undefined, act);
     let j = recorded, look = recordedLook, bat = carry;
     const gazeTurn = smooth(clamp(u / .74, 0, 1));
     if (gazeTurn < 1) {
@@ -8055,7 +8102,18 @@ function livePeople() {
         }
       }
     }
-    out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat, headBow: .12 * gazeTurn });
+    // a look back at what got him (the broken stumps when bowled; the catcher otherwise), then the head goes down
+    const back = smooth(clamp((u - .15) / .3, 0, 1)) * (1 - smooth(clamp((u - .95) / .45, 0, 1)));
+    if (back > 0) {
+      const what = cel.out.how === 'bowled' || !cel.out.by || !cel.out.by.pos ? [0, .45, 0] : [cel.out.by.pos[0], 1.1, cel.out.by.pos[2]];
+      look = CricketMotion.blendDirection(norm(look), norm(sub(what, add(at, [0, 1.55, 0]))), back * .85);
+    }
+    // sky: a look up in disbelief; shake: a slow shake of the head (both in the same moment the others use their free hand)
+    const [r0, r1] = WALK_OFF.rub, react = smooth(clamp((u - r0) / .35, 0, 1)) * (1 - smooth(clamp((u - r1) / .4, 0, 1)));
+    let bow = WALK_OFF.bow * gazeTurn * (1 - back);
+    if (act === 'sky' && react > 0) { look = CricketMotion.blendDirection(norm(look), norm(add(mul(norm([look[0], 0, look[2]]), .6), [0, 1, 0])), react * .8); bow *= 1 - react; }
+    if (act === 'shake' && react > 0) { const a = Math.sin((u - r0) * 11) * .45 * react, c = Math.cos(a), s2 = Math.sin(a); look = [look[0] * c + look[2] * s2, look[1], -look[0] * s2 + look[2] * c]; }
+    out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, bat, headBow: bow });
   } else if (cel && cel.milestone && phaseT > 0.5) {   // a fifty or a hundred: the bat raised to the crowd
     const at = [0.6 + guard, 0, 0.75], face = -0.6, u = smooth(clamp((phaseT - 0.5) / 0.4, 0, 1));
     const L = [Math.cos(face), 0, -Math.sin(face)];
@@ -8155,7 +8213,7 @@ function livePeople() {
         const elapsed = Math.min(phaseT - .7, pt - run.end - .15);
         if (elapsed > 0) {
           const player = out[slot], bat = player.bat;
-          const exit = walkoff(elapsed, player.at, bat.carryHand);
+          const exit = walkoff(elapsed, player.at, bat.carryHand, cel.walkAct || (cel.walkAct = pickWalkAct()));
           const w = smooth(clamp(elapsed / .45, 0, 1));
           const j = blendWalkoffJoints(player.j, exit.j, w), hands = j[bat.carryHand === 'l' ? 'handL' : 'handR'];
           const oldAxis = sub(bat.tip, bat.hands), newAxis = sub(exit.bat.tip, exit.bat.hands);
@@ -8170,8 +8228,10 @@ function livePeople() {
   }
   const bareBatters = !!BOWL_TYPES[btype(inn && bowlerP())]?.turn || !!cel?.milestone;
   const dismissedEnd = cel?.out ? Math.max(0, cel.battingPair?.indexOf(cel.dismissed) ?? 0) : -1;
-  out[0].helmOff = bareBatters || dismissedEnd === 0;
-  out[1].helmOff = bareBatters || dismissedEnd === 1;
+  // the dismissed batter's helmet comes off only from the cut to his walk-off (0.7 s; before that the camera is on the play or
+  // the umpire), so it never vanishes in view; replays keep it on (outBare, recFrame) (owner, 15 December 2026)
+  const outOff = phase === 'result' && phaseT > 0.7;
+  for (const k of [0, 1]) { const off = dismissedEnd === k && outOff; out[k].helmOff = bareBatters || off; out[k].outBare = off && !bareBatters; }
   // the bowler, then the fielders (once the ball is hit, the bowler is one of the fielders)
   const afterHit = !!(ball && ball.play);
   const fid = w => inn && w !== null && w !== undefined && inn.bowl.players[w] ? inn.bowl.players[w].key || inn.bowl.players[w].name : 'f' + w;
@@ -8523,7 +8583,7 @@ function recFrame(dt) {
   if (rec.acc + 1e-9 < interval || rec.frames.length > 450) return;
   rec.acc = Math.max(0, rec.acc - interval) % interval;
   const bp = liveBallPos();
-  rec.frames.push({ t: rec.t, people: livePeople(), ball: bp && bp.slice(),
+  rec.frames.push({ t: rec.t, people: livePeople().map(p => p.outBare ? { ...p, helmOff: false } : p), ball: bp && bp.slice(),   // (a replay keeps his helmet on)
     tilt: ball && ball.tilt ? ball.tilt.slice() : null, tiltT: ball ? ball.tiltT || 0 : 0,
     bails: ball && ball.bails ? ball.bails.map(b => ({ p: b.p.slice() })) : null, play: !!(ball && ball.play) });
 }
