@@ -4075,7 +4075,7 @@ function buildDelivery(spec) {
   const vx = (spec.px - rel[0] - 0.5 * ax * t1 * t1) / t1;
   const vy = (0.036 - rel[1] + 0.5 * G * t1 * t1) / t1;
   const path = [];
-  let p = rel.slice(), vel = [vx, vy, -v], t = 0, bounced = false, dt = 1 / 240, Tstar = null, spot = null, tBounce = Infinity;
+  let p = rel.slice(), vel = [vx, vy, -v], t = 0, bounced = false, dt = 1 / 240, Tstar = null, spot = null, tBounce = Infinity, kick = 0;
   while (p[2] > -13 && t < 3) {
     path.push({ t, p: p.slice() });
     vel[1] -= G * dt;
@@ -4083,7 +4083,7 @@ function buildDelivery(spec) {
     const prevZ = p[2];
     p = add(p, mul(vel, dt));
     if (!bounced && p[1] <= 0.036) {
-      p[1] = 0.036; vel[1] = -vel[1] * bounce; vel[2] *= grip; vel[0] += turn + rand(-seam, seam); bounced = true;
+      p[1] = 0.036; vel[1] = -vel[1] * bounce; vel[2] *= grip; kick = turn + rand(-seam, seam); vel[0] += kick; bounced = true;
       spot = p.slice(); tBounce = t;
     } else if (p[1] < 0.036) { p[1] = 0.036; vel[1] = Math.abs(vel[1]) * 0.4; }
     if (Tstar === null && prevZ > CONTACT_Z && p[2] <= CONTACT_Z) Tstar = t + dt * (prevZ - CONTACT_Z) / (prevZ - p[2]);
@@ -4093,6 +4093,10 @@ function buildDelivery(spec) {
   // BALL_FEEL (owner, 23 November 2026: "balls should come slightly quicker for both pace and spin"): the same path, played
   // this much faster, so its line, bounce and height at the bat are unchanged and the speedometer keeps real numbers
   // (a 142 km/h ball now reaches the bat in 0.44 s instead of 0.47; an 84 km/h spinner in 0.72 s instead of 0.80).
+  // how far it moves sideways late (after pitching, plus the last of any swing), the batter's side of things (+ = into him,
+  // toward the leg side): what beats the bat in beaten() (December 2026)
+  const late = Number.isFinite(tBounce) && Tstar > tBounce ? kick * (Tstar - tBounce) : 0;
+  const move = late + ax * 0.012;
   const feel = spin ? BALL_FEEL.spin : BALL_FEEL.pace;
   for (const q of path) q.t /= feel;
   Tstar /= feel; tBounce /= feel;
@@ -4109,7 +4113,7 @@ function buildDelivery(spec) {
   const wide = !stumps && (atBat[0] < -0.92 || atBat[0] > 0.72 || atBat[1] > 1.95);
   let length = pz < 0.8 ? 'Full toss' : pz < 1.7 ? 'Yorker' : pz < 3.9 ? 'Full' : pz < 7 ? 'Good length' : 'Short';
   if (length === 'Short' && atBat[1] > 1.45) length = 'Bouncer';
-  return { kmh, length, short: length === 'Short' || length === 'Bouncer', path, Tstar, atBat, stumps, wide, spot, tBounce,
+  return { kmh, length, short: length === 'Short' || length === 'Bouncer', path, Tstar, atBat, stumps, wide, spot, tBounce, move,
            type: spec.type, vname, trick, t: 0, swing: null, outcome: null, play: null };
 }
 function samplePath(path, t) {
@@ -4158,9 +4162,18 @@ function aiSpec(bp, mult) {
     if (!spin && inn.balls >= inn.maxBalls * 0.75 && Math.random() < 0.3) pz = rand(0.9, 1.7);
     if (hit && Math.random() < 0.5) { if (spin) { pz = rand(4.2, 5.2); quicker = true; } else pz = Math.random() < 0.5 ? rand(1, 1.7) : rand(8, 9.8); }
   } else if (plan === 0 && Math.random() < 0.05) { gift = Math.random() < 0.5 ? 1 : 2; pz = gift === 1 ? rand(2.4, 3.4) : rand(7.5, 9); }
+  // at your batter's weakness, now and then (not in the middle of a planned three-ball set-up)
+  const wk = !sequence && !gift && !chase && !PRACTICE ? youWeak() : null;
+  let atWeak = wk && Math.random() < YOU_WEAK.aim[plan] ? wk.kind : null, weakLine = null, weakVar = null;
+  if (atWeak === 'short' && !spin) pz = rand(7.4, 9.4);
+  else if (atWeak === 'corridor') { pz = spin ? rand(4.2, 5.2) : rand(5, 6.4); weakLine = rand(-0.3, -0.14); }
+  else if (atWeak === 'full' && !spin) { pz = rand(0.9, 1.6); weakLine = rand(-0.08, 0.06); }
+  else if (atWeak === 'swing' && !spin) { weakVar = T.vars.indexOf(Math.random() < 0.6 ? 'Outswing' : 'Inswing'); pz = rand(3.6, 5.6); }
+  else atWeak = null;   // (a spinner can't bowl short or swing; spin is chosen by the bowler change)
   pz += rand(-1, 1) * (1 - s) * 2.2;
   let line = [-0.5, -0.32, -0.15, 0, 0.12][(Math.random() * 5) | 0] + rand(-0.04, 0.04) + rand(-1, 1) * (1 - s) * 0.35;
   if (sequence) line = plannedLine + rand(-.16, .16) * (1 - s);
+  if (weakLine !== null) line = weakLine + rand(-.16, .16) * (1 - s);
   if (!chase && Math.random() < (1 - s) * 0.07) line = Math.random() < 0.6 ? rand(-1.3, -1.05) : rand(0.85, 1.05);   // a wide
   if (gift) line = gift === 1 ? rand(0.05, 0.2) : rand(-0.7, -0.5);   // a half-volley on the pads, or short and wide
   pz = clamp(pz, 0.3, 11);
@@ -4176,7 +4189,7 @@ function aiSpec(bp, mult) {
   // across the whole range felt like a slower ball every other ball)
   const own = T.speed[0] + (T.speed[1] - T.speed[0]) * nameFrac(bp.key || bp.name);
   const kmh = M.diff.speed ? rand(M.diff.speed[0], M.diff.speed[1]) : (own + rand(-1.5, 1.5)) * (0.95 + 0.05 * clamp(mult, 0, 1.2));
-  let vi = chase ? 0 : quicker ? 2 : plannedVariation !== undefined ? plannedVariation : Math.random() < [0.12, 0.25, 0.38][plan] ? 1 + ((Math.random() * (T.vars.length - 1)) | 0) : 0;
+  let vi = chase ? 0 : quicker ? 2 : plannedVariation !== undefined ? plannedVariation : weakVar > 0 ? weakVar : Math.random() < [0.12, 0.25, 0.38][plan] ? 1 + ((Math.random() * (T.vars.length - 1)) | 0) : 0;
   // slower balls against YOU are rationed (slowerAllowed); other variations stay
   if (vi && SLOWER.has(T.vars[vi]) && inn && inn.userBats && !chase) {
     if (!slowerAllowed(plan)) { const others = T.vars.map((v, k) => k).filter(k => k && !SLOWER.has(T.vars[k])); vi = others.length ? others[(Math.random() * others.length) | 0] : 0; }
@@ -4199,7 +4212,11 @@ function userSpec(bp, e) {
 }
 
 // ----------------------------------------------------------------------- the shot
-const naturalAngle = (atBat, short) => clamp(-atBat[0] * 120, -70, 70) + (short ? 35 : 0);
+// Where a ball "wants" to go (+ = leg side; atBat[0] < 0 = off side). It had the sign the wrong way round from the first
+// version: the computer batter flicked balls outside off and drove balls on his pads, playing across the line every ball
+// (December 2026). Now a ball outside off goes to the off side, one on the pads to the leg side; a short ball is pulled,
+// unless it is short and wide outside off: that is cut.
+const naturalAngle = (atBat, short) => !short ? clamp(atBat[0] * 120, -70, 70) : atBat[0] < -0.28 ? clamp(atBat[0] * 150, -95, -45) : clamp(45 + atBat[0] * 60, 20, 80);
 // your timing window: difficulty, and in a match the batter's skill
 // how much the bowler's rating matters when YOU bat (owner: "I hit sixes off every bowler with the same ease"): -0.1 for a
 // part-timer (65 and under), 0.07 for a typical frontline bowler (82), 0.17 for the best (92). A better bowler narrows your
@@ -4263,6 +4280,8 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
     }
   }
   if (ball.charge) w *= high ? 0.8 : 1.15;                                              // down the pitch: a half-volley, unless it's a bouncer
+  else if (ball.length === 'Yorker' && !(aim && aim.defend)) w *= YORKER.win;          // at the toes: hard to get bat on it cleanly
+  if (you) { const wk = youWeak(); ball.weakK = wk && weakHit(wk, ball, atBat) ? wk.k * YOU_WEAK.beat : 0; if (ball.weakK) w *= 1 - YOU_WEAK.win * wk.k; }   // at your batter's weakness
   const okW = 0.1 * w, edgeW = 0.15 * w;
   const visualStart=batterPose(null).pose;
   ball.swing = { stokesReverse, t: ball.t - pressT, startClock: clock - (ball.t - pressT), loft: loft && !(aim && aim.defend), angle: 0, tc, defend: !!(aim && aim.defend),...(visualStart?{visualStart}:{}) };
@@ -4273,6 +4292,9 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
   else if (a <= edgeW) kind = 'edge';
   else kind = 'miss';
   let q = clamp(1 - a / okW, 0, 1);
+  ball.goodBall = ballClass(ball, atBat) === 'good' && (ball.length === 'Good length') && (aimed ? aim.angle < 10 : true);   // driving at the corridor ball
+  const beat = kind !== 'miss' ? beaten(ball, isDef, (ball.charge ? 0.5 : 1) * (1.2 - 0.6 * q), you) : null;   // the ball moved late and found the edge, or went past it
+  if (beat) { kind = beat; q = 0; ball.swing.beaten = true; }
   let angle;
   if (aim && aim.defend) {
     // a block, or a push into a gap if you swiped
@@ -4328,6 +4350,33 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
   if (swipeVis) swipeVis.label = sn;
   ball.perfect = kind === 'hit' && inn.userBats && Math.abs(dtTiming) < 0.03 * w;   // shown as a moment at contact (fxPerfect)
   if (!quiet) showTiming(dtTiming, kind, kind === 'hit' ? sn : '', w);
+}
+
+// ball quality (see WEAK / BALLQ notes by aggression())
+const BALLQ = { badSig: 0.72, goodSig: 1.08, edge: 0.035, youEdge: 0.5 };
+function ballClass(b, atBat) {
+  if (b.wide) return null;
+  if (b.length === 'Full toss' || (b.short && atBat[0] < -0.35) || (!b.short && b.length !== 'Yorker' && atBat[0] > 0.15)) return 'bad';
+  if (b.length === 'Full' && b.spot && b.spot[2] > 1.9 && b.spot[2] < 3.4 && atBat[1] < 0.7) return 'bad';   // a half-volley
+  if (b.length === 'Yorker' || (b.length === 'Good length' && atBat[0] < -0.05 && atBat[0] > -0.4)) return 'good';
+  return null;
+}
+// Beaten by movement (December 2026, the outcome rebalance: a well-timed bat never missed or edged, whatever the ball did;
+// bowled was about 1 wicket in 10). The later and further a ball moves (ball.move, metres after pitching), the likelier it finds the edge
+// or beats the bat; a better batter is beaten less, a block less again. Moving away from him: the outside edge (keeper, slips);
+// moving in: the inside edge, or past it and onto the stumps. Returns 'edge', 'miss' or null.
+const BEATEN = { d0: 0.03, k: 0.9, max: 0.22, def: 0.45, skill: 0.6, inMiss: 0.55, awayMiss: 0.35, stumpMiss: 0.75 };
+const YORKER = { win: 0.86, sky: 0.12, power: 0.9, ground: 0.86 };   // a yorker: narrower window; lofted, more go up and less far; along the ground, dug out
+function beaten(b, defend, k = 1, you = false) {
+  const m = b.move || 0, mv = Math.abs(m);
+  const s = inn && typeof batterP === 'function' ? clamp(batterP(inn.striker).bat / 100, 0.05, 1) : 0.7;
+  // a good length in the corridor, driven at: the classic nick (a block is safe from this; yours half as often)
+  const nick = b.goodBall && !defend ? BALLQ.edge * (you ? BALLQ.youEdge : 1) : 0;
+  const p = (clamp((mv - BEATEN.d0) * BEATEN.k, 0, BEATEN.max) * (defend ? BEATEN.def : 1) + nick) * (1 - BEATEN.skill * (s - 0.5)) * k * (1 + (b.weakK || 0));
+  if (p <= 0 || Math.random() >= p) return null;
+  if (mv <= BEATEN.d0) return 'edge';   // it didn't move: he nicked it
+  const into = m > 0;   // (the rules are a right-hander's, +x his leg side; a left-hander is only mirrored on screen)
+  return Math.random() < (b.stumps ? BEATEN.stumpMiss : into ? BEATEN.inMiss : BEATEN.awayMiss) ? 'miss' : 'edge';   // straight at the stumps: through the gate, bowled
 }
 
 // Line in metres relative to the batter's guard, with room to play across the line.
@@ -4411,7 +4460,8 @@ function showTiming(dtT, kind, shot, w) {
   }
   const a = Math.abs(dtT);
   let txt, col;
-  if (kind === 'miss' && ball?.swing?.reachable === false) { txt = 'Out of reach'; col = 'var(--red)'; }
+  if (ball?.swing?.beaten) { txt = Math.abs(ball.move || 0) <= BEATEN.d0 ? 'Good ball · edged' : kind === 'edge' ? 'It moved · edged' : 'Beaten · it moved'; col = 'var(--amber)'; }   // good timing, beaten by late movement (beaten())
+  else if (kind === 'miss' && ball?.swing?.reachable === false) { txt = 'Out of reach'; col = 'var(--red)'; }
   else if (kind === 'miss' && a > 0.2 * w) { txt = dtT < 0 ? 'Way too early' : 'Too late'; col = 'var(--red)'; }
   else if (kind === 'miss') { txt = 'Missed'; col = 'var(--red)'; }
   else if (kind === 'edge') { txt = dtT < 0 ? 'Early edge' : 'Late edge'; col = 'var(--amber)'; }
@@ -4427,6 +4477,39 @@ function showTiming(dtT, kind, shot, w) {
 
 // ----------------------------------------------------------------------- the computer batting
 // how hard the batting side is going: 0 = careful, 1 = slogging
+// Batter weaknesses and ball quality (December 2026, owner: "batter weaknesses and bowling accuracy"). Every batter has one
+// weakness, from his key (so the same player always has the same one): the short ball, spin, the line just outside off (the
+// corridor), the moving ball, or the full ball. Bowl at it and he is harder to time for him and is beaten more often; the
+// better the batter, the smaller it is (WEAK). A new batter's TV card names it when you bowl.
+// Ball quality: a half-volley, a full toss, a ball on the pads or a short wide one is a bad ball, put away (he hardly ever
+// blocks it, times it better, never just pushes it for one); a good length in the corridor or a yorker is a good one, harder to
+// time and, driven at, it can take the edge (BALLQ). Dots in a row build pressure: he tries to break out (PRESSURE).
+const WEAK = { kinds: ['short', 'spin', 'corridor', 'swing', 'full'], name: { short: 'the short ball', spin: 'spin', corridor: 'outside off stump', swing: 'the moving ball', full: 'the full ball' }, lo: 0.25, hi: 0.7 };
+// Your batters have weaknesses too (December 2026, owner: "make computer bowlers target my batter's weakness"): his card names
+// it when he comes in; a ball at it narrows your timing window (YOU_WEAK.win × his k) and beats the bat a little more often
+// (YOU_WEAK.beat). The computer bowls at it now and then (YOU_WEAK.aim by difficulty: Easy, Medium, Hard) and, against a
+// batter weak against spin, brings a spinner on sooner (YOU_WEAK.spin). Matches only, not quick chases or nets.
+const YOU_WEAK = { win: 0.35, beat: 0.6, aim: [0.08, 0.22, 0.35], spin: 10 };
+const youWeak = () => M && M.mode === 'match' && inn && inn.userBats ? batWeak(batterP(inn.striker)) : null;
+function batWeak(p) {
+  if (!p) return null;
+  const f = nameFrac((p.key || p.name) + '/weak'), kind = WEAK.kinds[Math.floor(f * WEAK.kinds.length) % WEAK.kinds.length];
+  return { kind, k: lerp(WEAK.hi, WEAK.lo, clamp(((p.bat || 50) - 40) / 50, 0, 1)) };
+}
+function weakHit(w, b, atBat) {   // does this ball go at his weakness?
+  if (!w) return false;
+  const spin = !!(BOWL_TYPES[b.type] || {}).turn;
+  switch (w.kind) {
+    case 'short': return b.short;
+    case 'spin': return spin;
+    case 'corridor': return !b.short && atBat[0] < -0.08 && atBat[0] > -0.42;
+    case 'swing': return !spin && Math.abs(b.move || 0) > 0.025;
+    case 'full': return b.length === 'Yorker' || (b.length === 'Full' && b.stumps);
+  }
+  return false;
+}
+const PRESSURE = { from: 2, aggr: 0.06, max: 0.3, sig: 0.03 };
+
 function aggression() {
   const prog = inn.balls / inn.maxBalls, wl = inn.maxWkts - inn.wkts;
   let a;
@@ -4437,6 +4520,7 @@ function aggression() {
   if (wl <= 3 && prog < 0.85) a -= 0.12;
   a += inn.maxBalls <= 30 ? 0.18 : inn.maxBalls <= 60 ? 0.08 : 0;
   if (inn.freeHit) a += 0.35;   // nothing to lose
+  a += Math.min(PRESSURE.max, PRESSURE.aggr * Math.max(0, (inn.dotRun || 0) - PRESSURE.from));   // dots in a row: he tries to break out
   if (inn.superOver) a = Math.max(a, 0.7);   // six balls: go for it
   return clamp(a, 0.08, 1);
 }
@@ -4479,11 +4563,14 @@ function aiPlanInner(b, s, aggr) {
   const habit = seen >= 2 ? clamp(1 - 0.12 * seen, 0.45, 1) : 1, onTo = seen >= 3;
   let [sigL, loftL] = LEN_PLAY[b.length];
   if (onTo && b.length === 'Yorker') { sigL = 0.85; loftL = 1.2; }
-  const defend = !onTo && b.stumps && !b.short && b.length !== 'Full toss' && Math.random() < 0.55 - aggr * 0.5;
+  const cls = ballClass(b, atBat), weak = weakHit(batWeak(batterP(inn.striker)), b, atBat) ? batWeak(batterP(inn.striker)).k : 0;
+  b.weakK = weak;   // (beaten() reads it)
+  const defend = !onTo && b.stumps && !b.short && b.length !== 'Full toss' && cls !== 'bad' && Math.random() < (0.55 - aggr * 0.5) * (cls === 'good' ? 1.25 : 1);
   const loft = !defend && Math.random() < clamp(aggr * 0.6 * loftL + b.trick.loft * aggr + (onTo ? 0.15 : 0), 0, 0.9);
   const read = Math.random() < s * 0.45 + b.trick.streak * 0.25;   // picked the variation
   const lineL = atBat[0] > 0.2 ? 0.85 : atBat[0] < -0.45 ? 1.1 : 1;   // easy on the legs, hard well outside off
-  const sig = (0.105 - 0.06 * s) * sigL * lineL * habit * (read ? 1 : b.trick.sig) * (1 + BOWL_EDGE.ai * bowlEdge());   // a better bowler is harder to time
+  const sig = (0.105 - 0.06 * s) * sigL * lineL * habit * (read ? 1 : b.trick.sig) * (1 + BOWL_EDGE.ai * bowlEdge())   // a better bowler is harder to time
+    * (cls === 'bad' ? BALLQ.badSig : cls === 'good' ? BALLQ.goodSig : 1) * (1 + weak) * (1 + PRESSURE.sig * Math.max(0, (inn.dotRun || 0) - PRESSURE.from));
   const err = (read ? 0 : b.trick.mu) + gauss() * sig;
   let aim = defend ? { defend: true } : { angle: findGap(naturalAngle(atBat, b.short), loft) };
   // If the gap is across a clearly wrong line, try the closest reachable direction.
@@ -4497,7 +4584,7 @@ function aiPlanInner(b, s, aggr) {
       .find(fits);
     aim = { angle };
   }
-  if (!aim.defend && !loft && Math.random() < 0.55 - aggr * 0.4) aim.power = rand(0.55, 0.85);   // placed for a single
+  if (!aim.defend && !loft && cls !== 'bad' && Math.random() < 0.55 - aggr * 0.4) aim.power = rand(0.55, 0.85);   // placed for a single (not off a bad ball)
   return { t: Math.max(0.02, b.Tstar - SWING_LAG + err), loft, aim };
 }
 
@@ -4565,9 +4652,9 @@ function resolvePlay(fp, airborne, beatQ = null) {
       const groundable = !s.air && h <= 0.9;
       if (!catchable && !groundable) continue;
       // a ball in the air can be tracked from the moment it's hit; a ball along the ground is a quick sideways dive
-      const react = f.keeper ? 0.12 : catchable ? 0.32 : 0.45;
-      const reach = f.keeper ? 1.6 : catchable ? 1.1 : 0.9;
-      const speed = catchable ? f.speed : f.speed * 0.85;
+      const react = f.keeper ? 0.12 : catchable ? 0.32 : 0.3;
+      const reach = f.keeper ? 1.6 : catchable ? 1.1 : 1.6;
+      const speed = catchable ? f.speed : f.speed * 0.95;
       const need = dist2(f.pos, s.p) - reach;
       const can = speed * Math.max(0, s.t - react);
       if (need <= can) {
@@ -4622,7 +4709,10 @@ function resolvePlay(fp, airborne, beatQ = null) {
   }
   res.dive = !res.dropped && !res.slide && !best.stopped && !best.catchChance && !best.f.keeper && best.point[1] < 0.5 && spare < DIVE.margin
     && Math.hypot(best.point[0], best.point[2]) < 42 && dist2(best.f.pos, best.point) > 1.2;
-  const gather = res.dropped ? 1.0 : res.slide ? 1.1 : res.dive ? 0.6 + DIVE.cost : 0.6;
+  // a fielder who had to run to it has to stop, turn and set himself before he throws (December 2026: every ball stopped in the
+  // ring was a dot; in real cricket the batters steal a single whenever a fielder has to move to it)
+  const moved = best.stopped ? 0 : clamp((dist2(best.f.pos, best.point) - 1) * RUN_GATHER, 0, 0.6);
+  const gather = (res.dropped ? 1.0 : res.slide ? 1.1 : res.dive ? 0.6 + DIVE.cost : 0.6) + moved;
   const throwDist = Math.hypot(best.point[0], best.point[2] - 0.5);
   const back = best.t + gather + throwDist / 24 + 0.25;
   res.throwStart = best.t + gather;
@@ -4647,6 +4737,7 @@ function resolvePlay(fp, airborne, beatQ = null) {
   return res;
 }
 const RUN_RISK = { q: 0.85, go: 0.15, make: 0.65 };   // see resolvePlay: how close, how often they try, how often they make it
+const RUN_GATHER = 0.12;   // seconds of extra gather per metre the fielder had to move (see resolvePlay)
 // Running (a setting, `cricket-rush-running`): automatic, or the player runs himself while batting, as in Cricket 07:
 // D (or the RUN button, or R) calls a run, A (CANCEL) sends them back, W (DIVE) dives for the crease at the end of a run.
 // Each call adds a run that starts when he calls it (or when the last one ends; a dive costs a moment getting up). A run can
@@ -4778,12 +4869,13 @@ function strike() {
     } else if (d.loft) {
       const ub = d.you ? bowlQ() : 0;   // your own shot: the bowler's rating (BOWL_YOU)
       const sky = (d.fam === 'hook' ? 0.4 : 0.3) + BOWL_YOU.sky * Math.max(0, ub - BOWL_YOU.skyFrom * rateK()) + (d.you ? youSky() : 0);   // (above a typical bowler only)   // a hook not quite middled goes straight up
-      if (d.q < sky) { v = rand(15, 21); elev = rand(50, 63); }
-      else { v = (17 + 16 * d.q) * pw * (1 - BOWL_YOU.power * Math.max(0, ub)) + rand(-1.2, 1.2) + (d.fam === 'hook' ? 2 : 0); elev = rand(24, 34); }
+      const yk = ball.length === 'Yorker';
+      if (d.q < sky + (yk ? YORKER.sky : 0)) { v = rand(15, 21); elev = rand(50, 63); }
+      else { v = ((17 + 16 * d.q) * pw * (1 - BOWL_YOU.power * Math.max(0, ub)) + rand(-1.2, 1.2) + (d.fam === 'hook' ? 2 : 0)) * (yk ? YORKER.power : 1); elev = rand(24, 34); }
       airborne = true;
     } else {
       const k = { lcut: 0.72, glance: 0.75, rsweep: 0.85, hook: 1.08 }[d.fam] || 1;   // deflections run slower, the hook flies
-      v = ((15 + 19 * d.q) * pw * rand(0.92, 1.06) + pace) * d.power * k; elev = rand(1.5, 5); airborne = false;
+      v = ((15 + 19 * d.q) * pw * rand(0.92, 1.06) + pace) * d.power * k * (ball.length === 'Yorker' ? YORKER.ground : 1); elev = rand(1.5, 5); airborne = false;
       if (d.fam === 'hook' && d.q < 0.6 && Math.random() < 0.35) { elev = rand(12, 22); airborne = true; }   // not kept down: in the air toward the deep fielder
       if (d.fam === 'rsweep' && d.q < 0.35 && Math.random() < 0.3) { v = rand(12, 17); elev = rand(30, 50); airborne = true; }   // a top edge
     }
@@ -4876,6 +4968,7 @@ function recordBall(o) {
   if (o.runs === 4) { c.fours++; i.fours++; }
   if (o.runs === 6) { c.sixes++; i.sixes++; }
   if (o.runs === 0 && !o.out) i.dots++;
+  i.dotRun = o.runs === 0 && !o.out ? (i.dotRun || 0) + 1 : 0;   // dots in a row (PRESSURE); a wicket starts afresh
   i.over.push(o.out ? 'W' : String(o.runs));
   if (o.out) {
     // run out: the batter running to the keeper's end (the non-striker after an even number of completed runs); the bowler gets
@@ -4910,6 +5003,7 @@ function aiPickBowler() {
     if ((early || death) && spin) sc -= 14;
     if (!early && !death && spin) sc += 6;
     if (M.mode === 'chase' && spin) sc -= 100;
+    if (spin && (youWeak() || {}).kind === 'spin') sc += YOU_WEAK.spin;   // he struggles against spin
     if (sc > bs) { bs = sc; best = k; }
   });
   if (best === null) best = team.players.findIndex((p, k) => k !== inn.lastBowler && k !== team.wk);
@@ -5034,7 +5128,7 @@ function beginBall(delay, announce) {
     // a batter's first ball (an opener's first or second: the first ball of the innings has the over's card): his record in the game
     inn.shownIn[inn.striker] = true; inn.lastIn = inn.striker;
     const p = batterP(inn.striker), opener = inn.striker < 2 && inn.wkts === 0;
-    tvCard((opener ? 'Opening · ' : 'New batter · ') + p.name + (p.left ? ' (left-handed)' : ''), inn.bat.name + ' ' + inn.runs + '/' + inn.wkts + ' · ' + ovStr(inn.balls) + ' overs', inn.bat.col, 4.4, careerLine(p, false), p.photo);
+    tvCard((opener ? 'Opening · ' : 'New batter · ') + p.name + (p.left ? ' (left-handed)' : ''), inn.bat.name + ' ' + inn.runs + '/' + inn.wkts + ' · ' + ovStr(inn.balls) + ' overs', inn.bat.col, 4.4, [careerLine(p, false), batWeak(p) && (!inn.userBats || M.mode === 'match') ? 'Weak against ' + WEAK.name[batWeak(p).kind] : ''].filter(Boolean).join(' · '), p.photo);
   }
   if (userBowling()) {
     phase = 'aim'; phaseT = 0;
