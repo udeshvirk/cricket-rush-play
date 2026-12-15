@@ -1128,7 +1128,9 @@ window.Cricket3D = function (G) {
         }
         g.scene.updateMatrixWorld(true);
         pool.forEach(p => p.attach());
-        window.CR_MODEL_READY = true; if (window.CR_ON_MODEL) window.CR_ON_MODEL();   // for the tests
+        // for the tests: ready once the portrait faces are in too (they load in the background, index.html takeFaces())
+        const modelReady = () => { window.CR_MODEL_READY = true; if (window.CR_ON_MODEL) window.CR_ON_MODEL(); };
+        if (window.CR_FACES_READY) modelReady(); else window.addEventListener('cr-faces', modelReady, { once: true });
         if (PRODUCTION) PRODUCTION.baselineReady = true;
         loadGrip();
       }, e => console.warn('player model', e));

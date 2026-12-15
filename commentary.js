@@ -226,7 +226,9 @@
       }
       if(d.milestone){
         const b=d.batter||'the batter';
-        return {priority:95,text:d.milestone>=100?pick([`A hundred for ${b}! What an innings.`,`Raise the bat, ${b}! A century off ${d.batBalls} balls.`]):pick([`Fifty for ${b}! Well played.`,`That brings up fifty for ${b}, off ${d.batBalls} balls.`,`A half-century for ${b}.`])};
+        const m=d.milestone,big=m===200?[`A double hundred for ${b}! Simply magnificent.`,`Two hundred for ${b}! What an innings.`]
+          :[`${m} for ${b}! A huge innings.`,`${b} reaches ${m}, off ${d.batBalls} balls.`];
+        return {priority:95,text:m>=150?pick(big):m>=100?pick([`A hundred for ${b}! What an innings.`,`Raise the bat, ${b}! A century off ${d.batBalls} balls.`]):pick([`Fifty for ${b}! Well played.`,`That brings up fifty for ${b}, off ${d.batBalls} balls.`,`A half-century for ${b}.`])};
       }
       if(boundary){
         let t=boundaryLine(d);

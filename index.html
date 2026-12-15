@@ -1233,7 +1233,7 @@
 <script src="vendor/postprocessing.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
-<script src="vendor/original-player-faces.js"></script>
+<script async src="vendor/original-player-faces.js" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
 <script async src="vendor/player-rb.js"></script>
 <script async src="vendor/equipment-model.js"></script>
 <script async src="vendor/grip-model.js"></script>
@@ -1245,8 +1245,6 @@
 <script src="player-production/cut-recordings.js"></script>
 <script src="player-production/defence-recordings.js"></script>
 <script src="player-production/drive-recordings.js"></script>
-<script src="player-production/on-drive-recordings.js"></script>
-<script src="player-production/straight-drive-recordings.js"></script>
 <script src="player-production/leg-recordings.js"></script>
 <script src="player-production/kohli-flick-recordings.js"></script>
 <script src="player-production/root-cover-recordings.js"></script>
@@ -1400,8 +1398,26 @@ for (const t of TEAMS) {
 const MYP_KEY = 'cricket-rush-myplayer', MYP_BUDGET = 150, MYP_MAX = 90, MYP_MIN = 10, MYP_FACES = 17;
 const selectableFaces = [0,1,3,4,5,6,8,10,11,12,14,15,16];
 const replacementFace = {2: 1, 7: 6, 9: 5, 13: 10};
-const portraitPresets = window.CR_ORIGINAL_PLAYER_FACES || {};
-if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+// The portrait faces (vendor/original-player-faces.js, 2.7 MB) load in the background so the menu doesn't wait for them
+// (December 2026); until they arrive players wear their game faces. takeFaces() runs once the script has loaded or failed.
+const portraitPresets = {};
+let facesTaken = false;
+function takeFaces() {
+  if (facesTaken) return;
+  facesTaken = true;
+  const f = window.CR_ORIGINAL_PLAYER_FACES;
+  if (f) for (const k in f) if (!(k in portraitPresets)) portraitPresets[k] = f[k];
+  window.CR_ORIGINAL_PLAYER_FACES = portraitPresets; window.CR_FACES_READY = true; window.dispatchEvent(new Event('cr-faces'));
+  queueMicrotask(refreshFaceViews);
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) loadLocalAvatars();
+}
+function refreshFaceViews() {
+  if (mypForm && !$('myplayer').hidden) renderMyp();
+  if (!$('myplayers').hidden) renderMypList();
+}
+window.CR_FACES_IN = takeFaces;
+if (window.CR_ORIGINAL_PLAYER_FACES || window.CR_FACES_FAILED) takeFaces();   // it loaded (or failed) before this script ran
+function loadLocalAvatars() {
   fetch('.local-player-avatars.json', {cache:'no-store'}).then(r => r.ok ? r.json() : {}).then(local => {
     for (const [id, preset] of Object.entries(local)) {
       if (!id.startsWith('local-') || !preset.thumb?.startsWith('data:image/jpeg;base64,')) continue;
@@ -1412,8 +1428,7 @@ if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
         if (mypForm?.portraitId === id) mypForm.portraitId = 'face-18';
       } else portraitPresets[id] = preset;
     }
-    if (mypForm && !$('myplayer').hidden) renderMyp();
-    if (!$('myplayers').hidden) renderMypList();
+    refreshFaceViews();
   }).catch(() => {});
 }
 const mypClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));   // (clamp is defined further down)
@@ -3586,7 +3601,6 @@ function sndBuzz(level) {
   g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
   g.linearRampToValueAtTime(level, t + 1.5); g.setTargetAtTime(0, t + 2.1, 0.45);
 }
-const hushCrowd = () => { if (live() && crowdGain) { const t = actx.currentTime, g = crowdGain.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(0, t, 0.25); } };
 
 // ----------------------------------------------------------------------- the crowd's voices (November 2026)
 // A cheer built from people, not noise: about 36 voices, men and women, each a train of glottal pulses through three
@@ -3993,7 +4007,6 @@ function fieldRestriction() {
   const over=Math.floor((inn?.balls || 0)/6);
   return over<first?{phase:1,max:2,end:first}:over<middle?{phase:2,max:4,end:middle}:{phase:3,max:5,end:total};
 }
-const ppOvers = () => M && M.mode==='match' && !inn?.superOver ? Math.max(1,Math.round((inn?.maxBalls/6 || M.overs)*.2)) : 0;
 const inPP = () => !!inn && fieldRestriction().phase===1;
 const oversBy = k => inn.bowlers[k] ? Math.floor(inn.bowlers[k].balls / 6) : 0;
 // no-balls (match setup): 0 = off, 1 = no-balls, 2 = no-balls and the next ball is a free hit
@@ -5323,7 +5336,9 @@ function finishBall(o, line) {
   else if (o.wide && i.freeHit) line += ' · still a free hit';
   updateScore();
   const c = i.cards[k], who = chaseMode ? '' : surname(batterP(k).name) + ' ';
-  const milestone = o.out || chaseMode ? 0 : c.runs >= 100 && c.runs - o.runs < 100 ? 100 : c.runs >= 50 && c.runs - o.runs < 50 ? 50 : 0;
+  // every 50 he passes off this ball (owner, December 2026: 150, 200 and on were not celebrated). milestone = the score reached;
+  // milTier() = how big the celebration is: a hundred's for 100, 200, 300..., a fifty's for 50, 150, 250...
+  const milestone = o.out || chaseMode ? 0 : Math.floor(c.runs / 50) > Math.floor((c.runs - o.runs) / 50) ? Math.floor(c.runs / 50) * 50 : 0;
   {   // what the commentator needs: who, which shot, where it went, and the state of the match
     const d = ball && ball.decision, pl = ball && ball.play, res = pl && pl.res, by = o.out && o.out.by;
     const pt = res && res.point, fld = by || (res && res.fielder);
@@ -5355,7 +5370,7 @@ function finishBall(o, line) {
   const streak = boundary && bs >= 3 ? '🔥 ' + bs + ' IN A ROW!' : boundary && bs === 2 ? '2 IN A ROW' : hatN === 2 ? 'ON A HAT-TRICK!' : '';
   if (o.out && !chaseMode) {   // the card of the batter who is out (a run-out can be the non-striker), and a duck if he made none
     const ok = o.batter ?? k, oc = i.cards[ok], duck = oc.runs === 0 ? (oc.balls <= 1 && ok === k ? 'golden' : 'duck') : null;
-    batCard(batterP(ok), oc, i.bat, duck || 'out', oc.out);
+    batCard(batterP(ok), oc, i.bat, duck || 'out', null, oc.out);
     if (duck) fxDuck(duck === 'golden');
   }
   if (o.out) {
@@ -5370,8 +5385,8 @@ function finishBall(o, line) {
   else if (o.runs === 0) showBanner('', line || 'Dot ball', 'small quiet');   // a dot ball is the commonest ball: no big word for it
   else showBanner(o.runs + (o.runs === 1 ? ' RUN' : ' RUNS'), line, 'small');
   if (boundary && bs >= 3 && ours) fxResult('streak');
-  bigMoments(i, milestone, hatN, ours);
-  if (milestone) { batCard(batterP(k), c, i.bat, milestone); showBanner(milestone === 100 ? 'HUNDRED!' : 'FIFTY!', who + c.runs + ' off ' + c.balls, 'bmil pop'); sndClap(1, 7); sndCrowd(0.6, 4); sndCheer(0.9); fxResult('milestone'); if (ours) buzz('milestone'); }
+  bigMoments(i, milTier(milestone), hatN, ours);
+  if (milestone) { batCard(batterP(k), c, i.bat, milTier(milestone), milName(milestone)); showBanner(milName(milestone) + '!', who + c.runs + ' off ' + c.balls, 'bmil pop'); sndClap(1, 7); sndCrowd(0.6, 4); sndCheer(0.9); fxResult('milestone'); if (ours) buzz('milestone'); }
   phase = 'result'; phaseT = 0;
 }
 
@@ -8373,9 +8388,11 @@ const hideCard = () => { cardUntil = 0; $('tvcard').classList.remove('show'); };
 // moment after the ball (bcFrom, game clock) for BATCARD.dur seconds. kind: 'out' | 'duck' | 'golden' | 50 | 100
 const BATCARD = { outAt: 1.0, milAt: 0.7, dur: 4.2 };
 let bcFrom = 0, bcUntil = 0, bcLast = 0;
-function batCard(p, c, team, kind, how) {
+const milTier = m => !m ? 0 : m % 100 ? 50 : 100;
+const milName = m => ({ 50: 'FIFTY', 100: 'HUNDRED', 200: 'DOUBLE HUNDRED', 300: 'TRIPLE HUNDRED' })[m] || String(m);
+function batCard(p, c, team, kind, name, how) {
   const el = $('batcard'); if (quiet || ff || (M && M.autoplay) || !el) return;
-  const kick = { out: 'OUT', duck: 'OUT FOR A DUCK', golden: 'GOLDEN DUCK', 50: 'FIFTY', 100: 'HUNDRED' }[kind];
+  const kick = typeof kind === 'number' ? name || milName(kind) : { out: 'OUT', duck: 'OUT FOR A DUCK', golden: 'GOLDEN DUCK' }[kind];
   el.querySelector('.kick').textContent = kick;
   const ph = el.querySelector('.ph'); ph.hidden = !p.photo; if (p.photo) ph.src = p.photo; else ph.removeAttribute('src'); el.classList.toggle('hasph', !!p.photo);
   el.querySelector('.nm').textContent = p.name;
