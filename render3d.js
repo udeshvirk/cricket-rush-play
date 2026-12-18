@@ -4,7 +4,7 @@
 window.Cricket3D = function (G) {
   'use strict';
   if (!window.THREE) return null;
-  const { touch, LIGHTS, BOARDS, STAND_IN, STAND_OUT, STAND_H, PITCH, CREASE, ROPE, lerp, people, ballPos, cam, deg, $ } = G;
+  const { touch, LIGHTS, BOARDS, STAND_IN, STAND_OUT, STAND_H, STAND_ROOF, PITCH, CREASE, ROPE, lerp, people, ballPos, cam, deg, $ } = G;
   const T = THREE;
   const presentationSlice = !!window.CR_PLAYER_PRODUCTION?.slice;
   const renderQuery = new URLSearchParams(location.search);
@@ -242,7 +242,7 @@ window.Cricket3D = function (G) {
     const strip = new T.Mesh(new T.CylinderGeometry(STAND_OUT + 0.6, STAND_OUT + 0.6, 0.5, 96, 1, true), new T.MeshBasicMaterial({ color: 0x2ed3c6, side: T.BackSide }));
     strip.position.y = STAND_H + 0.8; scene.add(strip);
     // the roof: a wide canopy leaning out over the seats, pale underneath, with a line of lights along its front edge
-    const roof = new T.Mesh(new T.LatheGeometry([new T.Vector2(STAND_OUT + 9, STAND_H + 8), new T.Vector2(STAND_OUT - 2, STAND_H + 11.5), new T.Vector2(STAND_OUT - 13, STAND_H + 12.5)], 96),
+    const roof = new T.Mesh(new T.LatheGeometry(STAND_ROOF.slice().reverse().map(([radius, height]) => new T.Vector2(radius, height)), 96),
                             new T.MeshLambertMaterial({ color: 0xaab4d0, emissive: 0x2a3350, side: T.DoubleSide }));
     scene.add(roof);
     const lip = new T.Mesh(new T.TorusGeometry(STAND_OUT - 13, 0.22, 5, 160), new T.MeshBasicMaterial({ color: 0xfff6dc }));
@@ -1346,7 +1346,7 @@ window.Cricket3D = function (G) {
   }
   // Only adjust an elbow when its forearm passes through the blade or its
   // partner. Search on the elbow circle so neither wrist leaves its cuff.
-  function clearGripElbows(pos, origin, rotation) {
+  function clearGripElbows(pos, origin, rotation, highGrip) {
     const inverse = rotation.clone().invert();
     const local = name => pos[name].clone().sub(origin).applyQuaternion(inverse);
     const arms = ['l','r'].map(side => {
@@ -1356,11 +1356,16 @@ window.Cricket3D = function (G) {
       return {side, wrist, elbow, axis, centre, radial:elbow.clone().sub(centre)};
     });
     const point = new T.Vector3(), near = new T.Vector3(), otherLine = new T.Line3();
+    const head = highGrip ? new T.Line3(local('head'), local('headTop')) : null;
     function overlap(elbow, wrist, other) {
       otherLine.set(other.elbow, other.wrist);
       let depth = 0;
       for (let i=0; i<=12; i++) {
         point.lerpVectors(elbow, wrist, i/12);
+        if (head) {
+          head.closestPointToPoint(point,true,near);
+          depth = Math.max(depth, highGrip * (.19 - point.distanceTo(near)));
+        }
         otherLine.closestPointToPoint(point,true,near);
         depth = Math.max(depth, .073-point.distanceTo(near), .048-bladeEnvelope.distanceToPoint(point));
       }
@@ -1758,8 +1763,13 @@ window.Cricket3D = function (G) {
         const time = G.poseTime, previous = this.battingGrip;
         const continuous = previous && previous.sequence === G.poseSequence &&
           previous.pid === pr.pid && previous.mirrored === mir;
+        // As the hands rise, follow the shot's own leading and trailing elbows.
+        // The low guard pole draws both forearms across the face on a high finish.
+        const shoulderY = (pos.upperarm_l.y + pos.upperarm_r.y) * .5;
+        const highGrip = T.MathUtils.smoothstep(bh.y - shoulderY, -.12, .18);
+        const elbowWeight = Math.max(pr.bat.elbowWeight || 0, highGrip);
         const fittedGrip = fitBattingGrip(O, Bq, Y, cuffs, palms, pos, r, fwd, side, pr.bat.release || 0,
-          continuous ? previous.rotation : null, continuous ? time-previous.time : 0, pr.bat.elbowWeight);
+          continuous ? previous.rotation : null, continuous ? time-previous.time : 0, elbowWeight);
         this.battingGrip = {rotation:fittedGrip.shared, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
         clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,['l','r'],cuffs);
         this.bat3 = { O, Bq, authoredO }; gripQ = {}; this.gripResidual = {};
@@ -1771,7 +1781,7 @@ window.Cricket3D = function (G) {
           if(PRODUCTION?.audit)this.armFit[s]={shoulder:sh.toArray(),wrist:wrist.toArray(),elbow:pos['lowerarm_'+s].toArray(),L1,L2,O:O.toArray(),Bq:Bq.toArray(),palm:palm.toArray(),front:fwd.toArray(),outward:side.clone().multiplyScalar(s==='l'?1:-1).toArray(),guard:pr.bat.guardWeight||0};
           // Bend from the chest-side pole towards the opening of the cuff.
           // Rotate only about shoulder-to-wrist, preserving both arm lengths.
-          const elbow = pr.bat.elbowWeight ? elbowFor(sh, wrist, fittedGrip[s].elbow, L1, L2)
+          const elbow = elbowWeight ? elbowFor(sh, wrist, fittedGrip[s].elbow, L1, L2)
             : elbowForBat(sh, wrist, pos['lowerarm_' + s], L1, L2, O, Bq, palm,
             {direction:fwd, outward:side.clone().multiplyScalar(s==='l'?1:-1), weight:1});
           const axis = wrist.clone().sub(sh).normalize();
@@ -1780,7 +1790,7 @@ window.Cricket3D = function (G) {
           const centre = elbow.clone().sub(radial);
           const open = wrist.clone().sub(palm).normalize();
           const turn = axis.dot(v4.crossVectors(radial, open)) / Math.max(.035, radial.length());
-          pos['lowerarm_' + s] = radial.applyAxisAngle(axis, 1.25 * turn * (1 - (pr.bat.elbowWeight || 0))).add(centre);
+          pos['lowerarm_' + s] = radial.applyAxisAngle(axis, 1.25 * turn * (1 - elbowWeight)).add(centre);
           pos['hand_' + s] = pos['lowerarm_' + s].clone().add(v1.subVectors(wrist, pos['lowerarm_' + s]).normalize().multiplyScalar(L2));
           this.gripResidual[s] = pos['hand_' + s].distanceTo(wrist);
           // the (hidden, shrunk) hand points from the wrist into the glove, knuckles along the handle
@@ -1789,7 +1799,7 @@ window.Cricket3D = function (G) {
           pos['handTip_' + s] = pos['hand_' + s].clone().add(v1.subVectors(palm, pos['hand_' + s]).multiplyScalar(2));
           this['glovePose_' + s] = { p: palm, q: gloveRotation, flex };
         }
-        clearGripElbows(pos, O, Bq);
+        clearGripElbows(pos, O, Bq, highGrip);
         hint.poleL = pole(pos.upperarm_l, pos.lowerarm_l, pos.hand_l, fwd); hint.poleR = pole(pos.upperarm_r, pos.lowerarm_r, pos.hand_r, fwd);
       }
       if(G3 && pr.bat.carry) {

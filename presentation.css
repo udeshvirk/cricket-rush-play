@@ -140,6 +140,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 @media(max-width:720px) and (orientation:portrait){#game:has(#banner.bw.show) #comm{visibility:hidden}}
 
 /* Keep voice names readable even on narrow phone settings. */
+#commentaryVoices:not([hidden]){display:grid;gap:8px}
 .voice-controls{display:flex;gap:10px;align-items:center;min-width:0}
 .voice-controls select{flex:1;min-width:0;width:0;padding:12px;background:#0b1b2a;color:#edf5f7;border:1px solid #adc8d54d;border-radius:8px;font:inherit;font-size:13px}
 .voice-controls .btn{flex-shrink:0}
@@ -202,3 +203,45 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .swipemap .tx{fill:#dce7ee;font:600 11px var(--ui);text-anchor:middle}
 body:not(.touchui) .touchonly,body.touchui .keysonly{display:none}
 @media(max-height:460px){.howto{gap:8px}.howto li{font-size:13px;padding:8px 10px 8px 42px}.howto li::before{left:10px;top:8px}.swipemap{width:140px}}
+
+/* Reading order across setup, records, scorecards and match panels. */
+.screen .card, .screen .card > *, .sheet > * { min-width:0 }
+.screen :is(.how,.note,.condnote,.fdesc), .sheet .fdesc { line-height:1.5 }
+.screen .row { flex-wrap:wrap }
+.screen :is(.scard,#statsBody,.group-tables), .sheet .blist { max-width:100%; overflow-x:auto }
+.screen .sc { font-variant-numeric:tabular-nums }
+.screen .sc th { font-size:11px; letter-spacing:.045em }
+.screen .sc td.nm { white-space:normal; overflow-wrap:anywhere }
+.screen .stats span { font-size:11px; letter-spacing:.025em }
+#statsBody .sc + .sc { margin-top:20px }
+#statsBody caption { text-align:left; color:var(--chalk); font:700 20px/1.25 var(--display); padding-bottom:6px }
+#settings .settings-extra > .setsec, .pause-options[open] > .row { margin-top:12px }
+#pause :is(.pause-options,.pause-controls) summary, #settings .settings-extra summary { font-size:14px }
+#menu .menu-play > .row .btn { font-size:11px; white-space:normal }
+#tvcard .c { color:var(--chalk); font-weight:600; font-variant-numeric:tabular-nums }
+#tvcard .weakness { margin-top:4px; color:var(--amber); font-size:12px; line-height:1.35 }
+#batcard .st { display:grid; grid-template-columns:auto auto auto; gap:4px 12px; justify-content:start; margin-top:5px; padding-right:12px }
+#batcard .st span { display:flex; flex-direction:column; font:500 11px/1.25 var(--ui) }
+#batcard .st b { font-size:15px; line-height:1.4; font-variant-numeric:tabular-nums }
+#batcard .how:not(:empty) { margin-top:3px; color:var(--chalk) }
+#batcard .rb { flex-shrink:0; font-variant-numeric:tabular-nums }
+@media(max-height:460px) {
+  #batcard .st { margin-top:2px; gap:8px }
+  #batcard .st span { flex-direction:row; align-items:baseline; gap:3px; font-size:10px }
+  #batcard .st b { font-size:11px }
+}
+.sc .dismissal { display:none }
+.screen details.innings-notes { margin:0 0 15px; padding:5px 0; border:0 }
+.innings-notes[open] summary { margin-bottom:6px }
+@media(max-width:520px) {
+  .sc .dismissal { display:block; margin-top:2px; color:var(--muted); font:400 11px/1.3 var(--ui) }
+}
+#game:has(> #batcard.show) #tvcard { visibility:hidden }
+#batcard .st { grid-template-columns:repeat(3,minmax(0,1fr)); padding-top:6px }
+#netsResult:empty, #tournamentChamp:empty { display:none }
+
+@media (orientation:portrait) {
+  #game:has(#batpad[hidden]):has(#bowlpad[hidden]) #batcard:not(.milestone) {
+    bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}

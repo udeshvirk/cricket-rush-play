@@ -92,6 +92,26 @@
     }
     const u = clamp01((time - leg.s) / leg.d), moving = time < leg.s + leg.d;
     const speed = moving ? length * 6 * u * (1 - u) / leg.d : 0;
+    // On a safe final run the batter can carry momentum past the line. Leave
+    // time for the existing stretch on close returns and the pivot between runs.
+    const end = leg.s + leg.d, margin = options.returnTime - end;
+    if (k === legs.length - 1 && leg.abort === undefined && margin > .45 && u >= .8) {
+      const room = smoothstep(clamp01((margin - .45) / 1.6));
+      const arrivalSpeed = .85 + 1.85 * room, coast = .5 + .48 * room;
+      const v = clamp01((u - .8) / .2), after = clamp01((time - end) / coast);
+      // Hermite correction preserves position and speed on entry and puts the
+      // runner exactly at the normal endpoint at the scheduled completion time.
+      const correction = .2 * leg.d * arrivalSpeed * v * v * (v - 1);
+      const extra = correction + arrivalSpeed * coast * (after - after * after / 2);
+      const travel = length * smoothstep(u) + extra;
+      const pace = time < end ? speed + arrivalSpeed * v * (3 * v - 2) : arrivalSpeed * (1 - after);
+      const fieldSide = options.fieldX >= x ? 1 : -1;
+      const turn = smoothstep(clamp01((time - end + .14) / (coast + .28)));
+      const facing = heading + fieldSide * Math.sign(to - from) * turn * (1.42 - .52 * room);
+      return { pos: [x, 0, from + Math.sign(to - from) * travel], face: facing,
+               moving: pace > 0, runWeight: smoothstep(clamp01(pace / 4)), distance: k * length + travel,
+               speed: pace, leg: k, u, toZ: to, end, settled: turn, checked: turn * (1 - room) };
+    }
     return { pos: [x, 0, from + (to - from) * smoothstep(u)], face: heading + Math.PI * smoothstep(clamp01((u - 0.87) / 0.13)), moving,
              runWeight: smoothstep(clamp01(speed / 4)), distance: (k + smoothstep(u)) * length, speed, leg: k, u, toZ: to, end: leg.s + leg.d };
   }
