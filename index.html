@@ -4311,7 +4311,7 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
     angle = aimed ? aim.angle + clamp(-dtTiming / okW, -1, 1) * 12 + rand(-6, 6) : clamp(-dtTiming / okW, -1, 1) * 35 + rand(-15, 15);
   } else if (aimed) {
     // your aim, pushed a little toward the leg side if early and the off side if late
-    const drift = clamp(-dtTiming / okW, -1, 1) * 22 + rand(-5, 5);
+    const drift = clamp(-dtTiming / okW, -1, 1) * 22 + rand(-5, 5) * (you && kind === 'hit' ? 1 - 0.7 * q : 1);   // middled: little wobble (PLACE)
     angle = aim.angle + (you && kind === 'hit' ? clamp(drift, -16, 16) : drift);
   } else {
     angle = clamp(-dtTiming / okW, -1.3, 1.3) * 70 + clamp(-atBat[0] * 55, -28, 28) + rand(-8, 8);
@@ -4335,7 +4335,7 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
   }
   ball.swing.angle = kind === 'hit' ? angle : (atBat[0] < 0.1 ? -150 : 150);
   ball.swing.how = { kind, e: clamp(-dtTiming / okW, -1.5, 1.5) };   // how it looks: hit / edge / miss, and how early (+) or late (-)
-  ball.decision = { you, kind, q, angle, fam: ball.swing.fam, loft: ball.swing.loft, defend: ball.swing.defend, push: !!(aim && aim.defend && aimed), dtTiming, power: ((aim && aim.power) || 1) * (ball.charge && !(aim && aim.defend) ? 1.1 : 1) };
+  ball.decision = { you, kind, q, angle, fam: ball.swing.fam, loft: ball.swing.loft, defend: ball.swing.defend, push: !!(aim && aim.defend && aimed), dtTiming, keys: !!(aim && aim.keys), power: ((aim && aim.power) || 1) * (ball.charge && !(aim && aim.defend) ? 1.1 : 1) };
   // Timing grades the stroke above; contact happens where the animation can meet
   // the delivery. Shifting this event by 50 ms moved a fast ball over 1.5 m away
   // from the bat. Very late presses still get a short downswing. Use the press
@@ -4646,6 +4646,69 @@ function beatChance(f, s, path, i, q) {
   for (const pt of path) { if (Math.hypot(pt.p[0], pt.p[2]) > ropeR()) break; side = Math.min(side, dist2(f.pos, pt.p)); }
   return BEAT.p * clamp((q - BEAT.q0) / (1 - BEAT.q0), 0, 1) * clamp((v - BEAT.v0) / BEAT.vk, 0, 1) * clamp((side - BEAT.side0) / BEAT.sideK, 0, 1);
 }
+// Placement (owner, 18 December 2026, on Hard: grounded shots are "very difficult to find the gaps ... what can we do to find
+// the gaps on perfect timings?"). Measured: a well-timed drive into a gap went for four about 70% of the time, but 15° either side
+// a fielder stopped nearly all of them, and the aim wobbled ±5° even when perfect. Now your own middled grounded attacking shot
+// goes into the gap nearest your aim (`placeAngle()`): within PLACE.win° (PLACE.keys° for the arrow keys, which aim only in
+// 45° steps), scaled by timing (none at PLACE.q0, full when perfect) and a little by your batter's rating. A gap = a direction
+// where, at this speed, no fielder gets to the ball before the rope (`openAt()`: the same reach rule as resolvePlay, with
+// PLACE.spare m to spare). Aimed straight at a fielder with no gap near: unchanged, stopped as before.
+// The same scan marks the open gaps on the mini-map before the ball (`gapArcs()`, with the timing guide).
+const PLACE_ON = !/[?&]place=0/.test(location.search);   // ?place=0 compares with no placement
+const PLACE = { q0: 0.75, win: 12, keys: 22, into: 4, spare: 0.4, hintV: 33, hintStep: 3, hintMin: 6 };
+function openAt(path, rope, at = f => f.pos) {
+  if (!rope) return false;
+  for (const f of fielders) {
+    const fp = at(f);
+    const react = f.keeper ? 0.12 : 0.3, reach = 1.6, speed = f.speed * 0.95;
+    for (let i = 0; i < path.length; i++) {
+      const s = path[i];
+      if (s.t >= rope.t) break;
+      if (s.air || s.p[1] > 0.9) continue;
+      if (dist2(fp, s.p) - reach - PLACE.spare <= speed * Math.max(0, s.t - react)) return false;
+    }
+  }
+  return true;
+}
+function placeAngle(atBat, v, elev, angle, aimA, q, keys) {
+  const k = clamp((q - PLACE.q0) / (1 - PLACE.q0), 0, 1) * (0.7 + 0.3 * clamp(batterP(inn.striker).bat / 90, 0, 1));
+  const win = Math.round((keys ? PLACE.keys : PLACE.win) * k);
+  const isOpen = a => { const fp = flightPath(atBat, v, a, elev, false); return openAt(fp.path, fp.rope); };
+  if (win < 2 || isOpen(angle)) return angle;
+  const open = [];
+  for (let o = -win; o <= win; o++) open.push(isOpen(aimA + o));
+  // runs of open directions; the one nearest the aim, then a little way into it (its middle if it is narrow)
+  let best = null;
+  for (let i = 0; i < open.length; i++) {
+    if (!open[i] || (i && open[i - 1])) continue;
+    let j = i; while (j + 1 < open.length && open[j + 1]) j++;
+    const lo = aimA - win + i, hi = aimA - win + j, near = clamp(aimA, lo, hi), dist = Math.abs(near - aimA);
+    if (!best || dist < best.dist) best = { lo, hi, dist };
+  }
+  if (!best) return angle;
+  const into = Math.min(PLACE.into, (best.hi - best.lo) / 2);
+  return clamp(aimA, best.lo + into, best.hi - into);
+}
+let gapCache = { key: '', arcs: [] };
+function gapArcs() {   // the open gaps from where the fielders stand, as [from°, to°] (game coordinates; see PLACE)
+  const key = fielders.map(f => f.home ? f.home[0].toFixed(1) + ',' + f.home[2].toFixed(1) : '').join(';') + '|' + ropeR();
+  if (gapCache.key === key) return gapCache.arcs;
+  const arcs = [], st = PLACE.hintStep, open = [];
+  for (let a = -180; a < 180; a += st) {
+    const fp = flightPath([0.2, 0.5, CONTACT_Z], PLACE.hintV, a, 3, false);
+    open.push(openAt(fp.path, fp.rope, f => f.home || f.pos));
+  }
+  const n = open.length, start = open.indexOf(false);
+  if (start < 0) arcs.push([-180, 180]);
+  else for (let s = 0; s < n; s++) {
+    const i = (start + s) % n;
+    if (!open[i] || open[(i - 1 + n) % n]) continue;
+    let len = 1; while (open[(i + len) % n]) len++;
+    if ((len - 1) * st >= PLACE.hintMin) arcs.push([-180 + i * st, -180 + (i + len - 1) * st]);
+  }
+  gapCache = { key, arcs };
+  return arcs;
+}
 function resolvePlay(fp, airborne, beatQ = null) {
   const { path, rope } = fp;
   let best = null;
@@ -4905,6 +4968,8 @@ function strike() {
     if (d.loft && Math.random() < 0.5) { angle = rand(-150, 150); v = rand(13, 18); elev = rand(58, 70); airborne = true; }
   }
   if (ball.playedOn) return { playedOn: true };   // dragged onto the stumps: carries on as bowled
+  if (d.you && d.kind === 'hit' && !d.defend && !airborne && d.fam !== 'paddle' && ball.swing && ball.swing.aimDir != null && inn && !quiet && PLACE_ON)
+    angle = placeAngle(atBat, Math.max(2, v), elev, angle, ball.swing.aimDir, d.q, d.keys);   // into the gap (PLACE)
   const fp = flightPath(atBat, Math.max(2, v), angle, elev, airborne, ball.mega ? MEGA.far : undefined);
   const beatQ = d.you && d.kind === 'hit' && !d.defend && !airborne ? d.q : null;   // a middled ground shot of yours can beat a deep fielder (BEAT)
   const res = resolvePlay(fp, airborne, beatQ);
@@ -8498,7 +8563,7 @@ function drawAimGuide() {
 // rim and a faint inner highlight, nothing drawn inside, amber fielders, green batters, a light grey ball. Fixed colours,
 // whatever the teams wear. Its size is set by the CSS (#minimap).
 const MAP_COL = { disc: 'rgba(24,27,22,0.6)', rim: 'rgba(14,16,12,0.85)', shine: 'rgba(255,255,240,0.13)',
-                  fielder: '#ffc600', batter: '#009502', ball: '#dcdcdc', shadow: 'rgba(0,0,0,0.35)' };
+                  fielder: '#ffc600', batter: '#009502', ball: '#dcdcdc', shadow: 'rgba(0,0,0,0.35)', gap: 'rgba(130,240,160,0.62)' };
 function renderMap(bp) {
   mapCanvas.classList.toggle('milestone-map', phase === 'result' && cam.cc === 'mil' && !RP);
   const S = mapCanvas.width, c = S / 2, R = S / 2 - 3, k = (S / 2 - 8) / STAND_IN;
@@ -8520,6 +8585,16 @@ function renderMap(bp) {
   const bats = people().filter(q => q.team === 'bat' && q.j && q.j.pelvis);
   if (bats.length) for (const q of bats) dotAt(MIR < 0 ? mx(q.j.pelvis) : q.j.pelvis, 5, MAP_COL.batter);
   else dotAt([0.6, 0, 0.6], 5, MAP_COL.batter);
+  // the open gaps (PLACE), faint green just inside the rope, while you wait for the ball (with the timing guide)
+  if (timingGuide && !RP && !quiet && inn && inn.userBats && (phase === 'wait' || phase === 'runup' || (phase === 'flight' && ball && !ball.swing))) {
+    const r = Math.min(ropeR() * 0.9, 58);
+    mctx.lineWidth = 3.5; mctx.lineCap = 'round'; mctx.strokeStyle = MAP_COL.gap;
+    for (const [a0, a1] of gapArcs()) {
+      mctx.beginPath();
+      for (let a = a0; a <= a1 + 0.01; a += 1.5) { const m = M2([Math.sin(a * deg) * r, 0, Math.cos(a * deg) * r]); a === a0 ? mctx.moveTo(...m) : mctx.lineTo(...m); }
+      mctx.stroke();
+    }
+  }
   if (bp) dotAt(MIR < 0 ? mx(bp) : bp, 4, MAP_COL.ball);   // (bp comes mirrored already; M2 mirrors it back)
   mctx.restore();
 }
@@ -8772,7 +8847,7 @@ function keyShot(shift) {
   if (!canBat() || phase !== 'flight' || !ball || ball.swing || ball.left || pending) return;
   const dir = keyAim();
   const kind = shift ? 'loft' : dir === null ? 'defend' : 'shot';
-  const aim = kind === 'defend' ? { defend: true, angle: null } : { angle: dir === null ? 0 : dir };
+  const aim = kind === 'defend' ? { defend: true, angle: null } : { angle: dir === null ? 0 : dir, keys: true };
   swipeVis = { keys: true, t0: clock, label: '', dir: kind === 'defend' ? null : aim.angle, kind };
   swing(kind === 'loft', ball.t, aim, userWin(), true);
   M.batBalls = (M.batBalls || 0) + 1;
