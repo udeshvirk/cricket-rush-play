@@ -238,6 +238,22 @@ window.Cricket3D = function (G) {
     pts.push(new T.Vector2(STAND_OUT + 0.5, STAND_H + 5), new T.Vector2(STAND_OUT + 8, STAND_H + 6));
     const stand = new T.Mesh(new T.LatheGeometry(pts, 96), new T.MeshLambertMaterial({ color: 0x39456b, side: T.DoubleSide }));
     scene.add(stand); standMesh = stand;
+    // Concrete treads run through the unoccupied strip between seating bays.
+    const stairs = new T.InstancedMesh(new T.BoxGeometry(1,1,1),
+      new T.MeshLambertMaterial({color:0x697582}),24*steps);
+    const tread = new T.Object3D();
+    for (let bay=0;bay<24;bay++) {
+      const a=bay*Math.PI/12;
+      for (let row=0;row<steps;row++) {
+        const r=lerp(STAND_IN,STAND_OUT,(row+.5)/steps);
+        const h=lerp(1.4,STAND_H,(row+1)/steps);
+        tread.position.set(Math.sin(a)*r,h-.055,Math.cos(a)*r);
+        tread.rotation.y=a;
+        tread.scale.set(r*.022,.16,(STAND_OUT-STAND_IN)/steps);
+        tread.updateMatrix(); stairs.setMatrixAt(bay*steps+row,tread.matrix);
+      }
+    }
+    scene.add(stairs);
     // a lit strip along the front of the upper deck
     const strip = new T.Mesh(new T.CylinderGeometry(STAND_OUT + 0.6, STAND_OUT + 0.6, 0.5, 96, 1, true), new T.MeshBasicMaterial({ color: 0x2ed3c6, side: T.BackSide }));
     strip.position.y = STAND_H + 0.8; scene.add(strip);
@@ -252,69 +268,104 @@ window.Cricket3D = function (G) {
       c.position.set(Math.sin(a) * (STAND_OUT + 7.5), STAND_H + 4.5, Math.cos(a) * (STAND_OUT + 7.5)); c.rotation.y = a; scene.add(c);
     }
   }
-  // the crowd: one seated spectator per seat (some empty), all drawn in one go. Each has a shirt colour, a skin tone and a
-  // phase; when the crowd cheers they bob up and throw their arms in the air (done in the vertex shader)
-  const crowdU = { uCheer: { value: 0 }, uTime: { value: 0 } };
+  // Batch adjacent bays together so the camera can cull the stands behind it.
+  const crowdU = { uCheer: { value: 0 }, uTime: { value: 0 }, uSide: { value: 1 },
+    uHome: { value: new T.Color() }, uAway: { value: new T.Color() } };
   {
-    const parts = [];
-    const add = (geo, part, x, y, z) => { geo = geo.toNonIndexed(); geo.translate(x, y, z); const n = geo.attributes.position.count;
-      geo.setAttribute('part', new T.BufferAttribute(new Float32Array(n).fill(part), 1)); parts.push(geo); };
-    { const b = new T.CylinderGeometry(0.2, 0.26, 0.56, 7); b.scale(1, 1, 0.62); add(b, 0, 0, 0.45, 0); }   // body: sloping shoulders, not a box
-    add(new T.IcosahedronGeometry(0.15, 1), 1, 0, 0.88, 0.01);               // head
-    add(new T.BoxGeometry(0.08, 0.42, 0.08), 2, 0.2, 0.9, 0.02);             // arms (raised; shown when cheering)
-    add(new T.BoxGeometry(0.08, 0.42, 0.08), 2, -0.2, 0.9, 0.02);
-    const geo = new T.BufferGeometry();
-    for (const k of ['position', 'normal', 'part']) {
-      const arrs = parts.map(g => g.attributes[k].array), len = arrs.reduce((a, b) => a + b.length, 0), out = new Float32Array(len);
-      let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; }
-      geo.setAttribute(k, new T.BufferAttribute(out, k === 'part' ? 1 : 3));
-    }
-    const steps = 14, density = lowEnd ? 0.55 : 1, seats = [];
+    const atlas = new T.CanvasTexture(G.drawCrowdAtlas(64,128,[],true));
+    atlas.encoding = T.sRGBEncoding;
+    const geo = new T.PlaneGeometry(1.05,1.54);
+    geo.translate(0,.71,0); // fixed foot baseline in the sprite
+    const steps = 14, density = lowEnd ? .82 : 1;
+    const sectors = Array.from({length:12}, () => []);
     for (let i = 0; i < steps; i++) {
       const r = lerp(STAND_IN, STAND_OUT, (i + 0.55) / steps), y = lerp(1.4, STAND_H, (i + 1) / steps);
-      const n = Math.floor(2 * Math.PI * r / 0.62 * density);
-      for (let k = 0; k < n; k++) if (Math.random() > 0.1) seats.push([(k + Math.random() * 0.3) / n * Math.PI * 2, r, y]);
-    }
-    const N = seats.length;
-    const shirtA = new Float32Array(N * 3), skinA = new Float32Array(N * 3), phaseA = new Float32Array(N);
-    const SHIRTS = ['#e8e4da', '#2a62d8', '#f2c230', '#1f8f4e', '#d23b4a', '#ff8a1f', '#6f7ea8', '#8f6fd0', '#18a9c9', '#f0f0f0', '#3b62c4', '#c9c1a8', '#e8e4da', '#f2c230'];
-    const SKINS = ['#8d5a3b', '#b07650', '#c99872', '#e0b48f', '#6b4029'], c = new T.Color();
-    const mesh = new T.InstancedMesh(geo, null, N), m = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
-    const standShade = new T.Color('#526479');
-    seats.forEach(([a, r, y], i) => {
-      const x = Math.sin(a) * r, z = Math.cos(a) * r, k = 1.25 + Math.random() * 0.3;   // drawn large, so rows overlap and the stand looks full
-      m.compose(ps.set(x, y, z), q.setFromAxisAngle(Y, Math.atan2(-x, -z)), sc.set(k, k, k)); mesh.setMatrixAt(i, m);
-      c.set(SHIRTS[(Math.random() * SHIRTS.length) | 0]).multiplyScalar(0.7 + Math.random() * 0.3);
-      if (!window.CR_PLAYER_PRODUCTION?.reference) {
-        const behindWickets = 1 - T.MathUtils.smoothstep(Math.abs(x) / r, .12, .52);
-        c.lerp(standShade, .18 + .34 * behindWickets);
+      const n = Math.floor(2 * Math.PI * r / .72 * density);
+      for (let k = 0; k < n; k++) {
+        const angle = (k + (i%2)*.5 + Math.random()*.18)/n*Math.PI*2;
+        if (!G.crowdAisle(angle) && Math.random()>.08) sectors[Math.floor(G.crowdSection(angle)/2)].push([angle,r,y]);
       }
-      if(LOOK_PLAYER)c.lerp(new T.Color('#53616d'),.46).multiplyScalar(.75);
-      c.toArray(shirtA, i * 3);
-      c.set(SKINS[(Math.random() * SKINS.length) | 0]).multiplyScalar(0.95); c.toArray(skinA, i * 3);
-      phaseA[i] = Math.random();
-    });
-    geo.setAttribute('aShirt', new T.InstancedBufferAttribute(shirtA, 3));
-    geo.setAttribute('aSkin', new T.InstancedBufferAttribute(skinA, 3));
-    geo.setAttribute('aPhase', new T.InstancedBufferAttribute(phaseA, 1));
-    const mat = new T.MeshLambertMaterial({ color: 0xffffff });
+    }
+    const mat = new T.MeshBasicMaterial({map:atlas,alphaTest:.32,side:T.DoubleSide});
+    mat.alphaToCoverage=true;
     mat.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, crowdU);
-      sh.vertexShader = 'uniform float uCheer, uTime;\nattribute float part, aPhase;\nattribute vec3 aShirt, aSkin;\nvarying vec3 vCrowd;\n' +
-        sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-  vCrowd = part > 0.5 && part < 1.5 ? (position.y > 0.93 || position.z < -0.03 ? vec3(0.07, 0.05, 0.04) + aPhase * vec3(0.12, 0.08, 0.04) : aSkin) : part > 1.5 ? aSkin : aShirt;   // hair on top and behind; bare arms
-  float up = uCheer * step(0.35, aPhase);
-  if (part > 1.5) transformed.y = mix(0.72, transformed.y, up);    // arms fold away when calm
-  transformed.y += max(0.0, sin(uTime * 9.0 + aPhase * 6.283)) * uCheer * 0.22;`);
-      sh.fragmentShader = 'varying vec3 vCrowd;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( vCrowd, opacity );')
-        .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive + vCrowd * 0.16;');
+      Object.assign(sh.uniforms,crowdU);
+      sh.vertexShader = `uniform float uCheer,uTime,uSide;
+uniform vec3 uHome,uAway;
+attribute vec4 aShirt;
+attribute vec3 aRhythm;
+varying vec3 shirtTint;
+varying vec3 poseCell;
+` + sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  float aPhase=aRhythm.x;
+  float allegiance=aShirt.w*uSide;
+  float level=uCheer*(allegiance>.01 ? 1. : allegiance<-.01 ? .28 : .64);
+  float rise=smoothstep(.04+.12*aPhase,.67+.12*aPhase,level);
+  float wave=.82+.18*sin(uTime*aRhythm.z+aPhase*27.);
+  float frame=rise*wave*${(G.crowdFrames-1).toFixed(1)};
+  poseCell=vec3(floor(frame),fract(frame),aRhythm.y);
+  shirtTint=mix(aShirt.rgb,aShirt.w>0. ? uHome : uAway,abs(aShirt.w));
+  transformed.x+=.011*sin(uTime*.83+aPhase*23.)*uv.y;
+  transformed.y+=.008*sin(uTime*1.02+aPhase*17.)*uv.y;`);
+      sh.fragmentShader = 'varying vec3 shirtTint,poseCell;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+  vec2 grid=vec2(${G.crowdFrames.toFixed(1)},${G.crowdStyles.toFixed(1)});
+  vec2 cell=vec2(poseCell.x,grid.y-1.-poseCell.z);
+  vec2 sampleUV=(cell+clamp(vUv,vec2(.01),vec2(.99)))/grid;
+  vec4 a=texture2D(map,sampleUV), b=texture2D(map,sampleUV+vec2(1./grid.x,0.));
+  // Interpolate coverage as well as colour so moving hands keep a clean outline.
+  float coverage=mix(a.a,b.a,poseCell.y);
+  vec3 art=mix(a.rgb*a.a,b.rgb*b.a,poseCell.y)/max(.001,coverage);
+  float ink=max(0.,art.b-max(art.r,art.g));
+  art.b-=ink;
+  diffuseColor*=vec4(art+ink*shirtTint,coverage);`);
     };
-    mat.customProgramCacheKey = () => 'crowd-3';
-    mesh.material = mat; mesh.frustumCulled = false;
-    scene.add(mesh);
+    mat.customProgramCacheKey=()=>'crowd-sprites-1';
+    for (const seats of sectors) {
+      if (!seats.length) continue;
+      const N = seats.length;
+      const shirtA = new Float32Array(N * 4), rhythm = new Float32Array(N * 3);
+      const c = new T.Color();
+      const batch = new T.BufferGeometry();
+      batch.setIndex(geo.index);
+      for (const [name,attribute] of Object.entries(geo.attributes)) batch.setAttribute(name,attribute);
+      const bounds = new T.Box3();
+      const mesh = new T.InstancedMesh(batch, mat, N), m = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+      const standShade = new T.Color('#526479');
+      seats.forEach(([a, r, y], i) => {
+        const x = Math.sin(a) * r, z = Math.cos(a) * r, k = 1.25 + Math.random() * 0.3;   // drawn large, so rows overlap and the stand looks full
+        m.compose(ps.set(x, y, z), q.setFromAxisAngle(Y, Math.atan2(-x,-z)+(Math.random()-.5)*.27), sc.set(k*(.92+Math.random()*.16),k,k)); mesh.setMatrixAt(i, m);
+        bounds.expandByPoint(ps);
+        const bank = G.crowdSection(a)%3;
+        const kit = bank < 2 && Math.random()<.57 ? (bank===0 ? 1 : -1) : 0;
+        c.set(G.crowdShirts[Math.floor(Math.random()*G.crowdShirts.length)]).multiplyScalar(.70+Math.random()*.3);
+        const behindWickets = 1-T.MathUtils.smoothstep(Math.abs(x)/r,.12,.52);
+        c.lerp(standShade, .15+.22*behindWickets);
+        if (LOOK_PLAYER) c.multiplyScalar(.75);
+        c.toArray(shirtA,i*4);
+        shirtA[i*4+3] = kit*(.48+Math.random()*.27)*(1-.5*behindWickets);
+        const phase=Math.random(), style=Math.floor(Math.random()*G.crowdStyles);
+        rhythm.set([phase,style,G.crowdTempo(style,phase)],i*3);
+      });
+      batch.setAttribute('aShirt', new T.InstancedBufferAttribute(shirtA, 4));
+      batch.setAttribute('aRhythm', new T.InstancedBufferAttribute(rhythm,3));
+      // Matrices contain world positions; include standing heads and raised hands.
+      batch.boundingSphere = bounds.expandByScalar(2.6).getBoundingSphere(new T.Sphere());
+      mesh.frustumCulled = true;
+      scene.add(mesh);
+    }
   }
+  let lastCrowdClock = 0;
   function updateCrowd() {
-    crowdU.uCheer.value = Math.min(1, (G.cheer || 0) * 1.4); crowdU.uTime.value = G.clock || 0;
+    const now = G.clock || 0, dt = Math.max(0, Math.min(.12,now-lastCrowdClock));
+    lastCrowdClock = now;
+    crowdU.uTime.value = G.crowdTime;
+    const level = Math.min(1,G.cheer || 0);
+    const response = level > crowdU.uCheer.value ? 13 : 7;
+    crowdU.uCheer.value += (level-crowdU.uCheer.value)*(1-Math.exp(-dt*response));
+    crowdU.uSide.value = G.cheeringSide===1 ? -1 : 1;
+    const teams = G.M?.teams;
+    crowdU.uHome.value.set(teams?.[0]?.col || '#477ba5');
+    crowdU.uAway.value.set(teams?.[1]?.col || '#c38c4f');
   }
 
   // ---------------------------------------------------------------- stumps
