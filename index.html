@@ -4922,8 +4922,11 @@ function resolvePlay(fp, airborne, beatQ = null) {
     }
     const cs = catchSkill();
     const p = best.margin > 3 ? cs + 0.06 : best.margin > 1 ? cs - 0.08 : cs - 0.3;
-    if (Math.random() < p) { res.kind = 'caught'; res.runs = 0; return res; }
-    res.dropped = true;
+    // off a free hit or a no-ball a catch isn't out and the ball stays live: they run while it's in the air and he throws
+    // it in after taking it (owner, 19 December 2026: "why don't batters try to run on a free hit if it gets caught")
+    const caughtLive = !!(inn && inn.freeHit) || !!(ball && ball.noBall);
+    if (Math.random() < p) { if (!caughtLive) { res.kind = 'caught'; res.runs = 0; return res; } res.liveCatch = true; }
+    else res.dropped = true;
   }
   // a ground ball chased down near the rope is stopped with a slide (it takes a moment longer to get up and throw)
   res.slide = !res.dropped && !best.f.keeper && best.point[1] < 0.5 && Math.hypot(best.point[0], best.point[2]) > 42 && dist2(best.f.pos, best.point) > 4;
@@ -4954,18 +4957,22 @@ function resolvePlay(fp, airborne, beatQ = null) {
   if (ownRun()) { res.own = { legs: [], back, last: -1 }; res.runs = 0; return res; }   // the player calls the runs (callRun)
   let runs = 0;
   if (avail > RUN1) runs = 1 + Math.floor((avail - RUN1) / RUN_MORE);
+  const toWin = runsToWin();   // the match ends with the winning run: they don't take more (owner, 19 December 2026)
+  runs = Math.min(runs, toWin);
   // a tight extra run: when they very nearly have time for one more, now and then they go for it. Mostly they make it;
   // sometimes the throw beats the batter running to the keeper's end (run out). Never off a no-ball, and never when the
   // player bats with automatic running (owner, December 2026: a run-out he had no say in felt wrong; "I call the runs" keeps them).
   const done = runs ? RUN1 + (runs - 1) * RUN_MORE : 0, q = (avail - done) / (runs ? RUN_MORE : RUN1);
   const youAuto = !!inn && inn.userBats && !quiet && !M.autoplay;
-  if (!youAuto && runs < 3 && !res.dropped && !(ball && ball.noBall) && q > RUN_RISK.q && Math.random() < RUN_RISK.go) {
+  if (!youAuto && runs < 3 && runs < toWin && !res.dropped && !(ball && ball.noBall) && q > RUN_RISK.q && Math.random() < RUN_RISK.go) {
     if (Math.random() < RUN_RISK.make + (q - RUN_RISK.q) / (1 - RUN_RISK.q) * 0.35) runs++; else res.runOut = true;
   }
   res.runs = Math.min(3, runs);
   res.kind = 'runs';
   return res;
 }
+// Runs still needed off this ball in a chase (a no-ball's own extra counts first); Infinity when not chasing.
+const runsToWin = () => inn && inn.target ? Math.max(0, inn.target - inn.runs - (ball && ball.noBall ? 1 : 0)) : Infinity;
 const RUN_RISK = { q: 0.85, go: 0.15, make: 0.65 };   // see resolvePlay: how close, how often they try, how often they make it
 const RUN_GATHER = 0.12;   // seconds of extra gather per metre the fielder had to move (see resolvePlay)
 // Running (a setting, `cricket-rush-running`): automatic, or the player runs himself while batting, as in Cricket 07:
@@ -4993,6 +5000,7 @@ const ownLive = () => { const pl = ball && ball.play, o = pl && pl.res.own; retu
 function callRun() {
   const o = ownLive(), t = o && ball.play.t;
   if (!o || o.cancelled || t - o.last < 0.25) return;
+  if (o.legs.filter(l => l.abort === undefined).length >= runsToWin()) return;   // the winning run is already called
   const prev = o.legs[o.legs.length - 1];
   const s = prev ? Math.max(t, prev.s + prev.d + (prev.dive !== undefined ? DIVE_UP : 0)) : Math.max(t, 0.15);
   if (s >= o.back) return;   // he can't set off again before the ball is back
@@ -7249,7 +7257,7 @@ function update(dt) {
         }
         sndGlove(0.45);
         const dir = regionName(pl.angle, Math.hypot(res.point[0], res.point[2]));
-        const line = res.dropped ? 'Dropped at ' + res.fielder.name + '!' : (res.runs ? 'Worked to ' + dir : 'Straight to ' + res.fielder.name);
+        const line = res.liveCatch ? 'Caught by ' + res.fielder.name + ' · not out' : res.dropped ? 'Dropped at ' + res.fielder.name + '!' : (res.runs ? 'Worked to ' + dir : 'Straight to ' + res.fielder.name);
         if (res.runOut) finishBall({ runs: res.runs, out: { how: 'run out', by: res.fielder } }, 'Run out!');   // the throw beats him to the keeper's end
         else finishBall({ runs: res.runs }, line);
       }
@@ -7742,7 +7750,7 @@ function diveAct(f, res, t, tc, a) {
 // Ordinary ground returns share one gather-to-throw pose. Keep dives, slides,
 // drops and close underarm returns on their existing action paths.
 function groundReturnEligible(res) {
-  return res?.kind==='runs' && !res.dive && !res.slide && !res.dropped && !res.fielder.keeper
+  return res?.kind==='runs' && !res.dive && !res.slide && !res.dropped && !res.liveCatch && !res.fielder.keeper
     && res.point[1]<.5 && res.throwKind!=='under' && !!CLIPS?.throw;
 }
 function groundReturnAct(f, res, t) {
@@ -7818,7 +7826,7 @@ function fielderActCore(f) {
   if (t < look) return null;
   let face = turnTo(f.face, watchAng(f, pl, t), smooth(clamp((t - look) / 0.3, 0, 1)));
   if (res.kind === 'caught' && !f.keeper && res.point[1] < 0.9) return lowCatchAct(f, res, t, face);
-  const air = res.kind === 'caught' || (res.dropped && res.point[1] > 0.5);
+  const air = res.kind === 'caught' || (res.liveCatch && res.point[1] > 0.5) || (res.dropped && res.point[1] > 0.5);   // (liveCatch: caught off a free hit, then thrown in)
   if(t>=tc && groundReturnEligible(res)){const act=groundReturnAct(f,res,t);return act.done?null:act;}
   const reachU = smooth(clamp((t - (tc - 0.45)) / 0.4, 0, 1));
   if (t < tc || (res.kind === 'caught' && t < tc + 0.15) || (res.dropped && t < tc + 0.25)) {
