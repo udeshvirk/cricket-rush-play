@@ -192,6 +192,8 @@
   .var.on { border-color: var(--amber); background: rgba(255, 176, 46, 0.28); }
   .var small { color: var(--muted); font-size: 11px; margin-left: 4px; }
   @media (pointer: coarse) { .pad small, .var small, .shotsel button small { display: none; } }
+  body.touchui .var small { display: none; }   /* key numbers mean nothing on a touch screen */
+  @media (max-width: 720px) and (orientation: portrait) { .vars { width: min(62vw, 250px); } .var { font-size: 14px; letter-spacing: 0.01em; } }   /* "Pace: normal" was cut off */
 
   /* ---------- screens ---------- */
   .screen { position: absolute; inset: 0; display: grid; place-items: center; overflow-y: auto;
@@ -456,6 +458,7 @@
   .sc td { padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(243, 239, 228, 0.07); }
   .sc td.nm { text-align: left; white-space: nowrap; }
   .sc td.how { text-align: left; color: var(--muted); font-size: 14px; }
+  .sc td.how.rtg { text-align: right; }   /* a number, under its right-aligned header */
   .sc tr.tot td { border-bottom: 0; font-weight: 700; }
   .sc tr.live td.nm { color: var(--teal); }
   .note { font-size: 14px; color: var(--muted); margin: 0 0 8px; line-height: 1.4; }
@@ -473,34 +476,47 @@
   #tvcard .t { font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; }
   #tvcard .s { font-size: 14px; color: var(--muted); white-space: pre-line; line-height: 1.3; }   /* one fact per line (\n) */
   #tvcard .c { font-size: 14px; font-weight: 700; color: var(--amber); white-space: normal; line-height: 1.25; margin-top: 1px; }   /* (wraps on a phone) */ #tvcard .c:empty { display: none; }
-  /* the batter's card on a wicket, a fifty or a hundred (batCard): name, runs (balls), 4s, 6s, strike rate, how out */
+  /* the batter's card on a wicket, a fifty or a hundred (batCard). Redesigned 19 December 2026 (owner: the compact card "not good",
+     "redesign it from scratch"): a TV scorecard. A tile in the team's colour holds the runs and balls, beside it the OUT / FIFTY
+     tag, the name and how out; under both a stats bar (fours, sixes, strike rate: number over a small label). */
   #batcard { left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
-             width: max-content; min-width: 240px; max-width: min(360px, calc(100vw - 32px)); background: var(--panel); border-radius: 12px; overflow: hidden; padding: 0 0 10px;
-             border-top: 4px solid var(--c, var(--amber)); box-shadow: 0 10px 30px #0008; transition: opacity 0.3s, transform 0.3s; }
+             display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "score main ph" "st st st";
+             width: min(360px, calc(100vw - 32px)); background: linear-gradient(180deg, #14233d, #0b1527); border-radius: 14px; overflow: hidden;
+             border-left: 5px solid var(--c, var(--amber)); box-shadow: 0 14px 34px #000a, inset 0 0 0 1px #ffffff14; transition: opacity 0.3s, transform 0.3s; }
   #batcard.show { opacity: 1; transform: translate(-50%, 0); }
+  #batcard .score { grid-area: score; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 86px; padding: 12px 14px;
+                    background: linear-gradient(160deg, #ffffff22, #00000030), var(--c, #2a4a7a); color: var(--ink, #fff); }   /* --ink: dark on a pale kit (batCard) */
+  #batcard .r { font: 900 46px/0.9 var(--display); font-variant-numeric: tabular-nums; }
+  #batcard .b { margin-top: 5px; font: 700 11px/1 var(--ui); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.78; white-space: nowrap; }
+  #batcard .main { grid-area: main; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; padding: 12px 14px 11px; }
+  #batcard .kick { align-self: flex-start; background: var(--k, var(--c)); color: #10131c; font: 900 11px/1 var(--display); letter-spacing: 0.16em;
+                   padding: 4px 8px 3px; border-radius: 4px; }
+  #batcard .nm { font: 800 25px/1.02 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--chalk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #batcard .how { font: 500 14px/1.3 var(--ui); color: var(--muted); } #batcard .how:empty { display: none; }
   /* your own player's photo (My players), on his cards */
   #tvcard .ph { width: 64px; height: auto; align-self: stretch; object-fit: cover; flex: none; background: #0b1b2a; }
-  #batcard .ph { position: absolute; right: 14px; top: 10px; width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--c, var(--amber)); }
-  #batcard.hasph .row1 { padding-right: 86px; } #batcard.hasph .st { padding-right: 86px; }
-  #batcard .kick { display: inline-block; background: var(--k, var(--c)); color: #10131c; font: 900 13px var(--display); letter-spacing: 0.14em;
-                   padding: 3px 12px 2px; border-bottom-right-radius: 8px; }
-  #batcard .row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 16px 0; }
-  #batcard .nm { font: 800 24px var(--display); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #batcard .rb { white-space: nowrap; } #batcard .r { font: 900 34px var(--display); } #batcard .b { font: 700 17px var(--display); color: var(--muted); margin-left: 4px; }
-  #batcard .st { display: flex; gap: 16px; padding: 2px 16px 0; font-size: 14px; color: var(--muted); } #batcard .st b { color: var(--text, #f3efe4); font-weight: 800; }
-  #batcard .how { padding: 4px 16px 0; font-size: 15px; font-weight: 600; } #batcard .how:empty { display: none; }
-  #batcard.gold { box-shadow: 0 0 0 1px #ffd36a66, 0 10px 34px #ffb02e44; }
+  #batcard .ph { grid-area: ph; align-self: center; width: 52px; height: 52px; margin-right: 12px; border-radius: 50%; object-fit: cover; border: 2px solid var(--c, var(--amber)); }
+  #batcard .ph[hidden] { display: none; }
+  #batcard .st { grid-area: st; display: grid; grid-template-columns: repeat(3, 1fr); background: #00000040; border-top: 1px solid #ffffff14; }
+  #batcard .st[hidden] { display: none; }
+  #batcard .st span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px 9px; font: 600 10px/1.2 var(--ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  #batcard .st span + span { border-left: 1px solid #ffffff14; }
+  #batcard .st b { margin-bottom: 2px; font: 800 21px/1.05 var(--display); letter-spacing: 0.02em; color: var(--chalk); font-variant-numeric: tabular-nums; }
+  #batcard.gold { box-shadow: 0 0 0 1px #ffd36a77, 0 14px 36px #ffb02e44; }
+  #batcard.gold .score { background: linear-gradient(160deg, #fff0b8, #f2b318); color: #2a1d00; }
   @media (min-aspect-ratio: 6/5) and (min-height: 461px) {
-    #batcard:not(.milestone) { left: calc(14px + env(safe-area-inset-left, 0px)); bottom: 68px;
-      width: min(34vw, 350px); transform: translateY(14px); }
+    #batcard:not(.milestone) { left: calc(14px + env(safe-area-inset-left, 0px)); bottom: 68px; width: min(36vw, 360px); transform: translateY(14px); }
     #batcard.show:not(.milestone) { transform: none; }
   }
   @media (max-width: 720px) and (orientation: portrait) { #batcard { bottom: calc(232px + env(safe-area-inset-bottom, 0px)); } }
-  @media (max-height: 460px) { #batcard { left: auto; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: auto; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translate(0, 10px);
-      width: min(260px, 34vw); padding-bottom: 5px; border-radius: 9px; } #batcard.show { transform: translate(0, 0); }
-    #batcard .row1 { padding: 2px 12px 0; } #batcard .st, #batcard .how { padding-left: 12px; gap: 10px; } #batcard .how { padding-top: 1px; }
-    #batcard .ph { width: 36px; height: 36px; right: 8px; top: 6px; } #batcard.hasph .row1, #batcard.hasph .st { padding-right: 50px; }
-    #batcard .nm { font-size: 15px; } #batcard .r { font-size: 19px; } #batcard .row1, #batcard .st, #batcard .how { line-height: 1.15; } #batcard .b { font-size: 13px; } #batcard .st, #batcard .how { font-size: 11px; } #batcard .kick { font-size: 10px; padding: 2px 9px 1px; } }
+  @media (max-height: 460px) {
+    /* bottom centre, between the move buttons (left) and the shot buttons (right); clear of the mini-map and pause buttons */
+    #batcard, #batcard.milestone { left: 50%; right: auto; top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px);
+               width: min(270px, 38vw); border-radius: 10px; border-left-width: 4px; } #batcard.show, #batcard.milestone.show { transform: translate(-50%, 0); }
+    #batcard .score { min-width: 56px; padding: 6px 8px; } #batcard .r { font-size: 27px; } #batcard .b { font-size: 8px; margin-top: 3px; }
+    #batcard .main { gap: 3px; padding: 6px 10px; } #batcard .kick { font-size: 9px; padding: 3px 6px 2px; } #batcard .nm { font-size: 15px; } #batcard .how { font-size: 11px; }
+    #batcard .ph { width: 32px; height: 32px; margin-right: 8px; }
+    #batcard .st span { padding: 3px 2px 4px; font-size: 7.5px; } #batcard .st b { font-size: 14px; margin-bottom: 0; } }
   #replayTag { left: 50%; top: calc(12px + env(safe-area-inset-top, 0px) + 6vh); transform: translateX(-50%); background: var(--panel);
                font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: 0.12em; padding: 3px 12px; display: flex; align-items: center; gap: 8px; }
   #replayTag .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: blink 1s steps(2) infinite; }
@@ -665,7 +681,8 @@
   @keyframes runPulse { to { background: rgba(255, 176, 46, 0.62); } }
   @media (max-width: 720px) and (orientation: portrait) { #btnRun { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); width: 100px; height: 60px; } }
   #game:has(#banner.show) #delivery { visibility: hidden; }   /* the ball's speed steps aside for OUT, FOUR, SIX... (it overlapped on phones) */
-  @media (max-width: 720px) and (orientation: portrait) { #game:has(#bowlpad:not([hidden])) #delivery { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); } }   /* clear of the three rows of bowling buttons */
+  @media (max-width: 720px) and (orientation: portrait) { #game:has(#bowlpad:not([hidden])) #delivery { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); } }
+  @media (min-width: 721px) and (orientation: portrait) { #game:has(#bowlpad:not([hidden])) #delivery { top: calc(136px + env(safe-area-inset-top, 0px)); } }   /* under the scoreboard on an upright iPad (it ran beneath it) */   /* clear of the three rows of bowling buttons */
   @media (min-height: 461px) and (min-width: 721px) { #game:has(#bowlpad:not([hidden])) #tvcard { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); } }
   @media (max-height: 460px) { #btnRun { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); width: 92px; height: 44px; font-size: 18px; } }
   /* the running strip: where the batters are (keeper's end on the left), what the ball is doing, and whether another run is on */
@@ -804,8 +821,7 @@
   <div id="banner" class="hud"><div class="head"></div><div class="line"></div><div class="streak"></div></div>
   <div id="comm" class="hud"><span class="mic">LIVE</span><span class="txt"></span></div>
   <div id="tvcard" class="hud"><div class="bar"></div><img class="ph" alt="" hidden><div class="body"><div class="t"></div><div class="s"></div><div class="c"></div><div class="weakness" hidden></div></div></div>
-  <div id="batcard" class="hud" aria-live="polite"><img class="ph" alt="" hidden><div class="kick"></div><div class="row1"><span class="nm"></span><span class="rb"><b class="r"></b><span class="b"></span></span></div>
-    <div class="st"></div><div class="how"></div></div>
+  <div id="batcard" class="hud" aria-live="polite"><div class="score"><b class="r"></b><span class="b"></span></div><div class="main"><span class="kick"></span><div class="nm"></div><div class="how"></div></div><img class="ph" alt="" hidden><div class="st"></div></div>
   <div id="replayTag" class="hud" hidden><span class="dot"></span>REPLAY<span class="skip">tap to skip</span></div>
   <div id="wipe" class="hud"></div>
   <div id="timing" class="hud"></div>
@@ -6457,7 +6473,7 @@ function showTournament(){
   const saved=loadMatch();$('tournamentPlay').textContent=f&&saved?.tournamentId===tournament.id&&saved?.fixtureId===f.id?'Resume match':'Play next match';
   const grouped=!!tournament.groups;
   $('tournamentRules').textContent=(grouped?'Two groups of five: you play each team in your group once. The top two in each group reach the semifinals (A1 v B2, B1 v A2), then the final.':'Each team plays every opponent once. '+(tournament.kind==='ipl'?'Top four: Qualifier 1, Eliminator, Qualifier 2 and final.':'Top four: semifinals and final.'))+' Win: 2 points. Your tied matches go to a Super Over. Other fixtures are simulated (a tie there: 1 point each; in a knockout the higher-placed team advances). Progress saves on this device.';
-  const table=rows=>'<table class="sc"><thead><tr><th>Team</th><th class="how" title="Team rating">Rtg</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(r.id===tournament.userId?' style="color:var(--teal)"':'')+'><td>'+(i+1)+'. '+esc(TEAMS[r.id].short)+'</td><td class="how">'+teamRating(TEAMS[r.id]).overall+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td><b>'+r.pts+'</b></td><td>'+r.nrr.toFixed(2)+'</td></tr>').join('')+'</tbody></table>';
+  const table=rows=>'<table class="sc"><thead><tr><th>Team</th><th class="how rtg" title="Team rating">Rtg</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(r.id===tournament.userId?' style="color:var(--teal)"':'')+'><td>'+(i+1)+'. '+esc(TEAMS[r.id].short)+'</td><td class="how rtg">'+teamRating(TEAMS[r.id]).overall+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td><b>'+r.pts+'</b></td><td>'+r.nrr.toFixed(2)+'</td></tr>').join('')+'</tbody></table>';
   $('tournamentTable').innerHTML=grouped?'<div class="group-tables">'+[0,1].map(g=>'<div><div class="lbl2">Group '+'AB'[g]+'</div>'+table(CricketTournament.standings(tournament,g))+'</div>').join('')+'</div>':table(CricketTournament.standings(tournament));
   $('tournamentKO').innerHTML=knockoutHTML();
   const koOn=tournament.fixtures.some(x=>x.stage!=='league');$('tournamentTable')[koOn?'before':'after']($('tournamentKO'));   // the knockouts first once they've started
@@ -8842,10 +8858,11 @@ function drawAimGuide() {
   if (!userBowling() || (phase !== 'aim' && phase !== 'runup')) return;
   ctx.font = '600 12px system-ui, "Arial Narrow", sans-serif';
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  let lastY = -1e9;   // keep the labels at least a line apart (Yorker and Full ran into each other on a short landscape phone)
   for (const [z0, z1, col, name] of BANDS) {
     fillPoly([[-1.3, 0.004, z0], [1.3, 0.004, z0], [1.3, 0.004, z1], [-1.3, 0.004, z1]], col);
     const c = toCam([-1.5, 0, (z0 + z1) / 2]);
-    if (c[2] > NEAR) { const s = proj(c); ctx.fillStyle = 'rgba(243,239,228,0.8)'; ctx.fillText(name, s[0] - 4, s[1]); }
+    if (c[2] > NEAR) { const s = proj(c), y = Math.max(s[1], lastY + 16); lastY = y; ctx.fillStyle = 'rgba(243,239,228,0.8)'; ctx.fillText(name, s[0] - 4, y); }
   }
   const pul = 1 + 0.12 * Math.sin(clock * 6), rr = 0.26 * pul, n = 24, mk = { x: marker.x * MIR, z: marker.z };
   for (let i = 0; i < n; i++) {
@@ -8913,10 +8930,12 @@ function batCard(p, c, team, kind, name, how) {
   el.querySelector('.kick').textContent = kick;
   const ph = el.querySelector('.ph'); ph.hidden = !p.photo; if (p.photo) ph.src = p.photo; else ph.removeAttribute('src'); el.classList.toggle('hasph', !!p.photo);
   el.querySelector('.nm').textContent = p.name;
-  el.querySelector('.r').textContent = c.runs; el.querySelector('.b').textContent = '(' + c.balls + ')';
+  el.querySelector('.r').textContent = c.runs; el.querySelector('.b').textContent = c.balls + (c.balls === 1 ? ' ball' : ' balls');
   el.querySelector('.st').hidden = c.runs === 0;
-  el.querySelector('.st').innerHTML = '<span><b>' + c.fours + '</b> ' + (c.fours === 1 ? 'four' : 'fours') + '</span><span><b>' + c.sixes + '</b> ' + (c.sixes === 1 ? 'six' : 'sixes') + '</span><span>SR <b>' + (c.balls ? Math.round(c.runs / c.balls * 100) : 0) + '</b></span>';
+  el.querySelector('.st').innerHTML = '<span><b>' + c.fours + '</b>' + (c.fours === 1 ? 'Four' : 'Fours') + '</span><span><b>' + c.sixes + '</b>' + (c.sixes === 1 ? 'Six' : 'Sixes') + '</span><span><b>' + (c.balls ? Math.round(c.runs / c.balls * 100) : 0) + '</b>Strike rate</span>';
   el.querySelector('.how').textContent = how || '';
+  const lum = (h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; })(/^#[0-9a-f]{6}$/i.test(team.col) ? team.col : '#2a4a7a');
+  el.style.setProperty('--ink', lum > 0.55 ? '#14171f' : '#fff');   // the runs tile is the team's colour: dark figures on a pale kit
   el.style.setProperty('--c', team.col); el.style.setProperty('--k', kind === 50 || kind === 100 || kind === 'golden' ? '#ffd36a' : kind === 'duck' ? '#f3efe4' : '#ff6a5a');
   el.classList.toggle('milestone', kind === 50 || kind === 100);
   el.classList.toggle('gold', kind === 100 || kind === 'golden');
