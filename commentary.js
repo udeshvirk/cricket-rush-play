@@ -9,7 +9,7 @@
     const now=options.now||(()=>Date.now()),onSpeaking=options.onSpeaking||(()=>{}),onCaption=options.onCaption||null;
     const rnd=options.random||Math.random;
     let enabled=false,muted=false,suspended=false,unlocked=false,current=null,pending=null,serial=0,lastLow=-Infinity;
-    let voiceURI=options.voiceURI||'';
+    let voiceURI=options.voiceURI||'',sampleIndex=0;
     const seen=new Set(),history=[],recent=[];
     // what has happened lately (for streaks: boundaries in a row, wickets in a row for a bowler, a collapse)
     let track=freshTrack();
@@ -52,7 +52,7 @@
       utterance.lang=voice?.lang||'en-GB';
       // Let the voice retain its natural pitch. Raising pitch on every boundary
       // made the old delivery sound synthetic; excitement comes from the words.
-      utterance.rate=call.priority>=85?1.02:1;
+      utterance.rate=call.rate ?? (call.priority>=85?1.04:1);
       utterance.pitch=1;utterance.volume=.82;
       current={...call,id,utterance};history.push({event:call.event,text:call.text});if(history.length>30)history.shift();onSpeaking(true);
       const done=()=>{if(current?.id!==id)return;current=null;onSpeaking(false);const next=pending;pending=null;if(next)speak(next);};
@@ -258,6 +258,59 @@
       return q;
     }
 
+    // Speak one thought at a time. Use the existing result and delivery history
+    // without taking extra random samples from the game.
+    function broadcast(call,d) {
+      const {runs,region,batter,bowler,ballsLeft:left,need}=d;
+      const last=d.chase&&d.target&&need>0&&left>0&&left<=6;
+      const win=d.chase&&d.target&&need<=0;
+      const line=(text,rate,priority=call.priority)=>({text,rate,priority});
+      if(d.out){
+        if(d.out.how==='run out'&&track.wicketBalls.length<3&&d.batRuns>0&&d.batRuns<25)
+          return line(`Run out! ${batter||'The batter'} is short of the crease.`,1.06);
+        if(/hat-trick/i.test(call.text))return line(call.text,1.05);
+        if(d.out.how==='bowled'&&d.charged&&!d.playedOn)
+          return line(`Down the track, and bowled! ${bowler||'The bowler'} wins that one.`,1.05);
+        return line(call.text,1.025);
+      }
+      if(d.milestone||d.notOut||d.dropped||d.missedStumping)return line(call.text,1.01);
+      if(win&&!d.noBall&&!d.wide){
+        const finish=runs===6?'Six to finish it!':runs===4?'Four to finish it!':runs===1?'They get the single!':'That’ll do it!';
+        return line(finish+(left===0?' Off the very last ball!':''),1.06,98);
+      }
+      if(d.noBall||d.wide)return line(call.text,1);
+      if(runs===4||runs===6){
+        const six=runs===6, result=six?'Six!':'Four!';
+        if(last&&need===1)return line(result+' Scores level. One to win.',1.04);
+        if(last&&left===1)return line(result+' '+need+' to win off the last ball.',1.04);
+        if(track.boundaries>=3||d.contact==='edge')return line(call.text,1.06);
+        if(d.charged&&six&&region&&!last)return line(`Down the track. ${cap(over(region))} for six!`,1.07);
+        if(d.middled&&region&&!six&&/drive/i.test(d.shot||'')){
+          const gap=region===STRAIGHT?'Straight back past the bowler':region==='deep cover'||region==='cover'?'Through the covers':cap(through(region));
+          return line(`${gap}! Four. ${batter||'The batter'} hardly had to hit it.`,1.04);
+        }
+        return line(call.text,1.05);
+      }
+      if(last){
+        const beat=runs===0?'Dot ball.':runs===1?'Just one.':runs===2?'Back for two.':'Three runs.';
+        if(need===1)return line(beat+' Scores level. One to win.',.98,70);
+        if(left===1)return line(beat+' '+need+' to win off the last ball.',.97,75);
+        if(left===6)return line(beat+' '+need+' needed from the final over.',.98,65);
+        if(left<=3||need>left*2)return line(beat+' '+need+' off '+left+'.',1.02,60);
+      }
+      if(d.overDone&&d.lastOver){
+        const {runs:r,wkts:w}=d.overFigures||d.lastOver;
+        const recap=w?plural(r,'run')+' and '+plural(w,'wicket')+'.':r===0?'A maiden.':r+' from the over.';
+        if(d.chase&&need>0&&left>0&&left<=18)return line(recap+' '+need+' needed from '+left+' balls.',.98);
+        return line(recap+' '+d.totalRuns+' for '+d.wickets+'.',.96);
+      }
+      if(d.stand>=50&&d.stand%50<runs)
+        return line(`That brings up ${Math.floor(d.stand/50)*50} for the partnership.`,.98,60);
+      if(d.divingStop&&runs===0&&region)
+        return line(`Diving stop ${region===STRAIGHT?'straight down the ground':'at '+region}! No run.`,1.04,45);
+      return line(call.text,call.priority<50 ? .98 : 1);
+    }
+
     function emit(event,data={}) {
       // the voice needs the player to have turned it on; the on-screen line (onCaption) shows either way
       const voice=enabled&&!muted&&!suspended&&unlocked&&supported;
@@ -271,20 +324,29 @@
         const team=data.team?data.team+' ':'';
         call={priority:60,text:data.target?pick([`The chase is on. ${team}need ${data.target} to win.`,`${data.target} to win. Here we go.`,`${team}need ${data.target}${data.overs?' from '+plural(data.overs,'over'):''}. Can they do it?`]):pick(['A new innings. The openers are ready.',`${team}are ready to bat. Here we go.`,'Welcome to the match. The openers walk out under the lights.'])};
       }
-      else if(event==='match')call={priority:120,text:data.text};
+      else if(event==='match')call={priority:120,text:data.text,rate:.98};
       else return false;
       if(!call||!call.text)return false;
-      const {text,priority}=call;
-      if(onCaption){try{onCaption(text,priority,event);}catch(e){}}
+      if(onCaption){try{onCaption(call.text,call.priority,event);}catch(e){}}
       if(!voice)return false;
+      if(event==='result'){
+        const delivery=broadcast(call,data);
+        // Keep the rotating alternatives when a signature phrase would repeat.
+        if(!history.slice(-5).some(h=>h.text===delivery.text))call=delivery;
+      }
+      if(event==='match')call.text=call.text.replace(/ won the Super Over \([^)]+\)\./,' win the Super Over!');
+      if(event==='innings'&&!data.target&&data.day)call.text=call.text.replace(' under the lights','');
+      const {priority}=call;
       if(priority<50&&now()-lastLow<6500)return false;
-      if(priority<50)lastLow=now();
-      const c={event,text,priority,expires:now()+4500};
+      const c={event,...call,expires:now()+4500};
       if(current){
         // Finish the sentence already playing, including over a replay.
         if(priority>=55&&(!pending||priority>pending.priority))pending=c;
         else return false;
-      } else speak(c);
+      } else {
+        if(priority<50)lastLow=now();
+        speak(c);
+      }
       return true;
     }
     return {
@@ -297,10 +359,19 @@
         const selected=english.find(v=>(v.voiceURI||v.name)===voiceURI)||chooseVoice(english);
         return {voices:english,selected};
       },
-      preview(){
+      preview(next=false){
         if(!supported||muted)return false;
         unlocked=true;cancel();
-        speak({event:'preview',text:"Beautifully timed, straight down the ground. That's four!",priority:85,preview:true,expires:now()+4500});
+        // Voice selection always auditions the same phrase for a fair comparison.
+        // Repeated Listen taps also demonstrate a close finish and a wicket.
+        const samples=[
+          {text:"Through the covers! Four. Hardly had to hit it.",rate:1.04},
+          {text:"Just one. Four to win off the last ball.",rate:.97},
+          {text:"Down the track, and bowled! The bowler wins that one.",rate:1.05}
+        ];
+        if(!next)sampleIndex=0;
+        speak({event:'preview',...samples[sampleIndex],priority:85,preview:true,expires:now()+4500});
+        sampleIndex=(sampleIndex+1)%samples.length;
         return true;
       },
       setEnabled(value){enabled=!!value;if(!enabled)cancel();return enabled;},

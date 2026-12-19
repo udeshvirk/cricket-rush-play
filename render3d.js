@@ -149,7 +149,13 @@ window.Cricket3D = function (G) {
   const grassTex = canvasTex(1024, 1024, (g, w, h) => {
     g.fillStyle = '#295f3b'; g.fillRect(0, 0, w, h);
     const k = w / (BOARDS * 2), band = 7 * k;
-    for (let x = 0; x < w; x += band * 2) { g.fillStyle = 'rgba(16,44,20,0.035)'; g.fillRect(x, 0, band, h); }
+    // Centre the cross cut on the wicket. Feather the edges of each mower pass.
+    for (let x = w/2 - 17.5*band; x < w; x += band * 2) {
+      const cut = g.createLinearGradient(x,0,x+band,0);
+      cut.addColorStop(0,'rgba(15,49,25,0)'); cut.addColorStop(.08,'rgba(15,49,25,.115)');
+      cut.addColorStop(.92,'rgba(15,49,25,.115)'); cut.addColorStop(1,'rgba(15,49,25,0)');
+      g.fillStyle=cut; g.fillRect(x,0,band,h);
+    }
     // mowing stripes across the field (light, dark, light ...), with soft edges
     for (let y = 0; y < h; y += band * 2) {
       const gr = g.createLinearGradient(0, y, 0, y + band);
@@ -187,7 +193,32 @@ window.Cricket3D = function (G) {
         g.fillStyle=scuff;g.fillRect(x-r,z-r,r*2,r*2);
       }
     }
-    g.strokeStyle='rgba(80,67,46,.14)';g.lineWidth=.7;
+    // Exposed soil in the bowlers' landing lanes and drag marks at both guards.
+    // Use the texture's own PRNG so a change in surface detail cannot change play.
+    for (const end of [0,PITCH]) {
+      const dir=end===0?1:-1;
+      for (const lane of [-1,1]) {
+        for (let j=0;j<46;j++) {
+          const foot=j<28;
+          const x=X(lane*(foot ? .76 : .32)+(soilRand()+soilRand()-1)*(foot ? .38 : .28));
+          const y=Z(end+dir*((foot?1.16:.82)+(soilRand()+soilRand()-1)*.76));
+          g.save();g.translate(x,y);g.rotate(dir*lane*(soilRand()-.35));
+          g.scale(.38+soilRand()*.3,1);
+          const r=6+soilRand()*11, mark=g.createRadialGradient(0,0,0,0,0,r);
+          mark.addColorStop(0,'rgba(85,55,28,.155)');mark.addColorStop(1,'rgba(98,60,25,0)');
+          g.fillStyle=mark;g.fillRect(-r,-r,r*2,r*2);
+          g.fillStyle='rgba(77,54,31,.19)';
+          for(let n=0;n<6;n++)g.fillRect((soilRand()-.5)*r,(soilRand()-.5)*r,1.6,1+soilRand()*5);
+          g.restore();
+        }
+      }
+    }
+    // Irregular longitudinal grain in the rolled clay, beneath the crease paint.
+    for(let j=0;j<2200;j++){
+      g.fillStyle=j%3?'rgba(89,60,32,.05)':'rgba(255,248,211,.072)';
+      g.fillRect(X((soilRand()-.5)*3),soilRand()*h,1+soilRand()*3,3+soilRand()*24);
+    }
+    g.strokeStyle='rgba(80,67,46,.22)';g.lineWidth=.9;
     for(let i=0;i<50;i++){
       const x=X((soilRand()-.5)*2.7),z=soilRand()*h;g.beginPath();g.moveTo(x,z);
       g.lineTo(x+soilRand()*5-2,z+4+soilRand()*9);g.lineTo(x+soilRand()*8-4,z+12+soilRand()*10);g.stroke();
@@ -227,7 +258,7 @@ window.Cricket3D = function (G) {
   }
 
   // ---------------------------------------------------------------- stands and crowd
-  let standMesh;
+  let standMesh, roofLight;
   {
     const pts = [new T.Vector2(STAND_IN, 0), new T.Vector2(STAND_IN, 1.4)];
     const steps = 14;
@@ -263,6 +294,7 @@ window.Cricket3D = function (G) {
     scene.add(roof);
     const lip = new T.Mesh(new T.TorusGeometry(STAND_OUT - 13, 0.22, 5, 160), new T.MeshBasicMaterial({ color: 0xfff6dc }));
     lip.rotation.x = Math.PI / 2; lip.position.y = STAND_H + 12.4; scene.add(lip);
+    roofLight = lip.material;
     for (let i = 0; i < 48; i++) {   // the columns holding it up, at the back
       const a = i / 48 * Math.PI * 2, c = new T.Mesh(new T.BoxGeometry(0.7, 9, 0.7), stand.material);
       c.position.set(Math.sin(a) * (STAND_OUT + 7.5), STAND_H + 4.5, Math.cos(a) * (STAND_OUT + 7.5)); c.rotation.y = a; scene.add(c);
@@ -402,7 +434,8 @@ varying vec3 poseCell;
   if(window.CR_PLAYER_PRODUCTION?.reference){ballGlow.scale.set(.12,.12,1);ballGlow.material.opacity=.18;}
   const blobGeo = new T.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
   const blobMat = new T.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
-  const ballShadow = new T.Mesh(blobGeo, blobMat); ballShadow.scale.set(0.2, 1, 0.2); scene.add(ballShadow);
+  const ballShadow = new T.Mesh(blobGeo, blobMat.clone()); scene.add(ballShadow);
+  ballShadow.renderOrder = 1; // keep it above the transparent pitch from either end
   const TRAIL = 12, trailPos = new Float32Array(TRAIL * 3), trailGeo = new T.BufferGeometry();
   trailGeo.setAttribute('position', new T.BufferAttribute(trailPos, 3));
   const trail = new T.Line(trailGeo, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, blending: T.AdditiveBlending }));
@@ -2855,13 +2888,22 @@ varying vec3 poseCell;
     scene.fog.color.set(L.sky[3]); scene.background.set(L.sky[1]);
     hemi.color.setHex(L.hemi[0]); hemi.groundColor.setHex(L.hemi[1]); hemi.intensity = L.hemi[2];
     lightDirs.forEach((d, i) => { if (i === 0) { d.color.setHex(L.key[0]); d.intensity = L.key[1]; } else d.intensity = L.fill; });
+    // Higher sun by day, grazing light at dusk, actual tower position at night.
+    const keyLight=lightDirs[0];
+    keyLight.position.y = c.t===0 ? 105 : c.t===1 ? 36 : 46;
+    roofLight.color.setHex(!L.lamps ? 0x929eb0 : c.t===1 ? 0xffdaab : 0xe3f1ff);
+    standMesh.material.emissive.setHex(L.lamps ? 0x0c1428 : 0x000000);
+    towerGlows.forEach(g => { g.material.opacity = c.t===1 ? .64 : .88; });
     towerGlows.forEach(g => { g.visible = L.lamps; });
     towerBanks.forEach(b => b.material.color.setScalar(L.lamps ? 1 : 0.45));
     if (stars) { stars.material.opacity = L.stars; stars.visible = L.stars > 0; }
     // the grass carries the time of day, since the match camera hardly shows the sky; the pitch takes half of it
     const gr = L.grass || [1, 1, 1], pt = PITCH_TINT[c.p] || PITCH_TINT[0], half = i => (1 + gr[i]) / 2;
     field.material.color.setRGB(gr[0], gr[1], gr[2]); apron.material.color.setHex(0x1a5a22).multiply(field.material.color);
-    pitch.material.color.setRGB(pt[0] * half(0), pt[1] * half(1), pt[2] * half(2));
+    const exposure = c.t===0 ? (c.s ? .82 : .71) : c.t===1 ? .91 : .95;
+    field.material.color.multiplyScalar(exposure);
+    apron.material.color.multiplyScalar(exposure);
+    pitch.material.color.setRGB(pt[0] * half(0), pt[1] * half(1), pt[2] * half(2)).multiplyScalar(exposure*.92);
     const k = (G.rope || ROPE) / ROPE; rope.scale.set(k, k, 1);
   }
 
@@ -2998,6 +3040,10 @@ varying vec3 poseCell;
         const halo=Math.max(.12,9*metresPerPixel);ballGlow.scale.set(halo,halo,1);
       }
       ballShadow.position.set(bp[0], 0.013, bp[2]);
+      const lift = Math.max(0,bp[1]-.045);
+      const diameter = .18 + .25 * lift/(lift+1.5);
+      ballShadow.scale.set(diameter,1,diameter);
+      ballShadow.material.opacity = 1/(1+.36*lift);
     }
     const tr = G.ball && G.ball.trail;
     trail.visible = !!(tr && tr.length > 1);

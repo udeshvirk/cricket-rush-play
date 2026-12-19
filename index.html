@@ -823,6 +823,12 @@
   <div id="tvcard" class="hud"><div class="bar"></div><img class="ph" alt="" hidden><div class="body"><div class="t"></div><div class="s"></div><div class="c"></div><div class="weakness" hidden></div></div></div>
   <div id="batcard" class="hud" aria-live="polite"><div class="score"><b class="r"></b><span class="b"></span></div><div class="main"><span class="kick"></span><div class="nm"></div><div class="how"></div></div><img class="ph" alt="" hidden><div class="st"></div></div>
   <div id="replayTag" class="hud" hidden><span class="dot"></span>REPLAY<span class="skip">tap to skip</span></div>
+  <div id="replayTools" role="group" aria-label="Replay controls" hidden>
+    <button type="button" id="rpPause">Pause</button>
+    <button type="button" id="rpRate">Speed <b>Auto</b></button>
+    <button type="button" id="rpView">View <b>Auto</b></button>
+    <button type="button" id="rpAgain">Restart</button>
+  </div>
   <div id="wipe" class="hud"></div>
   <div id="timing" class="hud"></div>
   <div id="meter" class="hud" hidden><div class="zone"></div><div class="needle"></div></div>
@@ -1108,6 +1114,7 @@
       </form>
       <p class="how" id="netsStrokeHint" hidden></p>
       <p id="netsResult" aria-live="polite"></p>
+      <div id="netsStats" hidden></div>
       <div id="netsReview" role="group" aria-label="Practice deliveries" hidden></div>
       <div class="row"><button class="btn" id="netsNext" type="button">Start practice</button><button class="btn ghost" id="netsRepeat" type="button" hidden>Repeat last ball</button><button class="btn ghost" id="netsExit" type="button">Main menu</button></div>
     </div>
@@ -3299,7 +3306,7 @@ try { crowdOn = localStorage.getItem('cricket-rush-crowd') !== 'off'; } catch(e)
 function updateCrowdMix() {
   if (crowdBus && actx) {
     const g = crowdBus.gain, t = actx.currentTime;
-    g.cancelScheduledValues(t); g.setTargetAtTime(crowdOn ? (commentarySpeaking ? .22 : .5) : 0,t,.04);
+    g.cancelScheduledValues(t); g.setTargetAtTime(crowdOn ? (commentarySpeaking ? .22 : .5) : 0,t,crowdOn && !commentarySpeaking ? .22 : .04);
   }
   $('crowdToggle').textContent = 'Crowd sound: ' + (crowdOn ? 'on' : 'off');
   $('crowdToggle').setAttribute('aria-pressed',String(crowdOn));
@@ -3347,10 +3354,10 @@ function showCommentaryVoices(){
     showCommentaryVoices();commentary.preview?.();   // hear it straight away
   });
   $('commentaryListen').disabled=!commentary.supported;
-  voiceStatus.textContent=info.selected?'Using '+info.selected.name+'. Tap a voice to hear it.':'Uses your browser’s default voice. Available voices may take a moment to load.';
+  voiceStatus.textContent=info.selected?'Using '+info.selected.name+'. Tap Listen to cycle through three calls.':'Uses your browser’s default voice. Available voices may take a moment to load.';
 }
 $('commentaryListen').addEventListener('click',()=>{
-  if(!commentary.preview?.())voiceStatus.textContent='Turn sound on to listen to a sample.';
+  if(!commentary.preview?.(true))voiceStatus.textContent='Turn sound on to listen to a sample.';
 });
 // Player names from a file (Settings → Player names): kept on this device only, never sent anywhere. Saved records, stats,
 // series, tournaments and an unfinished match are renamed with it, then the game reloads with the new names.
@@ -3749,15 +3756,24 @@ function ping(freq, dur, gain, when = 0, type = 'sine', freqEnd, to = sfx) {   /
   o.connect(g); g.connect(to); o.start(t); o.stop(t + dur + 0.02);
 }
 // bat on ball: 'middle' (a clean hit, power 0..1), 'edge', 'block'
-function sndBat(kind, power = 0.6) {
+function sndBat(kind, power = 0.6, kmh = 110, quality = power) {
   if (!live()) return;
-  if (kind === 'edge') { burst(0.012, 'highpass', 3000, 0.7, 0.4); ping(2900, 0.03, 0.18); ping(3700, 0.02, 0.1); return; }
-  const block = kind === 'block', p = block ? 0.25 : clamp(power, 0, 1);
-  burst(0.006, 'highpass', 2200, 0.7, 0.55 + p * 0.35);                 // the crack
-  ping(block ? 850 : 1050 + p * 120, 0.05 + p * 0.03, 0.32 + p * 0.25);  // the willow ringing
-  ping(block ? 1350 : 1720, 0.035, 0.14 + p * 0.1);
-  ping(2600, 0.02, 0.06 + p * 0.06);
-  ping(block ? 150 : 175, 0.05, 0.25 + p * 0.25, 0, 'sine', 90);          // the thump
+  // Keep the existing noise burst count. Pace colours the attack and
+  // off-centre hits damp the sustained wood resonance.
+  const pace = clamp((kmh - 75) / 80, 0, 1), q = clamp(quality, 0, 1);
+  if (kind === 'edge') {
+    burst(.009 + .005*pace, 'highpass', 2850 + 550*pace, .7, .32 + .08*pace);
+    ping(2550 + 410*pace, .029, .16, 0, 'sine', 2350);
+    ping(3500 + 320*pace, .018, .085);
+    return;
+  }
+  const block = kind === 'block', p = block ? .12 + .16*pace : clamp(power, 0, 1);
+  const ring = block ? 700 + 105*pace : 860 + 190*q + 95*pace;
+  burst(block ? .009 : .006, 'highpass', (block ? 1350 : 2000) + 480*pace, .7, .38 + .45*p);
+  ping(ring, block ? .034 : .035 + .049*q, .26 + .27*p, 0, 'sine', ring*.89);
+  ping(ring*1.55, .026 + .012*q, .09 + .13*p);
+  ping(2200 + 520*pace, .017, .04 + .07*p);
+  ping(135 + 55*p, .048 + .015*p, .22 + .25*p, 0, 'sine', 88);
 }
 const sndBounce = (v = 1) => { burst(0.05, 'lowpass', 600, 0.8, 0.22 * v); ping(120, 0.06, 0.16 * v, 0, 'sine', 70); };
 const sndGlove = (v = 1) => { burst(0.05, 'bandpass', 1300, 1.2, 0.5 * v); ping(230, 0.045, 0.25 * v, 0, 'sine', 140); };
@@ -5226,7 +5242,7 @@ function strike() {
 function contact() {
   const d = ball.decision;
   if (d.kind === 'miss') return;
-  sndBat(d.kind === 'edge' ? 'edge' : d.defend ? 'block' : 'middle', d.q * (d.loft ? 1 : 0.8) * (d.power || 1));
+  sndBat(d.kind === 'edge' ? 'edge' : d.defend ? 'block' : 'middle', d.q * (d.loft ? 1 : 0.8) * (d.power || 1), ball.kmh, d.q);
 
   rec.hit = rec.t;
   if (d.kind === 'hit' && !d.defend && d.q > 0.88 && !quiet && !ff && !M.autoplay) slowmo = SLOWMO;
@@ -5306,8 +5322,22 @@ function dismissal(out) {
 }
 
 // o: { runs, wide, noBall, out: { how: 'bowled' | 'caught' | 'stumped', by: fielder } } (after lawful())
-function recordBall(o) {
+function recordBall(o, delivery) {
   const i = inn, k = i.bowler;
+  // Snapshot before the strike swaps and before wides/no-balls return. Keep only
+  // numerical observations, never paths, players or references to the live ball.
+  if (delivery && M.mode === 'match') {
+    const stop = Number.isFinite(delivery.contactT) ? delivery.contactT : delivery.Tstar;
+    const spot = delivery.tBounce <= stop ? delivery.spot : null;
+    const angle = delivery.play?.angle ?? delivery.simAngle;
+    const log = i.deliveryLog ||= [];
+    // Signed extra distinguishes a wide (-1) from a no-ball (+1). Distances are cm.
+    log.push([Math.floor(i.balls/6)+1, i.striker, k, o.runs || 0, o.wide ? -1 : o.noBall ? 1 : 0,
+      Number(!!o.out), Number.isFinite(angle) ? Math.round(angle) : null,
+      spot ? Math.round(spot[0]*100) : null, spot ? Math.round(spot[2]*100) : null, Math.round(delivery.kmh)]);
+  }
+  // A run-out can include completed runs that the W chip does not encode.
+  if (!i.over.length) i.overStartRuns = i.runs;
   const bw = i.bowlers[k] || (i.bowlers[k] = { balls: 0, runs: 0, wkts: 0, wides: 0 });
   if (!i.bowlOrder.includes(k)) i.bowlOrder.push(k);
   if (o.wide) { i.runs++; i.extras++; i.wides++; bw.runs++; bw.wides++; i.over.push('wd'); return; }   // a free hit stays for the next ball
@@ -5348,6 +5378,12 @@ function recordBall(o) {
   } else if (o.runs % 2) [i.striker, i.non] = [i.non, i.striker];
   if (i.balls % 6 === 0) {
     [i.striker, i.non] = [i.non, i.striker]; i.overDone = true; i.lastBowler = k;
+    // Leave the bowler AI's lastOver input unchanged.
+    if (Number.isFinite(i.overStartRuns)) {
+      const recent = i.completedOvers ||= [];
+      recent.push({ number: i.balls / 6, runs: i.runs - i.overStartRuns, wkts: i.over.filter(v => v === 'W').length });
+      if (recent.length > 5) recent.shift();
+    }
     i.lastOver = { runs: i.over.reduce((s, v) => s + chipRuns(v), 0), wkts: i.over.filter(v => v === 'W').length };
   }
 }
@@ -5572,7 +5608,7 @@ function simBall() {
   ball = buildDelivery(aiSpec(bowlerP(), inn.userBats ? M.diff.aiBowl : 1));
   ball.noBall = overstepped(bowlerP());
   const o = resolveBall(aiPlan(ball, batSkill(inn.striker), aggression()), 1);
-  recordBall(o);
+  recordBall(o, ball);
   quiet = false;
   return o;
 }
@@ -5586,6 +5622,7 @@ function resolveBall(plan, w, you = false) {   // you: a simulated player battin
   else if (!d || d.kind === 'miss') o = ball.stumps ? { runs: 0, out: { how: 'bowled' } } : ball.wide ? { runs: 0, wide: true } : { runs: 0 };
   else {
     const h = strike();
+    ball.simAngle = h.angle;
     if (h.playedOn) o = { runs: 0, out: { how: 'bowled' } };
     else if (h.res.kind === 'caught') o = { runs: 0, out: { how: 'caught', by: h.res.fielder } };
     else if (h.res.runOut) o = { runs: h.res.runs, out: { how: 'run out', by: h.res.fielder } };
@@ -5663,6 +5700,9 @@ function updateScore() {
   }
   // this over, ball by ball
   const chips = $('overchips');
+  const stand = match && !inningsOver() && i.over.every(legalChip) && partnership(i);
+  if (stand && (stand.balls || stand.runs)) chips.dataset.stand = 'Stand ' + stand.runs + ' (' + stand.balls + ')';
+  else delete chips.dataset.stand;
   chips.textContent = '';
   const legal = i.over.filter(legalChip).length;
   const shown = i.over.slice();
@@ -5793,7 +5833,8 @@ function finishBall(o, line) {
     if (!n.repeat) {
       // Open-ended sessions need only the last delivery for the pause-menu replay.
       if (!Number.isFinite(i.maxBalls)) n.history.length = 0;
-      n.history.push({delivery:n.current, summary});
+      n.history.push({delivery:n.current, summary, timingMs: d ? Math.round(d.dtTiming * 1000) : null,
+        contact: ball.bodyImpact?.at === undefined && (d?.kind === 'hit' || d?.kind === 'edge'), middled: !!ball.perfect});
       i.balls++; i.runs += o.runs || 0; if (o.out) i.wkts++;
       i.over.push(o.out ? 'W' : String(o.runs || 0));
     }
@@ -5810,7 +5851,7 @@ function finishBall(o, line) {
   else if (o.noBall) line = o.runs ? (o.runs >= 4 ? 'No-ball · ' : plural(o.runs, 'run') + ' and a no-ball · ') + line : 'One extra run';
   const battingPair = [i.striker, i.non];   // Keep the delivery roles through the result animation.
   recMark(o, line);
-  recordBall(o);
+  recordBall(o, ball);
   rec.decidingInnings = i.target && inningsOver() && !quiet && !ff && !M.autoplay ? i : null;
   if (o.noBall && i.freeHit) line += ' · free hit next';
   else if (o.wide && i.freeHit) line += ' · still a free hit';
@@ -5827,6 +5868,8 @@ function finishBall(o, line) {
       milestone,
       batter: surname(batterP(k).name), bowler: surname(bowlerP().name), team: i.bat.name, chase: !!i.target,
       batRuns: c.runs, batBalls: c.balls, target: i.target || 0, need: i.target ? i.target - i.runs : 0, ballsLeft: i.maxBalls - i.balls,
+      stand: partnership(i).runs, charged: !!ball?.charge, middled: !!ball?.perfect, divingStop: !!res?.dive,
+      overFigures: i.overDone && i.completedOvers?.[i.completedOvers.length-1],
       lastOver: i.lastOver, shot: d && d.shot, contact: d ? d.kind : 'none', loft: !!(d && d.loft), defend: !!(d && d.defend),
       left: /Left alone/.test(line), ducked: /Ducked/.test(line), playedOn: /Played on/.test(line), missedStumping: /Missed the stumping/.test(line),
       dropped: !!(res && res.dropped), fielder: fld && !fld.keeper && !fld.bowler ? fld.name : '', keeper: !!(by && by.keeper), cAndB: !!(by && by.bowler),
@@ -5886,7 +5929,7 @@ function startInnings(k) {
   varStreak = { vi: 0, n: 0 };
   updateScore();
   startOver();
-  commentaryCall('innings', { target: inn.target, team: inn.bat.name, overs: Math.round(inn.maxBalls / 6) });
+  commentaryCall('innings', { day: cond().t===0, target: inn.target, team: inn.bat.name, overs: Math.round(inn.maxBalls / 6) });
 }
 function endInnings() {
   phase = 'break'; showControls(); hideBatCard();
@@ -5902,7 +5945,7 @@ function endInnings() {
       ' from ' + a.maxBalls + ' balls (' + ((a.runs + 1) / a.maxBalls * 6).toFixed(2) + ' an over).';
     $('breakTitle').innerHTML = 'INNINGS <span>BREAK</span>';
     $('breakGo').textContent = a.userBats ? 'Start bowling' : 'Start the chase';
-    $('breakCard').innerHTML = scorecardHTML(a);
+    setScorecard('breakCard', a);
     showScreen('break');
     return;
   }
@@ -5925,7 +5968,7 @@ function superOver(bat, bowl, target, userBats) {
     : (again ? 'Level again! Another Super Over. ' : 'Scores level! It goes to a Super Over: one over each, two wickets. ') + (userBats ? 'You bat first.' : bat.name + ' bat first.');
   $('breakTitle').innerHTML = 'SUPER <span>OVER</span>';
   $('breakGo').textContent = userBats ? 'Bat the Super Over' : 'Bowl the Super Over';
-  $('breakCard').innerHTML = scorecardHTML(prev);
+  setScorecard('breakCard', prev);
   commentaryCall('match', { text: target ? plural(target, 'run') + ' needed to win the Super Over.' : again ? 'Still level! We go again. Another Super Over.' : 'Scores level! We are going to a Super Over.' });
   showScreen('break');
 }
@@ -6121,7 +6164,7 @@ async function chalFromHash() {
     '</b> and chase <b>' + (i.runs + 1) + '</b> off ' + i.maxBalls + ' balls.';
   $('chalInNote').textContent = (DIFFS[d.df] || DIFFS[1]).name + ' · ' + condText(d.cd || COND0) + ' · no-balls ' + ['off', 'on', 'with free hit'][d.nb || 0] + '. The computer bowls ' + A.name + '\'s overs.';
   $('chalInName').value = chalMyName();
-  $('chalInCard').innerHTML = scorecardHTML(i);
+  setScorecard('chalInCard', i);
   showScreen('chalIn');
 }
 function chalAccept() {
@@ -6351,17 +6394,44 @@ function endChase() {
 }
 
 // ----------------------------------------------------------------------- scorecards
+function partnership(i) {
+  const last = i.fow[i.fow.length - 1];
+  return { runs: i.runs - (last?.r ?? 0), balls: i.balls - (last?.b ?? 0) };
+}
+function statCell(label, value) {
+  return '<div><small>' + label + '</small><strong>' + esc(String(value)) + '</strong></div>';
+}
+function inningsSummary(i, live) {
+  let h = '<div class="form-strip">' + statCell('Run rate', i.balls ? (6*i.runs/i.balls).toFixed(2) : '–');
+  if (live) {
+    const stand = partnership(i);
+    h += statCell('Partnership', stand.runs + ' off ' + stand.balls);
+    h += i.target ? statCell('Required RR', (6*(i.target-i.runs)/(i.maxBalls-i.balls)).toFixed(2)) : statCell('Boundaries', i.fours + i.sixes);
+  } else {
+    h += statCell('Fours', i.fours) + statCell('Sixes', i.sixes);
+  }
+  h += '</div>';
+  if (i.completedOvers?.length) {
+    h += '<div class="over-form"><span>Recent overs</span>';
+    for (const o of i.completedOvers) {
+      h += '<span class="over-total' + (o.wkts ? ' fall' : '') + '"><small>Ov ' + Number(o.number) + '</small><b>' +
+        Number(o.runs) + (o.wkts ? '/' + Number(o.wkts) : '') + '</b></span>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
 function scorecardHTML(i) {
-  let h = '<table class="sc"><thead><tr><th>' + esc(i.bat.name) + '</th><th class="how"></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody>';
-  const live = i === inn && phase !== 'over' && phase !== 'break';
+  const live = i === inn && phase !== 'over' && phase !== 'break' && !inningsOver();
+  let h = inningsSummary(i, live) + '<table class="sc batting-table"><thead><tr><th>' + esc(i.bat.name) + '</th><th class="how"></th><th>R</th><th>B</th><th>4s</th><th>6s</th><th title="Strike rate">SR</th></tr></thead><tbody>';
   i.cards.forEach((c, k) => {
     if (!c.in) return;
     const p = i.bat.players[k], atCrease = live && !c.out && (k === i.striker || k === i.non);
     h += '<tr' + (atCrease ? ' class="live"' : '') + '><td class="nm">' + esc(p.name) + (k === i.bat.wk ? ' †' : '') + (atCrease && k === i.striker ? ' ▶' : '') +
-      '<small class="dismissal">' + esc(c.out || 'not out') + '</small></td><td class="how">' + esc(c.out || 'not out') + '</td><td><b>' + c.runs + '</b></td><td>' + c.balls + '</td><td>' + c.fours + '</td><td>' + c.sixes + '</td></tr>';
+      '<small class="dismissal">' + esc(c.out || 'not out') + '</small></td><td class="how">' + esc(c.out || 'not out') + '</td><td><b>' + c.runs + '</b></td><td>' + c.balls + '</td><td>' + c.fours + '</td><td>' + c.sixes + '</td><td>' + (c.balls ? (100*c.runs/c.balls).toFixed(1) : '–') + '</td></tr>';
   });
-  h += '<tr><td class="nm">Extras</td><td class="how">' + [i.wides && plural(i.wides, 'wide'), i.noBalls && plural(i.noBalls, 'no-ball')].filter(Boolean).join(', ') + '</td><td>' + i.extras + '</td><td colspan="3"></td></tr>';
-  h += '<tr class="tot"><td class="nm">Total</td><td class="how">' + plural(i.wkts, 'wicket') + ', ' + ovStr(i.balls) + ' overs</td><td>' + i.runs + '</td><td colspan="3"></td></tr></tbody></table>';
+  h += '<tr><td class="nm">Extras</td><td class="how">' + [i.wides && plural(i.wides, 'wide'), i.noBalls && plural(i.noBalls, 'no-ball')].filter(Boolean).join(', ') + '</td><td>' + i.extras + '</td><td colspan="4"></td></tr>';
+  h += '<tr class="tot"><td class="nm">Total</td><td class="how">' + plural(i.wkts, 'wicket') + ', ' + ovStr(i.balls) + ' overs</td><td>' + i.runs + '</td><td colspan="4"></td></tr></tbody></table>';
   const dnb = i.cards.map((c, k) => c.in ? null : i.bat.players[k].name).filter(Boolean);
   if (dnb.length || i.fow.length) h += '<details class="innings-notes"><summary>Innings details</summary>';
   if (dnb.length) h += '<p class="note">Yet to bat: ' + esc(dnb.join(', ')) + '</p>';
@@ -6378,6 +6448,203 @@ function scorecardHTML(i) {
   }
   return h;
 }
+// Match analysis is built only when the scorecard panel opens. Both maps use
+// batter-relative coordinates so left- and right-handers share the same off side.
+function analysisRows(i) {
+  if (!Array.isArray(i?.deliveryLog)) return [];
+  const valid=i.deliveryLog.filter(row => Array.isArray(row) && row.length===10 &&
+    row.every(v => v===null || Number.isFinite(v)) && row[0]>=1 && row[0]<=Math.ceil(i.maxBalls/6));
+  // A legacy save may have started tracking midway through its current over.
+  let legal=i.balls-valid.filter(row=>!row[4]).length;
+  return valid.map(([over,bat,bowl,runs,extra,wicket,angle,x,z,speed]) => {
+    const ballNo = legal%6 + 1;
+    if(!extra)legal++;
+    return {over,ballNo,bat,bowl,runs,extra:Math.abs(extra),type:extra<0?'Wide':extra?'No-ball':'',wicket,angle,x,z,speed};
+  });
+}
+function overTotals(rows) {
+  const totals = new Map();
+  for (const d of rows) {
+    const o = totals.get(d.over) || {runs:0,wickets:0,balls:0};
+    o.runs += d.runs + d.extra;
+    o.wickets += d.wicket;
+    o.balls += 1 - d.extra;
+    totals.set(d.over,o);
+  }
+  return totals;
+}
+function analysisLegend(items) {
+  return '<div class="plot-key">' + items.map(([color,text]) =>
+    '<span><i style="background:'+color+'"></i>'+esc(text)+'</span>').join('')+'</div>';
+}
+const chartColors = ['#75e1c3','#ffce79','#c8a0ff','#ff837e'];
+function wagonPlot(rows) {
+  const shots = rows.filter(d=>d.runs>0 && d.angle!==null);
+  if (!shots.length) return '<p class="note">No scoring shots recorded yet.</p>';
+  const counts = [0,0,0];
+  let lines = '';
+  for (const d of shots) {
+    const group = d.runs===6 ? 2 : d.runs===4 ? 1 : 0;
+    counts[group]++;
+    const a = d.angle*Math.PI/180, r = [58,86,100][group];
+    const x = (132+r*Math.sin(a)).toFixed(1), y = (118-r*Math.cos(a)).toFixed(1);
+    lines += '<g stroke="'+chartColors[group]+'"><line x1="132" y1="118" x2="'+x+'" y2="'+y+'" stroke-width="1.6" opacity=".8"/><circle cx="'+x+'" cy="'+y+'" r="2.2" fill="'+chartColors[group]+'"/></g>';
+  }
+  const total=shots.reduce((sum,d)=>sum+d.runs,0);
+  return '<svg viewBox="0 0 264 236" role="img" aria-label="Scoring shots by direction. Straight up the ground is at the top.">'+
+    '<circle cx="132" cy="118" r="101" fill="#173f38" stroke="#729388"/>'+
+    '<circle cx="132" cy="118" r="86" fill="#194a40" stroke="#83ab98" stroke-dasharray="3 4"/>'+
+    '<circle cx="132" cy="118" r="58" fill="#205248" stroke="#69958a"/>'+
+    '<path d="M31 118H233 M132 17V219" stroke="#a0cfb733"/><rect x="128" y="96" width="8" height="26" fill="#c7b88b"/>'+
+    lines+'<circle cx="132" cy="118" r="3.5" fill="white"/>'+
+    '<text x="132" y="11">Straight</text><text x="15" y="121">Off</text><text x="249" y="121">Leg</text><text x="132" y="232">Behind</text></svg>'+
+    analysisLegend(['1–3 runs','Fours','Sixes'].map((label,j)=>[chartColors[j],label+' · '+counts[j]]))+
+    '<p class="plot-note">'+plural(total,'run')+' from '+plural(shots.length,'scoring shot')+' · Longer lines show higher scores.</p>';
+}
+const pitchDepth = rows => Math.max(1200,...rows.map(d=>d.z||0));
+function pitchPlot(rows) {
+  const speeds = rows.map(d=>d.speed).filter(Number.isFinite);
+  const zones = [[0,170,'Yorker'],[170,390,'Full'],[390,700,'Good'],[700,1200,'Short']];
+  const top = pitchDepth(rows);
+  const scale = 180/top;
+  const py = z=>211-z*scale;
+  zones[3][1]=top;
+  let pitch = zones.map(([a,b,label],j)=>
+    '<rect x="68" y="'+py(b)+'" width="128" height="'+((b-a)*scale)+'" fill="'+(j%2?'#3c4141':'#50504a')+'"/>'+
+    '<text x="33" y="'+(py((a+b)/2)+3)+'">'+label+'</text>').join('');
+  pitch += '<path d="M132 31V211" stroke="#eee6cc55" stroke-dasharray="3 4"/><path d="M68 211H196 M68 '+py(122)+'H196 M127 211v8 M132 211v8 M137 211v8" stroke="#fff"/>';
+  const counts=[0,0,0,0];
+  let unpitched=0, wickets='';
+  for (const d of rows) {
+    if (d.z===null || d.x===null) {unpitched++;continue;}
+    const group=d.wicket?3:d.runs>=4?2:d.runs+d.extra?1:0;
+    counts[group]++;
+    const x=132+d.x*.42, y=py(d.z);
+    const mark='<circle cx="'+x+'" cy="'+y+'" r="'+(d.wicket?4.6:3.4)+'" stroke="#091525" fill="'+chartColors[group]+'"/>';
+    if(d.wicket) wickets+=mark; else pitch+=mark;
+  }
+  const avg = speeds.length ? Math.round(speeds.reduce((a,b)=>a+b,0)/speeds.length) : 0;
+  return '<svg viewBox="0 0 264 236" role="img" aria-label="Delivery bounce positions, batter at the bottom">'+
+    '<text x="132" y="12">Bowler</text><text x="84" y="26">Off</text><text x="180" y="26">Leg</text>'+pitch+wickets+
+    '<circle class="ball-ring" r="7" fill="none" stroke="white" stroke-width="1.5"/><text x="132" y="233">Batter</text></svg>'+
+    analysisLegend(['Dot','Runs','4 / 6','Wicket'].map((label,j)=>[chartColors[j],label+' · '+counts[j]]))+
+    '<p class="plot-note">Average '+avg+' · Fastest '+Math.max(0,...speeds)+' km/h'+(unpitched?' · '+unpitched+' without a bounce':'')+'</p>';
+}
+function inspectPitch(plot,rows,i) {
+  if (!rows.length) return;
+  const ring=plot.querySelector('.ball-ring');
+  const scale=180/pitchDepth(rows);
+  const control=document.createElement('div');
+  control.className='ball-review';
+  control.innerHTML='<button type="button" aria-label="Previous delivery">‹</button><output></output><button type="button" aria-label="Next delivery">›</button>';
+  const [prev,next]=control.querySelectorAll('button');
+  let at=rows.length-1;
+  function inspect(n) {
+    at=n;
+    const d=rows[at];
+    prev.disabled=!at;
+    next.disabled=at===rows.length-1;
+    ring.style.display=d.z===null?'none':'';
+    ring.setAttribute('cx',132+d.x*.42);
+    ring.setAttribute('cy',211-d.z*scale);
+    const result=[d.type,d.wicket?'Wicket':'',d.runs?plural(d.runs,'run'):!d.wicket&&!d.type?'Dot':''].filter(Boolean).join(' · ');
+    control.querySelector('output').textContent=(d.over-1)+'.'+d.ballNo+' · '+(i.bowl.players[d.bowl]?.name||'Bowler')+' · '+d.speed+' km/h\n'+result+(d.z===null?' · No bounce':'');
+  }
+  prev.onclick=()=>inspect(at-1);
+  next.onclick=()=>inspect(at+1);
+  plot.appendChild(control);
+  inspect(at);
+}
+function manhattanPlot(series) {
+  const overs = [...new Set(series.flatMap(s=>[...s.totals.keys()]))].sort((a,b)=>a-b);
+  if (!overs.length) return '<p class="note">No overs recorded yet.</p>';
+  const peak = Math.max(6,...series.flatMap(s=>[...s.totals.values()].map(o=>o.runs)));
+  const ceiling = Math.ceil(peak/6)*6;
+  const groups = overs.map(n=>{
+    const bars=series.map(({totals,name,color})=>{
+      const o=totals.get(n);
+      if(!o)return '<span></span>';
+      const tip=esc(name+' · Over '+n+' · '+o.runs+' runs, '+o.wickets+' wickets, '+o.balls+' legal balls');
+      return '<span title="'+tip+'" aria-label="'+tip+'" role="img" style="height:'+100*o.runs/ceiling+'%;background:'+color+'"><b>'+o.runs+(o.wickets?'<em>'+o.wickets+'W</em>':'')+'</b></span>';
+    }).join('');
+    return '<div class="over-bars" data-over="'+n+'">'+bars+'<small>'+n+'</small></div>';
+  }).join('');
+  return analysisLegend(series.map(s=>[s.color,s.name]))+
+    '<div class="over-scroll" tabindex="0" aria-label="Runs per over"><div class="over-grid" style="--series:'+series.length+'">'+groups+'</div></div>'+
+    '<p class="plot-note">Runs by over · W marks wickets · Includes partial overs</p>';
+}
+function analysisPair(innings,i) {
+  // Each tie starts another two-innings pair after the regulation match.
+  const index=innings.indexOf(i);
+  if(index<0)return [i];
+  const start=index-index%2;
+  return innings.slice(start,start+2).filter(side=>side?.deliveryLog?.length);
+}
+function setScorecard(id,i) {
+  const card=$(id);
+  card.innerHTML=i ? scorecardHTML(i) : '';
+  if (!i || !i.deliveryLog?.length) return;
+  const panel=document.createElement('details');
+  panel.className='match-analysis';
+  panel.innerHTML='<summary>Match analysis</summary>';
+  card.querySelector('.batting-table').before(panel);
+  panel.addEventListener('toggle',()=>{
+    if (!panel.open || panel.querySelector('.plot')) return;
+    const rows=analysisRows(i);
+    if (!rows.length) return;
+    const pair=analysisPair(allInnings(),i);
+    const partial=(side,log)=>log.length!==side.balls+side.extras;
+    panel.insertAdjacentHTML('beforeend',
+      '<div class="plot-tabs" role="group" aria-label="Chart"><button type="button">Wagon wheel</button><button type="button">Pitch map</button><button type="button">Manhattan</button></div>'+
+      '<select aria-label="Filter players"></select><div class="plot" aria-live="polite"></div>');
+    const buttons=[...panel.querySelectorAll('button')], select=panel.querySelector('select'), plot=panel.querySelector('.plot');
+    let tab=0;
+    function draw() {
+      let missing=partial(i,rows);
+      if (tab===2) {
+        const series=pair.map((side,n)=>{
+          const log=side===i?rows:analysisRows(side);
+          missing ||= partial(side,log);
+          return {name:side.bat.name,color:chartColors[n],totals:overTotals(log)};
+        });
+        plot.innerHTML=manhattanPlot(series);
+        const scroll=plot.querySelector('.over-scroll');
+        if(scroll && scroll.scrollWidth>scroll.clientWidth){
+          // Keep the chase alongside the corresponding first-innings overs.
+          const current=Math.max(...series[series.length-1].totals.keys());
+          const group=scroll.querySelector('[data-over="'+current+'"]');
+          if(group)scroll.scrollLeft=group.getBoundingClientRect().right-scroll.getBoundingClientRect().right;
+          plot.querySelector('.plot-note').textContent+=' · Scroll sideways for more';
+        }
+      } else {
+        const key=tab===0?'bat':'bowl';
+        const selected=select.value===''?rows:rows.filter(d=>d[key]===Number(select.value));
+        plot.innerHTML=tab===0?wagonPlot(selected):pitchPlot(selected);
+        if (tab===1) inspectPitch(plot,selected,i);
+      }
+      if(missing)plot.insertAdjacentHTML('beforeend','<p class="plot-note">Partial history · Only deliveries recorded since this update are shown.</p>');
+    }
+    function show(n) {
+      tab=n;
+      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===tab)));
+      select.hidden=tab===2;
+      if(!select.hidden){
+        const key=tab===0?'bat':'bowl';
+        select.replaceChildren(new Option(tab===0?'All batters':'All bowlers',''));
+        for(const k of new Set(rows.map(d=>d[key]))) {
+          const player=i[key].players[k];
+          if(player)select.add(new Option(player.name,String(k)));
+        }
+      }
+      draw();
+    }
+    buttons.forEach((button,n)=>button.onclick=()=>show(n));
+    select.onchange=draw;
+    show(0);
+    panel.scrollIntoView({block:'nearest'});
+  });
+}
+
 function renderTabs(tabsId, cardId, sel) {
   const tabs = $(tabsId), list = allInnings().filter(Boolean);
   tabs.textContent = '';
@@ -6389,7 +6656,7 @@ function renderTabs(tabsId, cardId, sel) {
     b.addEventListener('click', () => renderTabs(tabsId, cardId, k));
     tabs.appendChild(b);
   });
-  $(cardId).innerHTML = list.length ? scorecardHTML(list[sel]) : '';
+  setScorecard(cardId, list[sel]);
 }
 
 // ----------------------------------------------------------------------- screens
@@ -6995,11 +7262,26 @@ function netsStrokeHint() {
     ? 'Select Loft and swipe ' + (left ? 'up-right' : 'up-left') + ' on the ball.'
     : 'Hold ↑ + ' + (left ? '→' : '←') + ' and press Shift + S.');
 }
+function netsStatsHTML(history) {
+  const attempts = history.filter(b => Number.isFinite(b.timingMs));
+  if (!attempts.length) return '<p class="note">No timed shots. Leaves and ducks are excluded.</p>';
+  const hits = attempts.filter(b => b.contact).length;
+  const early = attempts.filter(b => b.timingMs < 0).length;
+  const late = attempts.filter(b => b.timingMs > 0).length;
+  const error = Math.round(attempts.reduce((sum, b) => sum + Math.abs(b.timingMs), 0) / attempts.length);
+  return '<div class="form-strip">' + statCell('Contact', hits + '/' + attempts.length) +
+    statCell('Middled', attempts.filter(b => b.contact && b.middled).length) + statCell('Avg timing error', error + ' ms') +
+    '</div><p class="note">' + early + ' early · ' + (attempts.length - early - late) + ' on time · ' + late +
+    ' late. Contact includes edges. Leaves and ducks excluded.</p>';
+}
 function netsMenu(done) {
   netsStrokeHint();
   $('netsNext').textContent = done ? 'Start another session' : 'Start practice';
   $('netsRepeat').hidden = !done;
   $('netsResult').textContent = done ? (M.nets.repeat ? M.nets.result : plural(inn.balls, 'ball') + ' completed') : '';
+  const stats = $('netsStats');
+  stats.hidden = !done;
+  stats.innerHTML = done ? netsStatsHTML(M.nets.history) : '';
   const review = $('netsReview');
   review.replaceChildren();
   review.hidden = !done;
@@ -7012,6 +7294,8 @@ function netsMenu(done) {
     review.appendChild(row);
   });
   showScreen('nets');
+  if (done) stats.scrollIntoView({block:'center'});
+  else $('nets').scrollTop = 0;
 }
 function netsDelivery(repeat, index) {
   if (!repeat) {
@@ -9402,10 +9686,12 @@ function startReplay(fromResult = false) {
   if (!range) return;
   const { start, end } = range, ro = rec.kind === 'runout';
   if (fromResult) $('end').hidden = true;
-  RP = { fromResult, t: start, start, end, kind: rec.kind, pivot: ro ? rec.end + 0.1 : rec.hit !== null ? rec.hit : rec.end, i: 0, trail: [], saved: { pos: cam.pos.slice(), tgt: cam.tgt.slice(), fov: cam.fov },
+  RP = { fromResult, rate: 0, view: 0, frozen: false, t: start, start, end, kind: rec.kind, pivot: ro ? rec.end + 0.1 : rec.hit !== null ? rec.hit : rec.end, i: 0, trail: [], saved: { pos: cam.pos.slice(), tgt: cam.tgt.slice(), fov: cam.fov },
          people: [], ball: null, snap: {}, look: null };
   replayPose(); replayCam();
   hideBanner(); hideCard();
+  replayLabels();
+  $('replayTools').hidden = false;
   $('replayTag').hidden = false; document.body.classList.add('replaying');
   wipe();
 }
@@ -9414,14 +9700,40 @@ function endReplay() {
   Object.assign(cam, { pos: RP.saved.pos, tgt: RP.saved.tgt, fov: RP.saved.fov });
   if (RP.fromResult) { $('end').hidden = false; $('winningBall').focus(); }
   RP = null;
+  $('replayTools').hidden = true;
   $('replayTag').hidden = true; document.body.classList.remove('replaying');
   wipe();
 }
 function wipe() { const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
+const replayRates = [0, .5, .25, 1];
+const replayViews = ['Auto', 'Side', 'High'];
+function replayLabels() {
+  $('rpPause').textContent = RP.frozen ? 'Play' : 'Pause';
+  $('rpRate').querySelector('b').textContent = RP.rate ? replayRates[RP.rate] + '×' : 'Auto';
+  $('rpView').querySelector('b').textContent = replayViews[RP.view];
+}
+function replayAction(id) {
+  if (!RP) return;
+  if (id === 'rpPause') RP.frozen = !RP.frozen;
+  if (id === 'rpRate') RP.rate = (RP.rate + 1) % replayRates.length;
+  if (id === 'rpView') {
+    RP.view = (RP.view + 1) % replayViews.length;
+    RP.look = null;
+    replayCam();
+  }
+  if (id === 'rpAgain') {
+    // A fresh sequence resets the fitted elbow history as well as the frame cursor.
+    RP = { ...RP, t: RP.start, i: 0, trail: [], look: null, frozen: false };
+    replayPose();
+    replayCam();
+  }
+  replayLabels();
+}
 function replayStep(dt) {
+  if (RP.frozen) return;
   // slow motion around the shot (or the ball hitting the stumps), normal speed either side
   const near = Math.abs(RP.t - RP.pivot);
-  RP.t += dt * lerp(0.28, 1, smooth(clamp((near - 0.12) / 0.4, 0, 1)));
+  RP.t += dt * (replayRates[RP.rate] || lerp(0.28, 1, smooth(clamp((near - 0.12) / 0.4, 0, 1))));
   if (RP.t >= RP.end) return endReplay();
   replayPose();
   replayCam();
@@ -9477,6 +9789,28 @@ function replayPose() {
 }
 function replayCam() {
   const bp = RP.ball;
+  // Replay space is batter-relative. The renderer mirrors it once for left-handers.
+  if (RP.view) {
+    const crease = RP.kind === 'runout' || RP.kind === 'stumps';
+    const dz = !crease && ball?.charge ? STEP : 0;
+    const focus = [crease ? 0 : guard, crease ? .76 : 1.02, (crease ? .35 : 1) + dz];
+    if (RP.view === 1 && (crease || RP.t <= RP.pivot + .48)) {
+      cam.pos = [-9, 1.65, focus[2] + (crease ? 1.8 : 3.2)];
+      cam.tgt = focus;
+      cam.fov = crease ? 28 : 24;
+    } else {
+      // Switch to the flight after contact. Stay above the sight screen line
+      // and frame the trajectory even when the ball travels behind square.
+      const track = !crease && bp ? smooth(clamp((RP.t - RP.pivot)/.14, 0, 1)) : 0;
+      const target = track ? lerp3(focus, bp, track) : focus;
+      const wide = RP.view === 1;
+      // Fixed offsets prevent a sudden yaw reversal on shots behind square.
+      cam.pos = [target[0] + (wide ? -12 : -8), 11 + target[1], target[2] + (wide ? 12 : -13)];
+      cam.tgt = target;
+      cam.fov = (crease ? 28 : 18) + 16*track;
+    }
+    return;
+  }
   const highShot = ball?.swing?.fam === 'pull' || ball?.swing?.fam === 'hook';
   if (RP.kind === 'six' && ball?.swing?.loft && ['drive','slog'].includes(ball.swing.fam) && RP.t <= RP.pivot+.40) {
     // Three-quarter view separates the rising blade from the forearms.
@@ -9515,8 +9849,28 @@ function setReplays(on) {
   $('replayToggle').textContent = 'Replays: ' + (on ? 'on' : 'off');
   $('replayToggle').setAttribute('aria-pressed', String(on));
 }
-// tap or press a key to skip a replay
-for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, e => { if (RP) { e.preventDefault(); e.stopPropagation(); endReplay(); } }, true);
+const replayTools = $('replayTools');
+replayTools.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (button) replayAction(button.id);
+});
+// Keep taps outside the controls and regular gameplay keys as skip.
+window.addEventListener('pointerdown', e => {
+  if (!RP || replayTools.contains(e.target)) return;
+  e.preventDefault(); e.stopPropagation(); endReplay();
+}, true);
+window.addEventListener('keydown', e => {
+  if (!RP) return;
+  e.preventDefault(); e.stopPropagation();
+  const buttons = [...replayTools.querySelectorAll('button')];
+  const index = buttons.indexOf(e.target);
+  if (e.key === 'Tab') {
+    const next = index < 0 ? (e.shiftKey ? buttons.length - 1 : 0) : (index + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+    buttons[next].focus();
+  } else if (index >= 0 && (e.key === 'Enter' || e.code === 'Space')) {
+    if (!e.repeat) buttons[index].click();
+  } else endReplay();
+}, true);
 
 function frame(now) {
   commentary.setSuspended(paused||document.hidden||ff);
