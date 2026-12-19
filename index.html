@@ -2759,9 +2759,9 @@ function recordingCore(sw) {
   if (sw.fam === 'drive' && !sw.loft && Math.abs(sw.intent || 0) <= 10 && clips.straightDriveBabar) return clips.straightDriveBabar;
   // the grounded off drive: Virat Kohli's (5OGkvFUl3G8, kohli-off-recordings.js)
   if (sw.fam === 'drive' && !sw.loft && sw.intent >= -35 && sw.intent < -10 && clips.offDriveKohli) return clips.offDriveKohli;
-  // the sweep along the ground plays its staged keys (lowSweepKeys): the tracked take half-crouched, blocked and stood up
-  // with the bat in the air; the staged one kneels and sweeps across the line (owner, 5 December 2026)
-  if (sw.fam === 'sweep' && !sw.loft) return null;
+  // Both sweeps kneel and swing across the line. Use lowSweepKeys' higher
+  // finish for loft instead of the recorded take that lifts like a scoop.
+  if (sw.fam === 'sweep') return null;
   if (sw.stokesReverse) return clips.stokesReverse;
   // Grounded drives (every direction) and the grounded back-foot drive play the lofted strokes' match-footage motion
   // (owner, December 2026: the coaching-demo takes looked stiff; "use same motion as in loft but make it grounded").
@@ -2823,6 +2823,32 @@ function recordingCore(sw) {
 }
 function recordedContactPlacement(sw, clip) {
   const lever = clip.contactLever ?? 0.48;
+  // Place the whole recorded stride once, before blending from guard. Moving
+  // only the wrists at impact lets pad clearance or arm reach deflect the bat.
+  // Offsets are in batter space, before guard, step-out and handedness.
+  if (sw.how?.kind === 'hit' || sw.how?.kind === 'edge') {
+    const height = sw.target[1];
+    // Give the front pad room alongside a steep descending blade.
+    if (sw.fam === 'flick' && !sw.loft && sw.intent < 120) {
+      const low = smooth(clamp((.65 - height) / .25, 0, 1));
+      return { lever, stanceOffset: [.15 * low, 0, 0] };
+    }
+    if (sw.fam === 'drive' && sw.intent > 10) {
+      const low = smooth(clamp((.55 - height) / .22, 0, 1));
+      // The toe passes closest to the pitch just before impact. On a low
+      // on-drive meet the ball farther down the blade, so bladeClear needn't
+      // turn the downswing sideways. Keep the stride independent of grip lift.
+      const axis = norm(clipFrame(clip, clip.contact).bd);
+      const extra = clamp((.47 - height) / Math.max(.5, -axis[1]), 0, .22);
+      return { lever, stanceOffset: [.10 * low, 0, .05 * low], gripLift: mul(axis, -extra) };
+    }
+    // Outside the recording's comfortable height, bring the trailing
+    // shoulder within reach without stretching the arm or changing bat speed.
+    if (sw.fam === 'bdrive' || sw.fam === 'pull') {
+      const reach = sw.fam === 'bdrive' ? (height - 1.15) / .35 : (.8 - height) / .4;
+      return { lever, stanceOffset: [0, 0, .12 * smooth(clamp(reach, 0, 1))] };
+    }
+  }
   if (sw.fam === 'fdef') {
     const hit = clipFrame(clip, clip.contact);
     const gripY = (hit.handL[1] + hit.handR[1]) / 2;
@@ -2852,11 +2878,12 @@ function clipBody(sw, motionTime, frontLift = 0) {
   const tc = motionTime - SWING_LAG, ft = clipPlaybackFrame(c, tc);
   if (!sw.clipO) {   // placed once per shot: his hands at contact where the keys meet the ball (the ball's line moves his feet
     // into line, as a batter's would); only the height is left for the arms and knees to make up
-    const { lever, stanceOffset } = recordedContactPlacement(sw, c);
+    const { lever, stanceOffset, gripLift } = recordedContactPlacement(sw, c);
     const fc = clipFrame(c, c.contact), keysAt = sub(sw.target, mul(norm(fc.bd), lever)), hc = mul(add(fc.handL, fc.handR), 0.5);
     sw.clipO = [keysAt[0] - hc[0], 0, keysAt[2] - hc[2]];
     sw.clipD = [0, keysAt[1] - hc[1], 0];
     sw.clipBodyDrop = Math.min(0, sw.clipD[1]) * 0.3;
+    sw.clipGripLift = gripLift;
     if (sw.fam === 'cut') {
       // Keep Roy's waist-high posture. For a lower ball, sink only as far
       // as the two shoulders need to reach its grip on the flatter blade.
@@ -2875,6 +2902,19 @@ function clipBody(sw, motionTime, frontLift = 0) {
   const j = {};
   for (const key of ['pelvis', 'hipL', 'hipR', 'neck', 'shL', 'shR', 'head']) j[key] = add(add(f[key], O), body);
   const leftFoot = clipFoot(f, 'L', O), rightFoot = clipFoot(f, 'R', O);
+  if (sw.loft && sw.fam === 'drive') {
+    // The tracked ankle drifts sideways as the heel rises. Keep the toe
+    // under load through impact, preserving the recorded heel lift and yaw.
+    const plant = smooth(clamp((tc + .14) / .10, 0, 1)) * (1 - smooth(clamp((tc - .09) / .16, 0, 1)));
+    if (plant) {
+      // Use the first loaded frame after impact, before the foot turns out.
+      const hit = sw.pivotFrame ??= clipFrame(c, c.contact + .035 * c.fps);
+      const reach = pitch => .14 * Math.cos(pitch) - .06 * Math.sin(pitch);
+      const anchor = add(add(hit.footR, O), mul(hit.footDirR, reach(-hit.footPitchR)));
+      const ankle = sub(anchor, mul(f.footDirR, reach(rightFoot.pitch)));
+      for (const axis of [0,2]) rightFoot.foot[axis] += (ankle[axis] - rightFoot.foot[axis]) * plant;
+    }
+  }
   if (sw.fam === 'ucut' && frontLift > 0) {
     // The video fit puts both shoes on the ground. Layer the earlier front-leg
     // fold onto its blade path and keep the loaded rear shoe at contact.
@@ -2890,12 +2930,27 @@ function clipBody(sw, motionTime, frontLift = 0) {
   j.kneeL = ik(j.hipL, add(j.footL, [0, 0.07, 0]), LEG, LEG, sub(f.kneeL, mul(add(f.hipL, f.footL), 0.5)));
   j.kneeR = ik(j.hipR, add(j.footR, [0, 0.07, 0]), LEG, LEG, sub(f.kneeR, mul(add(f.hipR, f.footR), 0.5)));
   const h = add(add(mul(add(f.handL, f.handR), 0.5), sw.clipO), mul(D, r));
+  // Raise along the impact shaft through the low point of the arc. Fade
+  // back to the recorded follow-through before the arms extend.
+  if (sw.clipGripLift) {
+    const lift = smooth(clamp((tc + .12) / .10, 0, 1)) * (1 - smooth(clamp(tc / .065, 0, 1)));
+    for (let i = 0; i < 3; i++) h[i] += sw.clipGripLift[i] * lift;
+  }
   // Carry the gloves and blade upward on loft inputs that share a grounded take.
   // Keep the source footwork and contact sample, including its measured blade angle.
   const sharedLoft = sw.loft && !window.BATTING_CLIPS[sw.fam + 'Loft'];
   const carry = sharedLoft && ['pull', 'hook', 'cut', 'glance', 'flick'].includes(sw.fam)
     ? smooth(clamp(tc / .14, 0, 1)) : 0;
   h[1] += .075 * carry;
+  // The front-on slog take loses depth after impact, pulling the hands
+  // behind the lead shoulder. Keep them out in front through the finish.
+  // The normal clip blend releases the grip back to the relaxed pose.
+  if (sw.fam === 'slog' && sw.loft && tc > .045) {
+    const extend = smooth(clamp((tc - .045) / .155, 0, 1));
+    h[0] -= .24 * extend;
+    h[1] += .08 * extend;
+    h[2] += .46 * extend;
+  }
   let bd = carry ? norm(add(f.bd, [0, .24 * carry, 0])) : f.bd;
   let wristTurn = 0;
   if (!sw.loft && sw.fam === 'glance' && tc > 0) {
@@ -3197,7 +3252,7 @@ function bowlerState(deliveryTime) {
   const start = Math.min(T.start, bound + speed * D * AVG);
   const home = [1.7, 0, 17.2];
   const runner = (pos, face, run, ph, dist) => { const d = dist !== undefined ? dist : Math.hypot(pos[0] - 1.1, pos[2] - start);
-    return { pos, j: runFig(figure(pos, face, { run, phase: ph, gaitDistance: d }), pos, face, d, run, spin ? 'jog' : 'sprint') }; };
+    return { pos, j: runFig(figure(pos, face, { run, phase: ph, gaitDistance: d }), pos, face, d, run, spin ? 'jog' : 'sprint', true) }; };
   if (tr === null) return runner([1.1, 0, start], Math.PI, 0, 0);
   if (tr < takeoff) {   // running in, at an angle from the right
     const u = clamp((tr + RUNUP) / D, 0, 1);
@@ -4946,19 +5001,32 @@ function resolvePlay(fp, airborne, beatQ = null) {
     const incoming = [before[0] - best.point[0], 0, before[2] - best.point[2]];
     if (len(incoming) > .02) res.diveWatch = norm(incoming);
   }
-  // a fielder who had to run to it has to stop, turn and set himself before he throws (December 2026: every ball stopped in the
-  // ring was a dot; in real cricket the batters steal a single whenever a fielder has to move to it)
-  const moved = best.stopped ? 0 : clamp((dist2(best.f.pos, best.point) - 1) * RUN_GATHER, 0, 0.6);
-  const gather = (res.dropped ? 1.0 : res.slide ? 1.1 : res.dive ? 0.6 + DIVE.cost : 0.6) + moved;
-  const throwDist = Math.hypot(best.point[0], best.point[2] - 0.5);
-  const back = best.t + gather + throwDist / 24 + 0.25;
-  res.throwStart = best.t + gather;
-  // how he throws it (looks only): an underarm flick from close in, flat and hard from the infield, a high one from the deep
+  const manual = ownRun();
+  const moved = best.stopped ? 0 : clamp((dist2(best.f.pos, best.point) - 1) * RUN_GATHER, 0, .6);
+  const throwDist = Math.hypot(best.point[0], best.point[2] - .5);
   res.throwKind = throwDist < 17 && !res.dropped ? 'under' : throwDist < 40 ? 'flat' : 'lob';
-  res.throwTime = throwDist / 24 + 0.25;
-  const avail = back - 0.2;   // the batters set off almost at once
+  // Clean auto pickups flow straight into the return. Movement already cost
+  // chase time, so charge only the short plant here. Preserve manual windows.
+  const clean = !res.dropped && !res.slide && !res.dive && !res.liveCatch && best.point[1] < .5;
+  const quick = clean && !manual;
+  const gather = quick ? (res.throwKind === 'under' ? .30 + .10 * moved : .42 + .10 * moved)
+    : (res.dropped ? 1 : res.slide ? 1.1 : res.dive ? .6 + DIVE.cost : .6) + moved;
+  res.throwStart = best.t + gather;
+  res.throwTime = throwDist / 24 + .25;
+  const back = res.throwStart + res.throwTime;
+  // Match the visible first step in legsFor. A clean close return needs
+  // clearance for a grounded bat, including when judging another run.
+  const nearestEnd = Math.min(throwDist, Math.hypot(best.point[0], best.point[2] - PITCH));
+  // A stationary ring fielder can return immediately. Taper the extra
+  // crossing margin instead of treating a metre either side as a new case.
+  const set = quick && !best.stopped ? clamp(1 - dist2(best.f.pos,best.point)/3,0,1)
+    * clamp((32-throwDist)/10,0,1) : 0;
+  const pressure = quick ? Math.max(.12 * clamp((19-throwDist)/3,0,1),
+    .25 * clamp((10-nearestEnd)/6,0,1), .15 * set) : 0;
+  const close = pressure > 0;
+  const avail = back - .35 - pressure;
   res.kind = 'runs';
-  if (ownRun()) { res.own = { legs: [], back, last: -1 }; res.runs = 0; return res; }   // the player calls the runs (callRun)
+  if (manual) { res.own = { legs: [], back, last: -1 }; res.runs = 0; return res; }   // the player calls the runs (callRun)
   let runs = 0;
   if (avail > RUN1) runs = 1 + Math.floor((avail - RUN1) / RUN_MORE);
   const toWin = runsToWin();   // the match ends with the winning run: they don't take more (owner, 19 December 2026)
@@ -4968,7 +5036,7 @@ function resolvePlay(fp, airborne, beatQ = null) {
   // player bats with automatic running (owner, December 2026: a run-out he had no say in felt wrong; "I call the runs" keeps them).
   const done = runs ? RUN1 + (runs - 1) * RUN_MORE : 0, q = (avail - done) / (runs ? RUN_MORE : RUN1);
   const youAuto = !!inn && inn.userBats && !quiet && !M.autoplay;
-  if (!youAuto && runs < 3 && runs < toWin && !res.dropped && !(ball && ball.noBall) && q > RUN_RISK.q && Math.random() < RUN_RISK.go) {
+  if (!youAuto && !close && runs < 3 && runs < toWin && !res.dropped && !(ball && ball.noBall) && q > RUN_RISK.q && Math.random() < RUN_RISK.go) {
     if (Math.random() < RUN_RISK.make + (q - RUN_RISK.q) / (1 - RUN_RISK.q) * 0.35) runs++; else res.runOut = true;
   }
   res.runs = Math.min(3, runs);
@@ -5009,7 +5077,7 @@ function callRun() {
   const s = prev ? Math.max(t, prev.s + prev.d + (prev.dive !== undefined ? DIVE_UP : 0)) : Math.max(t, 0.15);
   if (s >= o.back) return;   // he can't set off again before the ball is back
   o.last = t;
-  o.legs.push({ s, d: prev ? RUN_MORE : RUN1 - 0.2 });   // (the first: no time lost reacting, he called it)
+  o.legs.push({ s, calledAt:t, d: prev ? RUN_MORE : RUN1 - 0.2 });   // (the first: no time lost reacting, he called it)
   runButton();
 }
 const runNow = (o, t) => o.legs.find(l => l.abort === undefined && l.s <= t && t < l.s + l.d);   // the run under way
@@ -5073,7 +5141,7 @@ function legsFor(res) {   // the runs to animate: called by the player, or the a
   if (!res || res.kind !== 'runs') return null;
   if (res.own) return res.own.legs.length ? res.own.legs : null;
   const n = res.runs + (res.runOut ? 1 : 0), legs = [];
-  for (let k = 0, s = 0.35; k < n; k++) { const d = k ? RUN_MORE : RUN1; legs.push({ s, d }); s += d; }
+  for (let k = 0, s = 0.35; k < n; k++) { const d = k ? RUN_MORE : RUN1; legs.push({ s, d, calledAt:0 }); s += d; }
   return n ? legs : null;
 }
 function clearsStandRoof(path) {
@@ -7216,7 +7284,7 @@ function update(dt) {
         ball.bails = [{ p: [-0.055, 0.72, 0], v: [rand(-2, -0.5), rand(2, 4), rand(-3, -1)] }, { p: [0.055, 0.72, 0], v: [rand(0.5, 2), rand(2, 4), rand(-3, -1)] }];
         sndStumps();
         finishBall({ runs: 0, out: { how: 'bowled' } }, ball.playedOn ? 'Played on' : 'Bowled');
-        ball.frozenAt = p;
+        ball.stumpImpact = { at: clock, point: p.slice() };
       } else if (!ball.stumpsHit && p[2] < keeperZ + 0.6) {
         // through to the keeper
         const kp = fielders.find(f => f.keeper);
@@ -7389,17 +7457,29 @@ function liveBallPos() {
     const t = Math.min(Math.max(0,clock-ball.bodyImpact.at),Math.sqrt(2*Math.max(0,y-.036)/G));
     return [x,Math.max(.036,y-.5*G*t*t),z+1.6*t];
   }
+  if (ball.stumpImpact) {
+    // Sample the deflection from the impact clock so skipped replay frames
+    // and different display rates produce the same bounce and rollout.
+    const { at, point:[x,y,z] } = ball.stumpImpact;
+    const t = Math.max(0, clock - at), height = Math.max(0, y - .036);
+    const down = Math.sqrt(.7 ** 2 + 2 * G * height), land = (.7 + down) / G;
+    const rebound = .32 * down, air = t - land;
+    const h = air < 0 ? height + .7*t - .5*G*t*t : Math.max(0, rebound*air - .5*G*air*air);
+    const stop = land + 2 * rebound / G, roll = clamp(t - stop, 0, .8);
+    const travel = Math.min(t, stop) + roll * (1 - roll / 1.6);
+    return [x + (x < 0 ? -1 : 1) * 1.5 * travel, .036 + h, z - 2.4 * travel];
+  }
   if (ball.frozenAt) return ball.frozenAt;
   if (ball.play) {
     const pl = ball.play, res = pl.res, path = pl.fp.path;
     if (res.kind === 'caught' && pl.t >= res.t) { const f = res.fielder; return fielderBall(res) || add(f.pos, [0, 1.3, 0]); }
     if (res.kind === 'runs' && pl.t >= res.t) {
       const f = res.fielder;
-      const held = fielderBall(res);
-      if (pl.t < res.throwStart) return res.dropped && pl.t < res.t + 0.5 ? [res.point[0], 0.04, res.point[2]] : held || add(f.pos, [0, 1.0, 0]);
+      if (pl.t < res.throwStart) return res.dropped && pl.t < res.t + 0.5 ? [res.point[0], 0.04, res.point[2]] : fielderBall(res) || add(f.pos, [0, 1.0, 0]);
       const u = clamp((pl.t - res.throwStart) / res.throwTime, 0, 1);
-      const from = groundReturnEligible(res) ? groundReturnAct(f,res,res.throwStart).releasePoint : held || res.from || add(f.pos, [0, 1.9, 0]), to = THROW_TO;
-      if (held) res.from = held;
+      // Sample the release itself, even when a frame or replay seek skipped it.
+      const release = groundReturnEligible(res) ? groundReturnAct(f,res,res.throwStart) : fielderActCore(f,res.throwStart);
+      const from = release?.releasePoint || release?.hold || release?.handR || add(f.pos, [0, 1.9, 0]), to = THROW_TO;
       if (u >= 1 && kHand) return add(kHand, [0, 0.05, 0]);   // in the keeper's gloves (keeperTake)
       const p = lerp3(from, to, u); p[1] += Math.sin(u * Math.PI) * Math.min(8, dist2(from, to) * (res.throwKind === 'under' ? 0.05 : res.throwKind === 'flat' ? 0.045 : 0.12));
       return p;
@@ -7534,11 +7614,23 @@ const CLIPS = (() => {
   // a sprint barely touches the ground, so the feet can't measure it: a full stride (two steps) of a sprinting man is about 4.2 m
   if (out.sprint) out.sprint.cycle = 4.2;
   if (out.jog) out.jog.cycle = 3.2;
+  // Toe-down intervals measured in the two bundled runs. Fit the playback
+  // time to the distance the toe travels backwards beneath the moving root.
+  for (const [name, spans] of [['sprint',[[1,4],[12,14]]],['jog',[[1,5],[15,19]]]]) {
+    const c=out[name];
+    if (!c) continue;
+    c.plants=spans.map(([a,b],i)=>{
+      const toe=i?'toeR':'toeL';
+      const travel=c.frames[a][toe][2]-c.frames[b][toe][2];
+      const width=travel*c.frames.length/c.cycle;
+      return {a,b,start:(a+b-width)/2,end:(a+b+width)/2,rate:(b-a)/width};
+    });
+  }
   // the throw: the moment of release is when the throwing hand moves fastest
   const th = out.throw;
   if (th) { let best = 0; for (let i = 1; i < th.frames.length; i++) { const v = len(sub(th.frames[i].handR, th.frames[i - 1].handR)); if (v > best) { best = v; th.release = i / th.fps; } } }
-  // The ordinary overarm return releases before the fastest downward follow-through.
-  // Use the last raised-hand frame before that peak; other action timings stay intact.
+  // Ground pickups and dives release before the fastest downward follow-through.
+  // Use the last raised-hand frame before that peak.
   if(th) {
     th.groundRelease=th.release;
     for(let i=Math.round(th.release*th.fps);i>0;i--)if(th.frames[i].handR[1]>th.frames[i].shR[1]+.3){th.groundRelease=i/th.fps;break;}
@@ -7546,10 +7638,50 @@ const CLIPS = (() => {
   return out;
 })();
 // a running pose blended into j with weight w: the motion-capture run, its stride timed by the distance covered (metres)
-function runFig(j, pos, face, dist, w, name = 'sprint') {
+function plantedFrame(c, distance) {
+  const n=c.frames.length, [left,right]=c.plants;
+  const frame=distance/c.cycle*n;
+  const x=frame-n*Math.floor((frame-left.start)/n);
+  const step=x<right.start?left:right;
+  if (x<=step.end) return step.a+(x-step.start)*step.rate;
+  // Recover the original cadence while airborne. Hermite tangents match
+  // playback speed at toe-off and at the next landing, including wraparound.
+  const next=step===left?right:left, wrap=next===left?n:0;
+  const duration=next.start+wrap-step.end, t=(x-step.end)/duration;
+  return lerp(step.b,next.a+wrap,smooth(t))+
+    duration*t*(1-t)*((1-t)*step.rate-t*next.rate);
+}
+function runFig(j, pos, face, dist, w, name = 'sprint', plant = false) {
   if (!CLIPS || !CLIPS[name] || !(w > 0.02)) return j;
   const c = CLIPS[name];
-  return mixJ(j, placeClip(clipAt(name, dist / c.cycle * c.dur), pos, face), clamp(w, 0, 1));
+  const time=plant && c.plants ? plantedFrame(c,dist)/c.fps : dist/c.cycle*c.dur;
+  return mixJ(j, placeClip(clipAt(name, time), pos, face), clamp(w, 0, 1));
+}
+// Keep interception and possession on the simulation clock. Ease only the
+// displayed stride, with zero offset at launch and at the stopping radius.
+function fieldStride(f, pos, play) {
+  const {res,t}=play;
+  if (!f.target || !f.dist || f.keeper || f.bowler || f.backupAt ||
+      (res.fielder === f && (res.dive || res.slide || res.kind === 'caught'))) return null;
+  const dx=f.target[0]-f.pos[0], dz=f.target[2]-f.pos[2], gap=Math.hypot(dx,dz);
+  const left=Math.max(0,gap-.4), travel=f.dist;
+  const ramp=Math.min(1.55,(travel+left)*.5);
+  const start=clamp(travel/ramp,0,1), stop=clamp(left/ramp,0,1);
+  const offset=left>0 ? left*(1-stop)**2 - travel*(1-start)**2 : 0;
+  // A short shuffle should never pass through a full airborne sprint pose.
+  const weight=smooth(start)*smooth(stop)*smooth(clamp((travel+left)/2.1,0,1));
+  const ready=Math.atan2(-f.home[0],-f.home[2]);
+  // Finish turning even if the chase lasts less than one stride.
+  const launch=smooth(clamp((t-.32)/.2,0,1));
+  const face=turnTo(ready,f.face,launch);
+  const crouch=lerp(.6,.4,launch)*(1-weight);
+  const at=offset ? add(pos,mul([dx,0,dz],offset/gap)) : pos;
+  return {at,face,crouch,weight,distance:travel+offset};
+}
+function chasePose(stride,seed) {
+  const {at,face,crouch,weight,distance}=stride;
+  const base=figure(at,face,{crouch,seed,run:CLIPS?.sprint ? 0 : weight,gaitDistance:distance});
+  return runFig(base,at,face,distance,weight,'sprint',true);
 }
 // For a single-handed walking carry the broad face lies along the thigh.
 function closeBatCarry(j, hand, forward, pitch) {
@@ -7564,15 +7696,15 @@ function closeBatCarry(j, hand, forward, pitch) {
 }
 // A runner keeps the carrying elbow behind the glove. The opposite arm
 // retains the sprint clip's full swing.
-function runningBatCarry(j, side, face, weight) {
+function runningBatCarry(j, side, face, weight, brake = 0) {
   const forward = facing(face / deg), sign = side === 'L' ? 1 : -1;
   const outside = [sign * forward[2], 0, -sign * forward[0]];
   const travel = clamp(dot(sub(j['hand' + side], j['sh' + side]), forward), -.35, .35);
-  const reach = add(mul(outside, .055), mul(forward, .09 + weight * (.08 + .45 * travel)));
+  const reach = add(mul(outside, .055), mul(forward, .09 + weight * (.08 + .45 * travel) + .27 * brake));
   reach[1] = -.49 + weight * (.07 + .15 * travel);
   fitWalkoffArm(j, side, reach, add(mul(forward, -.8), mul(outside, .18)));
   const height = j['hand' + side][1];
-  const minPitch = Math.acos(clamp((height - .09) / .85, 0, 1));
+  const minPitch = Math.acos(clamp((height - .09 + .065 * brake) / .85, 0, 1));
   const pitch = Math.max(minPitch, (21 + weight * (13 + 19 * travel)) * deg);
   return { ...closeBatCarry(j, side, forward, pitch), running: true };
 }
@@ -7618,9 +7750,15 @@ function watchAng(f, pl, t, from) {
   return angTo(o, [0, 0, 0]);
 }
 function fielderAct(f) {   // what the fielder with the ball is doing (fielderActCore), with a dive over it when there is one
-  const a = fielderActCore(f), pl = ball && ball.play, res = pl && pl.res;
-  if (!res || !res.dive || res.fielder !== f || res.kind !== 'runs') return a;
-  if (res.diveDirection && pl.t < res.t-DIVE.launch) return null;
+  const pl = ball && ball.play, res = pl && pl.res;
+  if (!res || !res.dive || res.fielder !== f || res.kind !== 'runs') return fielderActCore(f);
+  if (res.diveDirection && pl.t < res.t-DIVE.launch) {
+    const load = pl.t - (res.t - DIVE.launch - .14);
+    if (load <= 0) return null;
+    const j = divePush(f, res.diveDirection);
+    return {face:f.face, clipJ:j, w:smooth(clamp(load/.14,0,1)), blendFromRun:true};
+  }
+  const a = fielderActCore(f);
   return diveAct(f, res, pl.t, res.t, a) || a;
 }
 // A full-length dive for a ground ball at the edge of his reach: launched DIVE.launch s before it arrives, flat out with both
@@ -7630,7 +7768,7 @@ const DIVE = { span: 2.65, look: 0.4, launch: 0.24, down: 0.3, up: 0.6, cost: 0.
 // where the ball came from (watch = the way he faced it), the lower hand stopping it (one = that hand alone, else both).
 // Straight ahead it is flat on his front.
 function diveFig(point, dir, watch, one) {
-  const F = dir, U = [0, 1, 0], p = [point[0], 0, point[2]], hy = Math.max(0.09, Math.min(point[1], 0.3));
+  const F = dir, U = [0, 1, 0], p = [point[0], 0, point[2]], hy = clamp(point[1], .036, .45);
   let C = [F[2], 0, -F[0]]; if (C[0] * watch[0] + C[2] * watch[2] < 0) C = mul(C, -1);
   // Facing the oncoming ball he gathers on his front. Across its line
   // he rolls onto his side; chasing from behind he reaches over one arm.
@@ -7640,15 +7778,23 @@ function diveFig(point, dir, watch, one) {
   const at = (f, sd, h) => [p[0] + F[0] * f + Lb[0] * sd, 0.22 + Lb[1] * sd + h, p[2] + F[2] * f + Lb[2] * sd], j = {};
   const lowL = Lb[1] <= 0;   // on his left side: the left hand is the low one
   j.neck = at(-0.66, 0, 0.06); j.head = at(-0.47, 0, 0.14);
-  j.shL = at(-0.62, 0.18, 0.04); j.shR = at(-0.62, -0.18, 0.04);
+  const shoulder = one ? -.55 : -.49;
+  j.shL = at(shoulder, .18, .04); j.shR = at(shoulder, -.18, .04);
   j.pelvis = at(-1.18, 0, 0); j.hipL = at(-1.18, 0.1, 0); j.hipR = at(-1.18, -0.1, 0);
   // legs: the low one straight out behind, the top one bent, its knee forward toward the chest
   const fl = add(at(-2.0, lowL ? .1 : -.1, -0.1), [0, 0, 0]), fu = add(at(-1.7, lowL ? -.1 : .1, 0.05), mul(chest, 0.3));
   j.footL = lowL ? fl : fu; j.footR = lowL ? fu : fl;
-  const lowHand = [p[0] + Lb[0] * 0.05 * (lowL ? 1 : -1), hy, p[2] + Lb[2] * 0.05 * (lowL ? 1 : -1)];
-  const topHand = one ? at(-0.95, lowL ? -0.22 : 0.22, 0.08) : [p[0] - Lb[0] * 0.07 * (lowL ? 1 : -1), hy + 0.05, p[2] - Lb[2] * 0.07 * (lowL ? 1 : -1)];
-  if (one) { const lead = add(lowHand, mul(F, 0)); j.handL = lowL ? lead : topHand; j.handR = lowL ? topHand : lead; }
-  else { j.handL = lowL ? lowHand : topHand; j.handR = lowL ? topHand : lowHand; }
+  // Keep the stop on the ball line. A lateral dive leads with one palm,
+  // while a forward dive closes both palms around the incoming centre.
+  const stop = [point[0],hy,point[2]];
+  if (one) {
+    j[lowL ? 'handL' : 'handR'] = stop;
+    j[lowL ? 'handR' : 'handL'] = at(-.95,lowL ? -.22 : .22,.08);
+  } else {
+    const spread = mul([F[2],0,-F[0]],.055);
+    j.handL = add(stop,spread);
+    j.handR = sub(stop,spread);
+  }
   for (const k of ['neck', 'head', 'shL', 'shR', 'pelvis', 'hipL', 'hipR', 'footL', 'footR']) j[k][1] = Math.max(j[k][1], k.startsWith('foot') ? 0.07 : 0.1);
   j.kneeL = ik(j.hipL, j.footL, LEG, LEG, chest); j.kneeR = ik(j.hipR, j.footR, LEG, LEG, chest);
   j.elL = ik(j.shL, j.handL, UPARM, FOREARM, add(mul(chest, -0.6), mul(Lb, 0.4))); j.elR = ik(j.shR, j.handR, UPARM, FOREARM, add(mul(chest, -0.6), mul(Lb, -0.4)));
@@ -7670,6 +7816,23 @@ function kneelFig(point, dir, lowL = false) {
   if (lowL) for (const k of ['hip', 'sh', 'hand', 'foot', 'knee', 'el', 'footDir', 'footPitch']) { const t = j[k + 'L']; j[k + 'L'] = j[k + 'R']; j[k + 'R'] = t; }   // the mirror image: down on the left knee
   return j;
 }
+// Load the last stride in the direction of the stop. Leave the boots on
+// their running tracks and let the knees absorb the dip before takeoff.
+function divePush(f, dir) {
+  const pos=f.pos, face=f.face, run=f.run || 0;
+  const j=runFig(figure(pos,face,{crouch:f.crouch || 0,run,phase:f.phase || 0,gaitDistance:f.dist}),
+    pos,face,f.dist || 0,run);
+  for (const key of ['pelvis','hipL','hipR','neck','head','shL','shR','elL','elR','handL','handR']) {
+    const reach=/^(hip|pelvis)/.test(key) ? .035 : .14;
+    j[key]=add(j[key],mul(dir,reach));
+    j[key][1]-=.115;
+  }
+  for (const side of ['L','R']) {
+    const hip=j['hip'+side], ankle=add(j['foot'+side],[0,.07,0]);
+    j['knee'+side]=ik(hip,ankle,LEG,LEG,sub(j['knee'+side],lerp3(hip,ankle,.5)));
+  }
+  return j;
+}
 function diveAct(f, res, t, tc, a) {
   const tL = tc - DIVE.launch, tUp = tc + DIVE.down, tStand = tUp + DIVE.up;
   if (t < tL || t > tStand) return null;
@@ -7685,8 +7848,7 @@ function diveAct(f, res, t, tc, a) {
   if (a && a.clipJ) base = mixJ(base, a.clipJ, a.w);
   if (res.diveDirection && t < tc) {
     // Push from the running stride, without first lowering both hands into a pickup.
-    base = runFig(figure(f.pos,f.face,{crouch:f.crouch || 0,run:f.run,phase:f.phase,gaitDistance:f.dist}),
-      f.pos,f.face,f.dist || 0,f.run);
+    base = divePush(f, dir);
   }
   // A short decelerating slide follows contact; the held ball follows the hand.
   // Use the same settled pose on both sides of the get-up boundary.
@@ -7741,11 +7903,10 @@ function diveAct(f, res, t, tc, a) {
         j['knee'+side]=lerp3(j['knee'+side],knee,Math.sin(Math.PI*rise));
       }
     }
-    // Bring the ball across with the hands, including one-handed stops. The
-    // previous hold switched to the midpoint instantly at the start of get-up.
     const startHand=one?(D.lowL?0:1):.5;
-    hold=lerp3(j.handL,j.handR,lerp(startHand,1,smooth(v)));
-    if(a?.hold && v>.5)hold=lerp3(hold,a.hold,smooth((v-.5)/.5));
+    // Only pass across when both palms have come together over the knee.
+    const transfer=smooth(clamp((v-.39)/.16,0,1));
+    hold=lerp3(j.handL,j.handR,lerp(startHand,1,transfer));
   }
   // Keep the supporting knees and elbows above the turf while rolled sideways.
   for(const k of ['kneeL','kneeR','elL','elR'])j[k][1]=Math.max(.045,j[k][1]);
@@ -7757,34 +7918,146 @@ function groundReturnEligible(res) {
   return res?.kind==='runs' && !res.dive && !res.slide && !res.dropped && !res.liveCatch && !res.fielder.keeper
     && res.point[1]<.5 && res.throwKind!=='under' && !!CLIPS?.throw;
 }
+// Move the shoulders over the intercept before closing the hands. The
+// runner can be short of the target, so use the ball line for the final step.
+function groundPickup(res, face) {
+  const forward=[Math.sin(face),0,Math.cos(face)];
+  const base=sub(res.point,mul(forward,.46));
+  base[1]=Math.min(0,res.point[1]-.30);
+  const j=gatherFig(base,face,1,res.point);
+  for (const key of ['pelvis','hipL','hipR']) j[key][1]-=.36*base[1];
+  for (const side of ['L','R']) {
+    const foot=j['foot'+side];
+    foot[1]=0;
+    const pole=add(forward,mul([forward[2],0,-forward[0]],side==='L' ? .2 : -.3));
+    j['knee'+side]=ik(j['hip'+side],add(foot,[0,.07,0]),LEG,LEG,pole);
+  }
+  return j;
+}
+// Brake into the gather one boot at a time. Limit horizontal reach so a
+// delayed trailing foot cannot stretch the leg while the hips move ahead.
+function groundApproach(running, pickup, progress) {
+  if (progress<=0) return running;
+  if (progress>=1) return pickup;
+  const j=mixJ(running,pickup,smooth(progress));
+  // Open the hands on the last stride and close them on the ball's line.
+  // Keep this relative to the moving shoulders so a long chase cannot
+  // pull the arms ahead of the torso.
+  const open=.045*Math.sin(Math.PI*progress)**2;
+  const across=norm(sub(pickup.shL,pickup.shR));
+  for (const side of ['L','R']) {
+    const spread=mul(across,side==='L'?open:-open);
+    j['hand'+side]=add(j['hand'+side],spread);
+    j['el'+side]=add(j['el'+side],mul(spread,.5));
+    const u=clamp((progress-(side==='L' ? 0 : .16))/.84,0,1);
+    const key='foot'+side, hip=j['hip'+side];
+    const foot=j[key]=lerp3(running[key],pickup[key],smooth(u));
+    foot[1]+=.07*Math.sin(Math.PI*u);
+    const dx=foot[0]-hip[0], dz=foot[2]-hip[2], dy=foot[1]+.07-hip[1];
+    const span=Math.hypot(dx,dz), limit=Math.sqrt(Math.max(0,(2*LEG*.998)**2-dy*dy));
+    if (span>limit) {
+      foot[0]=hip[0]+dx*limit/span;
+      foot[2]=hip[2]+dz*limit/span;
+    }
+    const ankle=add(foot,[0,.07,0]), knee='knee'+side;
+    const pole=sub(j[knee],lerp3(hip,ankle,.5));
+    j[knee]=lerp3(j[knee],ik(hip,ankle,LEG,LEG,pole),Math.sin(Math.PI*progress));
+  }
+  return j;
+}
 function groundReturnAct(f, res, t) {
   const tc=res.t,ts=res.throwStart,th=CLIPS.throw,release=th.groundRelease??th.release,pos=f.pos;
-  const watch=watchAng(f,ball.play,tc),aim=angTo(pos,THROW_TO);
-  const ct=release+t-ts,blend=smooth(clamp((t-tc)/Math.max(.1,ts-tc-.12),0,1));
-  const pickup=gatherFig(pos,watch,1,add(res.point,[0,.06,0]));
+  const watch=watchAng(f,ball.play,tc,res.point),aim=angTo(pos,THROW_TO);
+  // Distribute the wind-up across the available gather instead of
+  // clamping to throw frame zero until only 1/3 second remains.
+  const wind = ts - tc - .12;
+  const u = clamp((t-tc)/wind,0,1);
+  // Keep the recorded acceleration and release. Move through the long
+  // crouched tail sooner so the fielder comes back up after the throw.
+  const after = Math.max(0,t-ts-.14);
+  const ct = t >= ts-.12 ? release+t-ts+.6*after : u*(release-.12);
+  const blend = 1 - (1-u)**2;
+  const pickup=groundPickup(res,watch);
   const throwing=placeClip(clipAt('throw',ct),pos,aim);
   let J=mixJ(pickup,throwing,blend);
+  // The right hand peels away from the guide hand as the chest rises.
+  // Keep some recorded motion even at the closest point to the chest.
+  const tuck=4*u*(1-u)**2;
+  if (tuck>0) {
+    const forward=[Math.sin(aim),0,Math.cos(aim)], across=[forward[2],0,-forward[0]];
+    for (const side of ['L','R']) {
+      const sign=side==='L'?1:-1;
+      const target=add(J.neck,add(mul(forward,.29-.18*u),mul(across,sign*(.09+.20*u))));
+      target[1]-=.36-.23*u;
+      const hand=J['hand'+side]=lerp3(J['hand'+side],target,tuck);
+      const elbow=ik(J['sh'+side],hand,UPARM,FOREARM,add(mul(across,sign),[0,-1,0]));
+      J['el'+side]=lerp3(J['el'+side],elbow,tuck);
+    }
+  }
   // Plant, then reposition each foot in turn. Rotating/interpolating both soles
   // along the grass made the whole gather look as though it was sliding.
   const plant=placeClip(clipAt('throw',release),pos,aim);
   for(const side of ['R','L']) {
-    const start=side==='R'?.04:.24,duration=.18;
+    const scale=Math.min(1,wind/.42);
+    const start=(side==='R'?.04:.24)*scale,duration=.18*scale;
     const u=clamp((t-tc-start)/duration,0,1),w=smooth(u);
-    J['foot'+side]=lerp3(pickup['foot'+side],plant['foot'+side],w);
+    // Once the ball leaves, let the trailing heel rise with the recorded
+    // weight transfer instead of holding the release pose through recovery.
+    const follow=side==='R'?smooth(clamp((t-ts)/.09,0,1)):0;
+    const foot=lerp3(plant['foot'+side],throwing['foot'+side],follow);
+    J['foot'+side]=lerp3(pickup['foot'+side],foot,w);
     J['foot'+side][1]+=.1*Math.sin(Math.PI*u);
     J['footDir'+side]=norm(lerp3(pickup['footDir'+side],plant['footDir'+side],w));
-    J['footPitch'+side]=lerp3(pickup['footPitch'+side],plant['footPitch'+side],w);
+    const pitch=lerp3(plant['footPitch'+side],throwing['footPitch'+side],follow);
+    J['footPitch'+side]=lerp3(pickup['footPitch'+side],pitch,w);
     const F=[Math.sin(turnTo(watch,aim,blend)),0,Math.cos(turnTo(watch,aim,blend))];
     const L=[F[2],0,-F[0]],pole=add(F,mul(L,(side==='L'?.2:-.3)*(1-blend)));
     J['knee'+side]=ik(J['hip'+side],add(J['foot'+side],[0,.07,0]),LEG,LEG,pole);
   }
-  const finish=ts+Math.max(.18,th.dur-release),recover=smooth(clamp((t-finish)/.35,0,1));
+  const finish=ts+.14+Math.max(.04,th.dur-release-.14)/1.6,recover=smooth(clamp((t-finish)/.35,0,1));
   const rest=figure(pos,f.face,{crouch:f.crouch||0,seed:3});
   J=mixJ(J,rest,recover);
   const transfer=smooth(clamp((t-tc)/.12,0,1));
   const hold=t<ts?lerp3(lerp3(J.handL,J.handR,.5),J.handR,transfer):null;
   return {face:turnTo(turnTo(watch,aim,blend),f.face,recover),crouch:0,clipJ:J,w:1,
     handL:J.handL,handR:J.handR,hold,releasePoint:J.handR,done:recover===1};
+}
+// Sweep the throwing hand on a shoulder-relative arc. The forward swing
+// crosses release at speed and decelerates only after the ball has gone.
+function groundFlick(f,res,t) {
+  const age=t-res.t, dt=t-res.throwStart, gather=res.throwStart-res.t;
+  const aim=angTo(f.pos,THROW_TO), watch=watchAng(f,ball.play,res.t,res.point);
+  const load=gather-.12, u=clamp(age/load,0,1);
+  const face=turnTo(watch,aim,smooth(u));
+  const F=[Math.sin(face),0,Math.cos(face)], L=[F[2],0,-F[0]];
+  const lift=1-(1-u)**1.4;
+  const rise=smooth(clamp(dt/.42,0,1));
+  const body=gatherFig(f.pos,face,.56*(1-rise),null);
+  const pickup=groundPickup(res,watch);
+  const J=mixJ(pickup,body,lift);
+  // Bend and draw the arm back during the transfer. Match angular
+  // velocities at release (2 * .98 / .12 radians per second).
+  const swing=clamp(1+dt/.12,0,1), follow=clamp(dt/.10,0,1);
+  const angle=.16-.54*smooth(u)+.98*swing*swing+(.98*.10/.12)*follow*(2-follow);
+  const radius=.43+.10*smooth(swing);
+  const arc=add(body.shR,add(mul(F,radius*Math.sin(angle)),mul(L,-.09)));
+  arc[1]-=radius*Math.cos(angle);
+  J.handR=lerp3(pickup.handR,arc,lift);
+  J.handL=lerp3(pickup.handL,add(body.shL,add(mul(L,.16),[0,-.43,0])),lift);
+  for(const side of ['L','R']) {
+    const pole=add(mul(L,side==='L'?.8:-.8),[0,-.5,0]);
+    J['el'+side]=lerp3(pickup['el'+side],ik(J['sh'+side],J['hand'+side],UPARM,FOREARM,pole),lift);
+    // Set the back foot first, then brace on the lead foot for the flick.
+    const step=clamp((u-(side==='R'?0:.42))/.58,0,1);
+    const key='foot'+side;
+    J[key]=lerp3(pickup[key],body[key],smooth(step));
+    J[key][1]+=.055*Math.sin(Math.PI*step);
+    J['knee'+side]=ik(J['hip'+side],add(J[key],[0,.07,0]),LEG,LEG,add(F,mul(L,side==='L'?.2:-.3)));
+  }
+  const recover=smooth(clamp((dt-.10)/.44,0,1));
+  const j=recover ? mixJ(J,figure(f.pos,f.face,{crouch:f.crouch||0,seed:3}),recover) : J;
+  const hold=dt<0?lerp3(lerp3(j.handL,j.handR,.5),j.handR,smooth(clamp(age/.10,0,1))):null;
+  return {face:turnTo(face,f.face,recover),clipJ:j,w:1,handL:j.handL,handR:j.handR,hold,releasePoint:j.handR};
 }
 // A low outfield catch on the run. Bring the body over the interception point,
 // cushion the ball with both hands, then carry it up in the celebrating hand.
@@ -7819,10 +8092,10 @@ function lowCatchAct(f, res, t, face) {
   }
   return { face, clipJ: j, w: reach, blendFromRun: true, handL: j.handL, handR: j.handR, hold, u: cheer };
 }
-function fielderActCore(f) {
+function fielderActCore(f, sampleTime) {
   const pl = ball && ball.play, res = pl && pl.res;
   if (!res || res.fielder !== f || res.t == null || (res.kind !== 'caught' && res.kind !== 'runs')) return null;
-  const t = pl.t, tc = res.t, pos = f.pos;
+  const t = sampleTime ?? pl.t, tc = res.t, pos = f.pos;
   if (CLIPS && res.slide) { const r = slideAct(f, res, t, tc); if (r !== undefined) return r; }
   if (CLIPS && (res.kind === 'caught' || res.dropped) && res.point[1] > 2.1 && !f.keeper) { const r = jumpAct(f, res, t, tc); if (r !== undefined) return r; }
   const at = (face, a, b, h) => add(pos, add(add(mul([Math.sin(face), 0, Math.cos(face)], a), mul([Math.cos(face), 0, -Math.sin(face)], b)), [0, h, 0]));
@@ -7832,6 +8105,15 @@ function fielderActCore(f) {
   if (res.kind === 'caught' && !f.keeper && res.point[1] < 0.9) return lowCatchAct(f, res, t, face);
   const air = res.kind === 'caught' || (res.liveCatch && res.point[1] > 0.5) || (res.dropped && res.point[1] > 0.5);   // (liveCatch: caught off a free hit, then thrown in)
   if(t>=tc && groundReturnEligible(res)){const act=groundReturnAct(f,res,t);return act.done?null:act;}
+  const closeGround = res.kind==='runs' && res.throwKind==='under' && res.point[1]<.5 && !air && !res.dive && !res.slide && !res.dropped && !f.keeper;
+  if (closeGround && t>=tc) return t>=res.throwStart+.54 ? null : groundFlick(f,res,t);
+  if (t<tc && (closeGround || groundReturnEligible(res))) {
+    const watch=watchAng(f,pl,tc,res.point);
+    const approach=clamp(1+(t-tc)/.38,0,1);
+    const reach=smooth(approach);
+    const J=groundPickup(res,watch);
+    return {face:watch, clipJ:J, w:reach, approach, blendFromRun:true, handL:J.handL, handR:J.handR};
+  }
   const reachU = smooth(clamp((t - (tc - 0.45)) / 0.4, 0, 1));
   if (t < tc || (res.kind === 'caught' && t < tc + 0.15) || (res.dropped && t < tc + 0.25)) {
     // reaching for it: both hands to where it will arrive (within arm's reach)
@@ -7860,13 +8142,13 @@ function fielderActCore(f) {
   const leftAim = at(face, 0.55, 0.12, 1.5), leftRest = at(face, 0.15, 0.24, 0.95);
   const rise = smooth(clamp((t - tc) / Math.max(0.2, ts - 0.32 - tc), 0, 1));
   if (res.throwKind === 'under' && !air) {   // close in: stays low and flicks it underarm, face-on to the stumps
-    const LOW = 0.5, wind = ts - 0.3, F = [Math.sin(face), 0, Math.cos(face)], L = [Math.cos(face), 0, -Math.sin(face)];
+    const LOW = 0.5, wind = ts - Math.min(.3, (ts - tc) * .6), F = [Math.sin(face), 0, Math.cos(face)], L = [Math.cos(face), 0, -Math.sin(face)];
     const cock = at(face, 0.2, -0.2, 0.62), backH = at(face, -0.28, -0.32, 0.42), rel = at(face, 0.55, -0.1, 0.78), fin = at(face, 0.72, -0.05, 1.3);
     const done = ts + 0.5;
     if (t > done + 0.4) return null;
     let hr, low = LOW; const w = 1;
-    if (t < wind) { const r = smooth(clamp((t - tc) / Math.max(0.15, wind - tc), 0, 1)); hr = lerp3(pick, cock, r); low = 1 - (1 - LOW) * r; }
-    else if (t < ts - 0.12) hr = lerp3(cock, backH, smooth((t - wind) / 0.18));
+    if (t < wind) { const r = smooth(clamp((t - tc) / (wind - tc), 0, 1)); hr = lerp3(pick, cock, r); low = 1 - (1 - LOW) * r; }
+    else if (t < ts - 0.12) hr = lerp3(cock, backH, smooth((t - wind) / (ts - .12 - wind)));
     else if (t < ts) hr = lerp3(backH, rel, smooth((t - (ts - 0.12)) / 0.12));
     else if (t < done) { hr = lerp3(rel, fin, smooth(clamp((t - ts) / 0.22, 0, 1))); low = LOW * (1 - smooth((t - ts) / 0.5)); }
     else { const r = smooth((t - done) / 0.4); hr = lerp3(fin, at(face, 0.02, -0.24, 0.93), r); low = 0; }   // arm down to his side
@@ -7876,20 +8158,35 @@ function fielderActCore(f) {
     J.handR = hr; J.handL = hl;
     J.elR = ik(J.shR, hr, UPARM, FOREARM, add(mul(L, -0.6), add([0, -0.6, 0], mul(F, -0.2))));
     J.elL = ik(J.shL, hl, UPARM, FOREARM, add(mul(L, 0.8), [0, -0.5, 0]));
-    return { face, crouch: 0, handL: hl, handR: hr, clipJ: J, w, hold: t < ts + 0.04 ? hr : null };   // (held just past ts so the throw starts from his hand)
+    return { face, crouch: 0, handL: hl, handR: hr, clipJ: J, w, hold: t < ts ? hr : null, releasePoint:hr };
   }
+  // The first frame of the throw must start from the same two hands and
+  // torso the dive recovery was blending toward, including on short gathers.
+  const risingPose = u => {
+    const J=gatherFig(pos,face,1-u,lerp3(pick,chest,u));
+    J.handL=lerp3(J.handL,leftRest,u);
+    J.elL=ik(J.shL,J.handL,UPARM,FOREARM,[0,-1,0]);
+    return J;
+  };
   if (t < ts - 0.32) {   // up out of the gather, the ball coming to the chest in the throwing hand
+    if (!air) {
+      const J=risingPose(rise);
+      return { face, crouch: 0, handR: J.handR, handL: J.handL, clipJ: J, w: 1, hold: J.handR };
+    }
     const hr = lerp3(pick, chest, rise);
-    if (!air) { const J = gatherFig(pos, face, 1 - rise, hr); J.handL = lerp3(J.handL, leftRest, rise); J.elL = ik(J.shL, J.handL, UPARM, FOREARM, [0, -1, 0]);
-      return { face, crouch: 0, handR: J.handR, handL: J.handL, clipJ: J, w: 1, hold: J.handR }; }
     return { face, crouch: 1 - rise, bend: 0.8 * (1 - rise), handR: hr, handL: lerp3(add(pick, [0, 0, 0]), leftRest, rise), hold: hr };
   }
   if (CLIPS && CLIPS.throw) {   // the throw itself is motion capture, timed so the ball leaves his hand at throwStart
-    const th = CLIPS.throw, lead = Math.min(th.release, Math.max(0.3, ts - tc - 0.25)), t0 = ts - lead, ct = th.release - lead + (t - t0);
+    const th = CLIPS.throw, release = res.dive ? th.groundRelease : th.release;
+    const lead = res.dive ? .32 : Math.min(release, Math.max(0.3, ts - tc - 0.25)), t0 = ts - lead, ct = release + (t - ts);
     if (t >= t0) {
       if (ct > th.dur + 0.35) return null;
       const J = placeClip(clipAt('throw', ct), pos, face), w = smooth(clamp((t - t0) / 0.15, 0, 1)) * (1 - smooth(clamp((ct - th.dur) / 0.35, 0, 1)));
-      return { face, crouch: 0, handR: chest, handL: leftRest, clipJ: J, w, hold: ct < th.release ? (w > 0.5 ? J.handR : chest) : null };
+      if (res.dive && t < ts) {
+        const pose=mixJ(risingPose(1),J,w);
+        return {face,crouch:0,handR:pose.handR,handL:pose.handL,clipJ:pose,w:1,hold:pose.handR};
+      }
+      return { face, crouch: 0, handR: chest, handL: leftRest, clipJ: J, w, hold: t < ts ? lerp3(chest,J.handR,w) : null, releasePoint:J.handR };
     }
   }
   if (t < ts) { const u = smooth(clamp((t - (ts - 0.32)) / 0.22, 0, 1)), hr = lerp3(chest, back, u); return { face, crouch: 0, handR: hr, handL: lerp3(leftRest, leftAim, u), hold: hr }; }
@@ -8267,7 +8564,12 @@ function walkOffLowerBody(phase) {
     pitch = lerp(pitch, swingPitch, roll);
     const pivot = Math.max(0, .14 * Math.sin(pitch) + .06 * (Math.cos(pitch) - 1),
       -.07 * Math.sin(pitch) + .06 * (Math.cos(pitch) - 1));
-    foot[1] = Math.max(foot[1] * .88 * (1 - plant), pivot);
+    // Round the heel landing before the knee solve. Fade the blend out
+    // at full plant so the supporting boot still sits on the ground.
+    const lift = foot[1] * .88 * (1 - plant);
+    const band = .04 * (1 - plant);
+    const overlap = Math.max(0, band - Math.abs(lift - pivot));
+    foot[1] = Math.max(lift, pivot) + (band ? overlap * overlap / (4 * band) : 0);
     // At toe-off the toe can project behind the ankle. Pitch carries that
     // roll; a sign change in its projection must not spin the shoe around.
     const yaw = clamp(Math.atan2(toe[0], Math.max(.07, toe[2])), -.24, .24);
@@ -8313,7 +8615,7 @@ function walkoffGripWrists(hands, shotAxis, width) {
 // straight and the bat vertical beside the pad, bolt upright). WALK_OFF: lean (forward tilt of the spine), slump (shoulders
 // rounded forward, metres), drop (carry hand raised by bending the elbow, metres), trail (blade angled back, degrees, with
 // sway the share of the filmed swing kept), pace (m/s), reaction (the optional glance or shake of the head).
-const WALK_OFF = { lean: .11, slump: .035, drop: .07, fwd: .05, trail: 34, sway: .45, pace: 1.2, reaction: [.95, 1.85], bow: .3,
+const WALK_OFF = { lean: .06, slump: .022, drop: .07, fwd: .05, trail: 34, sway: .45, pace: 1.55, reaction: [.95, 1.85], bow: .24,
   acts: ['sky', 'shake', 'none'] };
 const pickWalkAct = () => new URLSearchParams(location.search).get('walkact') || WALK_OFF.acts[Math.floor(Math.random() * WALK_OFF.acts.length)];   // (?walkact= forces one, for tests)   // his reaction, picked at random for each dismissal (owner: not the same one every time)
 function recordedWalkOff(at, face, distance, mirror = MIR) {
@@ -8364,12 +8666,12 @@ function recordedWalkOff(at, face, distance, mirror = MIR) {
 }
 
 function walkoff(u, origin, carrySide) {
-  // Ease directly from rest into the first step. The shoulders settle
-  // into the walking direction as the planted-foot cycle picks up speed.
-  const moving = Math.max(0, u), ramp = .76;
+  // Build speed early, then ease into the steady stride. Integrating
+  // velocity 1 - (1-r)^3 (1+3r) keeps the feet and carry on one clock.
+  const moving = Math.max(0, u), ramp = .68;
   const r = clamp(moving / ramp, 0, 1);
-  const face = lerp(-Math.PI / 2, -2.2, smooth(clamp(u / .85, 0, 1)));
-  const distance = WALK_OFF.pace * (moving < ramp ? ramp * (r ** 3 - .5 * r ** 4) : moving - ramp / 2);
+  const face = lerp(-Math.PI / 2, -2.2, smooth(r));
+  const distance = WALK_OFF.pace * (moving < ramp ? ramp * r ** 3 * (2 - 2 * r + .6 * r ** 2) : moving - .4 * ramp);
   const at = add(origin, mul([Math.sin(-2.2), 0, Math.cos(-2.2)], distance));
   const sourceHand = window.BATTING_WALK_OFF?.carryHand || 'l';
   const mirror = carrySide && carrySide !== sourceHand ? -1 : 1;
@@ -8404,6 +8706,78 @@ function blendWalkoffJoints(from, to, weight) {
   return j;
 }
 
+// Pose only. Keep the scheduled crossing, coast and return path in legsRunner.
+// Evaluate the previous plant through takeoff, including a late second call.
+function creasePose(r, side, legs, pt, back, point, dw) {
+  const left = side === 'L', sign = left ? 1 : -1;
+  const ease = x => smooth(clamp(x, 0, 1));
+  const leg = legs[r.leg], leaving = r.leg > 0 && pt - leg.s < .38;
+  const last = leaving ? legs[r.leg - 1] : leg;
+  const end = leaving ? last.s + last.d : r.end;
+  const age = pt - end, fade = leaving ? 1 - ease((pt - leg.s) / .38) : 1;
+  const cancel = last.abort !== undefined && pt >= last.abort;
+  // Only anticipate a turn that was actually called. Use the same curve on
+  // both sides of the crease, including a call partway through braking.
+  const next = leaving ? leg : legs[r.leg+1];
+  const lead = !cancel && last.dive === undefined && next && next.s <= end + 1e-6
+    ? clamp(end - (next.calledAt ?? end),0,.28) : 0;
+  const pivot = lead > 0 && age >= -lead && age < .38;
+  const coast = r.settled !== undefined;
+  const tight = 1 - ease((back - end - .25) / .95);
+  const delay = left ? .09 : 0;
+  const plant = ease((age + .31) / .3) * fade;
+  const brace = plant * (1 - ease((age - delay - .08) / (cancel ? .68 : .48)));
+  const rise = 4 * dw * (1 - dw) * ease(age / .3);
+  const tired = (r.leg > (leaving ? 1 : 0) ? 1 : 0) * plant * ease((age - .24) / .55);
+  let face = r.face;
+  if (cancel) {
+    face += sign * .46 * ease((age + .12) / (.75 + delay));
+  } else if (coast || leaving || r.u >= .8) {
+    // The path turns back toward the pitch even when there is no next run.
+    // Keep the body facing down the stride until the next push-off.
+    const heading = (Number(left) + r.leg - Number(leaving)) * Math.PI;
+    const open = coast ? (r.face - heading) * .45
+      : (.36 + .14 * tight) * ease((age + .25) / (.65 + delay));
+    const turn = pivot ? ease((age + lead) / (.38 + lead)) : 1 - fade;
+    face = heading + lerp(open, Math.PI, turn) * (1 - dw);
+  }
+  const load = coast ? .28 * brace : brace * (cancel ? .92 : .46 + .54 * tight);
+  const breath = tired * (.16 + .055 * Math.sin(5 * age + sign));
+  const crouch = .33 * (r.checked || 0) + .7 * load + .58 * rise + breath;
+  const stagger = sign * (.17 * (r.settled || 0) + (coast ? 0 : .1 * plant + .13 * load) + .09 * rise);
+  const dist = r.distance + (left ? 1.9 : 0);
+  const base = figure(r.pos, face, { run:r.runWeight, crouch, stagger, bend:.24 * load + .23 * rise + breath,
+    phase:clock * 11 + Number(left), gaitDistance:dist, seed:left ? 20 : 0 });
+  const j = runFig(base, r.pos, face, dist, r.runWeight, 'sprint', true);
+  if (pivot) {
+    // Brace the inside boot at the line while the outside foot steps around.
+    // Re-solve the knees without changing the runner's path or the bat.
+    const weight = ease((age + lead)/.17) * (1-ease((age-.04)/.18));
+    const crease = leaving ? PITCH-r.toZ : r.toZ;
+    const anchor = [r.pos[0]+.12*Math.sign(crease-PITCH/2),0,crease];
+    j.footL = lerp3(j.footL,anchor,weight);
+    j.footR[1] += .11 * weight;
+    for (const s of ['L','R']) {
+      const hip=j['hip'+s], ankle=add(j['foot'+s],[0,.07,0]), knee='knee'+s;
+      const pole=sub(j[knee],lerp3(hip,ankle,.5));
+      j[knee]=lerp3(j[knee],ik(hip,ankle,LEG,LEG,pole),weight);
+    }
+  }
+  const forward = facing(face / deg);
+  const balance = (load + .65 * rise) * (1 - r.runWeight);
+  if (balance > 0) {
+    const free = left ? 'R' : 'L', outside = [-sign * forward[2], 0, sign * forward[0]];
+    const reach = add(add(mul(outside,.36),mul(forward,-.26)),[0,-.24,0]);
+    fitWalkoffArm(j,free,lerp3(sub(j['hand'+free],j['sh'+free]),reach,balance),add(outside,mul(forward,-.6)));
+  }
+  const bat = runningBatCarry(j, side, face, r.runWeight, balance);
+  const watch = plant * (1 - dw);
+  const target = cancel || !point ? [r.pos[0],0,r.toZ < 2 ? PITCH : 0] : point;
+  const yaw = turnTo(face,angTo(r.pos,target),1) - face;
+  const glance = cancel ? sign * .78 : clamp(yaw,-.96,.96) * (1 - ease((Math.abs(yaw) - 2.5) / .64));
+  const look = watch ? facing((face + glance * watch) / deg) : null;
+  return { j, bat, face, look };
+}
 function livePeople() {
   const out = [], helmet = helmetCol();
   const legs = ball && ball.play ? legsFor(ball.play.res) : null, pt = legs ? ball.play.t : 0;
@@ -8414,14 +8788,17 @@ function livePeople() {
   const runner = (startZ, x) => legs ? CricketLocomotion.legsRunner({ time: pt, legs, startZ, x, pitch: PITCH,
     returnTime: !res.own && !res.runOut ? back : undefined, fieldX: res.point?.[0] ?? 0 }) : null;
   const diveW = r => {
-    if (!r || r.u <= 0) return 0;
+    if (!r) return 0;
+    const prev = legs[r.leg - 1];
+    if (prev?.dive !== undefined && pt < Math.min(prev.s + prev.d + DIVE_UP + .5, legs[r.leg].s + .38))
+      return (1 - smooth(clamp((pt - prev.s - prev.d - DIVE_UP + .1) / .6, 0, 1))) * (1 - smooth((pt - legs[r.leg].s) / .38));
+    if (r.u <= 0) return 0;
     const L = legs[r.leg]; if (L.abort !== undefined) return 0;
     const out = 1 - smooth(clamp((pt - r.end - (L.dive !== undefined ? DIVE_UP - 0.1 : 0.8)) / 0.6, 0, 1));
     if (ball.play.res.own) return L.dive === undefined ? 0 : pt < r.end ? smooth(clamp((pt - L.dive) / 0.22, 0, 1)) : out;   // W: his dive
     if (r.toZ > 2 || !(L.s < back + 0.1 && r.end > back - 0.45)) return 0;
     return pt < r.end ? smooth(clamp((r.u - 0.8) / 0.12, 0, 1)) : out;
   };
-  const diveFace = (r, weight) => r.face - Math.PI * smooth(clamp((r.u - .87) / .13, 0, 1)) * weight;
   const pid = k => inn && inn.bat.players[k] ? inn.bat.players[k].key || inn.bat.players[k].name : 'x';
   // the striker: in his stance and swing, or running
   const sr = runner(0.6, 0.55);
@@ -8518,10 +8895,12 @@ function livePeople() {
     out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look: [Math.sin(face), 0, Math.cos(face)],
                bat: { carry: true, carryHand: 'r', hands: hR, tip: add(hR, [-0.1 * u, 0.85 * u - 0.6 * (1 - u), 0]) } });
   } else if (sr) {
-    const dw = diveW(sr); if (dw > 0) sr.face = diveFace(sr, dw);
-    let j = runFig(figure(sr.pos, sr.face, { run: sr.runWeight, crouch: .33 * (sr.checked || 0), stagger: -.17 * (sr.settled || 0), phase: clock * 11,gaitDistance:sr.distance }), sr.pos, sr.face, sr.distance, sr.runWeight);
-    const runBat = runningBatCarry(j, 'R', sr.face, sr.runWeight);
-    let hand = runBat.hands, tip = runBat.tip, look = null;
+    const dw = diveW(sr);
+    const pose = creasePose(sr, 'R', legs, pt, back, res.point, dw);
+    sr.face = pose.face;
+    let { j, look } = pose;
+    const runBat = pose.bat;
+    let hand = runBat.hands, tip = runBat.tip;
     const sb = ball.swing ? 1 - smooth(clamp(runT / 0.3, 0, 1)) : 0;
     let shotLook = null, headBow = 0;
     if (sb > 0) {   // out of the shot's finish into the run, not a snap: the bat comes down to his side as he sets off
@@ -8555,6 +8934,7 @@ function livePeople() {
       if (ball.charge.t < 0.4) { const ph = Math.sin(ball.charge.t * 24) * 0.12; j.footL[2] += ph; j.footR[2] -= ph; j.kneeL[2] += ph / 2; j.kneeR[2] -= ph / 2; }
     }
     const stroke=ball && ball.swing;
+    const loftArc = !!stroke?.loft && (stroke.fam === 'drive' || stroke.fam === 'slog');
     const width=authoredWidth || (stagedStroke(stroke?.fam) && stroke.keys
       ? CricketMotion.cutWidth(norm(sub(tip,hands)),stroke.keys.find(k=>Math.abs(k[0]-SWING_LAG)<1e-8)[1].bd) : [1,0,0]);
     const iw = idleWalk();
@@ -8565,8 +8945,8 @@ function livePeople() {
       const wh = wj.handR, wt = add(wh, add([0, -0.72, 0], mul(fw, 0.22)));
       j = mixJ(j, wj, iw.w); hands = lerp3(hands, wh, iw.w); tip = lerp3(tip, wt, iw.w);
       if (iw.w > 0.5) { out.push({ j, at: iw.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look: null, bat: { carry: true, carryHand: 'r', hands, tip } }); }
-      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, contact, width, guardWeight, elbowWeight } });
-    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, contact,width,guardWeight,elbowWeight } });
+      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, loftArc, contact, width, guardWeight, elbowWeight } });
+    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, loftArc, contact,width,guardWeight,elbowWeight } });
   }
   // the non-striker
   const ns = runner(PITCH - 0.6, -1.5), ndw = diveW(ns), nb = nsBackup();
@@ -8579,11 +8959,11 @@ function livePeople() {
   }
   const nsPos = ns ? ns.pos : [lerp(-1.7, -1.5, nb.b / NS_BACK), 0, PITCH - 0.4 - nb.b];
   let nsAt = nsPos;
-  const nsFace = ndw > 0 ? diveFace(ns, ndw) : ns ? ns.face : Math.PI;
-  let nj = figure(nsPos, nsFace, { run: ns ? ns.runWeight : 0, crouch: .33 * (ns?.checked || 0), stagger: .17 * (ns?.settled || 0), phase: clock * 11 + 1,gaitDistance:ns?ns.distance+1.9:undefined, seed: 20 });
-  if (ns) nj = runFig(nj, nsPos, nsFace, ns.distance + 1.9, ns.runWeight);
-  else if (nb.walk > 0) nj = runFig(nj, nsPos, nsFace, nb.b, nb.walk, 'walk');
-  const runBat = ns ? runningBatCarry(nj, 'L', nsFace, ns.runWeight) : null;
+  const np = ns && creasePose(ns, 'L', legs, pt, back, res.point, ndw);
+  const nsFace = np ? np.face : Math.PI;
+  let nj = np ? np.j : figure(nsPos, nsFace, { phase: clock * 11 + 1, seed: 20 });
+  if (!ns && nb.walk > 0) nj = runFig(nj, nsPos, nsFace, nb.b, nb.walk, 'walk');
+  const runBat = np?.bat;
   let nHand = nj.handL, nTip = runBat?.tip;
   let restingBat;
   if (ndw > 0) { const s = stretchFig(nsPos, nsFace, 'l'); nj = mixJ(nj, s.j, ndw); nHand = lerp3(nHand, s.hand, ndw); nTip = lerp3(nTip, s.tip, ndw); }
@@ -8598,7 +8978,7 @@ function livePeople() {
     fitWalkoffArm(nj, 'L', reach, add(mul(forward, -.65), mul(across, .08)));
     restingBat = closeBatCarry(nj, 'L', forward, Math.atan(.22 + .40 * travel));
   }
-  out.push({ j: nj, at: nsAt, team: 'bat', helmet, gloves: true, pid: nonStrikerId, look: null,
+  out.push({ j: nj, at: nsAt, team: 'bat', helmet, gloves: true, pid: nonStrikerId, look: np && winT < 0 && !cel?.kind ? np.look : null,
              bat: restingBat || { ...(runBat && !cel ? runBat : {}), carry: true, carryHand: 'l', hands: nHand, tip: nTip, carryWidthWeight:1-ndw } });
   if (cel?.out && phaseT > .7 && winT < 0) {
     if (cel.out.how === 'run out') {
@@ -8662,6 +9042,8 @@ function livePeople() {
       if (wi.moving) { run = Math.max(run, 0.3); ph = clock * 7 + f.phase; }
     }
     const act = fielderAct(f), caughtCel = act && act.u !== undefined && act.u >= 1;
+    const stride=afterHit && (!act || act.approach !== undefined) && fieldStride(f,pos,ball.play);
+    if (stride) pos=stride.at;
     if (f.bowler && (hatT >= 0 || (winT >= 0 && !cel.win.bat))) {
       const big = bowlBig(pos, act ? act.face : f.face);
       if (big) { if (winT >= 0 && !cel.winC) cel.winC = big.at.slice(); out.push({ j: big.j, at: big.at, team: 'bowl', bowler: true, pid: fid(f.who), look: null }); continue; }
@@ -8684,10 +9066,11 @@ function livePeople() {
         handL: act.handL, handR: act.handR, seed: fi + 1 });
       if (act.clipJ && ball?.play && ball.play.t < ball.play.res.t &&
           (act.blendFromRun || groundReturnEligible(ball.play.res))) {
-        const idle=figure(pos,f.face,{crouch:f.crouch,seed:fi+1});
-        j=runFig(idle,pos,f.face,f.dist||0,f.run);
+        j=stride ? chasePose(stride,fi+1)
+          : runFig(figure(pos,f.face,{crouch:f.crouch,seed:fi+1}),pos,f.face,f.dist||0,f.run);
       }
-      if (act.clipJ) j = mixJ(j, act.clipJ, act.w);
+      if (act.approach !== undefined) j=groundApproach(j,act.clipJ,act.approach);
+      else if (act.clipJ) j = mixJ(j, act.clipJ, act.w);
       out.push({ j, at: pos, team: 'bowl', keeper: !!f.keeper, bowler: !!f.bowler, pid: fid(f.who), look: null });
       continue;
     }
@@ -8722,6 +9105,10 @@ function livePeople() {
       const kj = keeperTake(f, pos);
       if (kj) { out.push({ j: kj, at: pos, team: 'bowl', keeper: true, bowler: false, pid: fid(f.who), look: null }); continue; }
     }
+    if (stride && !rj) {
+      out.push({j:chasePose(stride,fi+1),at:pos,team:'bowl',pid:fid(f.who),look:null});
+      continue;
+    }
     const startBlend=f.target && ball?.play?smooth(clamp((ball.play.t-(f.keeper ? .12 : .32))/.18,0,1)):1;
     let j = rj || figure(pos, f.face, { run:run*startBlend, phase: ph,
       gaitDistance:f.run>.9?f.phase*f.speed/11:undefined,crouch: CLIPS ? f.crouch * (1 - (wi.walk || 0)) : wi.moving ? 0 : f.crouch, seed: fi + 1 });
@@ -8750,6 +9137,12 @@ function livePeople() {
       }
     }
   }
+  // If a reaction or huddle took over from the take, follow the glove
+  // in that pose instead of leaving the ball suspended at THROW_TO.
+  if (!kHand && (ball?.taken || (res?.kind === 'runs' && ball.play.t >= res.throwStart + res.throwTime))) {
+    const keeper = out.find(p => p.keeper);
+    if (keeper) kHand = keeper.j.handR;
+  }
   out.push(...umpires());
   return out;
 }
@@ -8757,7 +9150,7 @@ function livePeople() {
 // (they fly at +0.14 s, in update). kHand carries the ball once it is in his gloves.
 function keeperTake(f, pos) {
   const pl = ball.play, res = pl.res, kt = pl.t - (res.throwStart + res.throwTime);
-  if (kt < -0.7 || kt > 1.2 || f.run > 0.3) return null;
+  if (kt < -0.7 || (kt < 0 && f.run > 0.3)) return null;
   const face = f.face, F = [Math.sin(face), 0, Math.cos(face)], L = [Math.cos(face), 0, -Math.sin(face)];
   const chest = add(pos, add(mul(F, 0.3), [0, 1.0, 0])), w = smooth(clamp((kt + 0.6) / 0.45, 0, 1));
   let g, crouch = 0.3 * w, bend = 0;
@@ -8983,8 +9376,10 @@ function recFrame(dt) {
   const interval = ball?.swing && ball.swing.t < SWING_LAG + .3 ? 1 / 60 : 1 / 30;
   if (rec.acc + 1e-9 < interval || rec.frames.length > 450) return;
   rec.acc = Math.max(0, rec.acc - interval) % interval;
+  // Pose the keeper before sampling the ball attached to his gloves.
+  const people = livePeople().map(p => p.outBare ? { ...p, helmOff: false } : p);
   const bp = liveBallPos();
-  rec.frames.push({ t: rec.t, people: livePeople().map(p => p.outBare ? { ...p, helmOff: false } : p), ball: bp && bp.slice(),   // (a replay keeps his helmet on)
+  rec.frames.push({ t: rec.t, people, ball: bp && bp.slice(),   // (a replay keeps his helmet on)
     tilt: ball && ball.tilt ? ball.tilt.slice() : null, tiltT: ball ? ball.tiltT || 0 : 0,
     bails: ball && ball.bails ? ball.bails.map(b => ({ p: b.p.slice() })) : null, play: !!(ball && ball.play) });
 }
@@ -9038,11 +9433,35 @@ function replayPose() {
   const same = a.people.length === b.people.length && a.people.every((p, k) => p.pid === b.people[k].pid && p.team === b.people[k].team);
   RP.people = !same ? a.people : a.people.map((p, k) => {
     const q = b.people[k];
-    let bat = p.bat;
+    let bat = p.bat, j;
     if (bat && q.bat) {
-      const hands = lerp3(bat.hands, q.bat.hands, u);
+      // Share velocities across replay samples. Use real capture intervals
+      // and zero the slope at a reversal so planted limbs cannot overshoot.
+      const prev = f[RP.i-1], next = f[RP.i+2];
+      const before = prev?.people[k], after = next?.people[k];
+      const stroke = x => x?.pid === p.pid && x.team === p.team && x.bat?.contact && !x.bat.carry;
+      const curve = bat.loftArc && stroke(p) && stroke(q) && stroke(before) && stroke(after)
+        && prev.t < a.t && a.t < b.t && b.t < next.t;
+      const sample = (w,x,y,z) => {
+        if (!w || !z) return lerp3(x,y,u);
+        const slope = (l,r) => l*r > 0 ? 2*l*r/(l+r) : 0;
+        const dt = b.t-a.t;
+        return x.map((v,i) => {
+          const d = (y[i]-v)/dt;
+          const m = slope((v-w[i])/(a.t-prev.t),d);
+          const n = slope(d,(z[i]-y[i])/(next.t-b.t));
+          return lerp(v,y[i],smooth(u)) + dt*u*(1-u)*((1-u)*m-u*n);
+        });
+      };
+      if (curve) {
+        j = {};
+        for (const key in p.j) j[key] = sample(before.j[key],p.j[key],q.j[key] || p.j[key],after.j[key]);
+      }
+      const hands = curve ? sample(before.bat.hands,bat.hands,q.bat.hands,after.bat.hands) : lerp3(bat.hands, q.bat.hands, u);
       const from = sub(bat.tip, bat.hands), to = sub(q.bat.tip, q.bat.hands);
-      const axis = CricketMotion.blendDirection(norm(from), norm(to), u);
+      const shaft = x => sub(x.bat.tip,x.bat.hands);
+      const axis = curve && dot(from,to) > 0 ? norm(sample(shaft(before),from,to,shaft(after)))
+        : CricketMotion.blendDirection(norm(from), norm(to), u);
       const tip = add(hands, mul(axis, lerp(len(from), len(to), u)));
       const width = bat.width && q.bat.width ? CricketMotion.blendDirection(bat.width, q.bat.width, u) : bat.width;
       const nextWeight = q.bat.carryWidthWeight;
@@ -9051,7 +9470,7 @@ function replayPose() {
       bat = { ...bat, hands, tip, elbowWeight:lerp(bat.elbowWeight || 0,q.bat.elbowWeight || 0,u), release: lerp(bat.release || 0, q.bat.release ?? (q.bat.carry ? 1 : 0), u), width: width ?? (nextWeight !== undefined ? q.bat.width : undefined), carryWidthWeight };
     }
     const look = p.look && q.look ? CricketMotion.blendDirection(p.look, q.look, u) : p.look;
-    return { ...p, look, headBow: lerp(p.headBow || 0, q.headBow || 0, u), j: mixJoints(p.j, q.j, u), at: lerp3(p.at, q.at, u), bat };
+    return { ...p, look, headBow: lerp(p.headBow || 0, q.headBow || 0, u), j: j || mixJoints(p.j, q.j, u), at: lerp3(p.at, q.at, u), bat };
   });
   RP.ball = a.ball && b.ball ? lerp3(a.ball, b.ball, u) : a.ball;
   RP.snap = { tilt: a.tilt, tiltT: lerp(a.tiltT, b.tiltT, u), bails: a.bails, play: a.play, trail: RP.trail };
@@ -9059,7 +9478,11 @@ function replayPose() {
 function replayCam() {
   const bp = RP.ball;
   const highShot = ball?.swing?.fam === 'pull' || ball?.swing?.fam === 'hook';
-  if (highShot && ['six','catch'].includes(RP.kind) && RP.t <= RP.pivot+.43) {
+  if (RP.kind === 'six' && ball?.swing?.loft && ['drive','slog'].includes(ball.swing.fam) && RP.t <= RP.pivot+.40) {
+    // Three-quarter view separates the rising blade from the forearms.
+    const dz = ball.charge ? STEP : 0;
+    cam.pos = [-3 + guard,1.75,6 + dz]; cam.tgt = [.37 + guard,1.22,1 + dz]; cam.fov = 28;
+  } else if (highShot && ['six','catch'].includes(RP.kind) && RP.t <= RP.pivot+.43) {
     cam.pos = [-3.6,1.75,4.3]; cam.tgt = [.45,1.12,1.0]; cam.fov = 34;
   } else if (RP.kind === 'cover' && RP.t <= RP.pivot + .55) {
     // Render mirrors these batter-relative coordinates for a left-hander.

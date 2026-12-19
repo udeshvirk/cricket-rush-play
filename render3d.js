@@ -472,7 +472,8 @@ varying vec3 poseCell;
   }
   // The bat, in the grip's space: +y up the handle, the top of the handle at 0, the toe at -0.86; the face looks along +z.
   const BATGEAR = (() => {
-    const HZ = -0.006, V = (x, y, z) => new T.Vector3(x, y, z);
+    // Grip roll is around local Y. A displaced shaft orbits the finger wrap.
+    const HZ = 0, V = (x, y, z) => new T.Vector3(x, y, z);
     const wood = canvasTex(128, 512, (g, w, h) => {
       g.fillStyle = '#e6cf9f'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 26; i++) { const x = Math.random() * w; g.strokeStyle = 'rgba(150,110,60,' + (0.08 + Math.random() * 0.16) + ')'; g.lineWidth = 0.6 + Math.random() * 1.4;
@@ -480,6 +481,9 @@ varying vec3 poseCell;
       const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(120,80,30,0.16)'); sh.addColorStop(0.2, 'rgba(0,0,0,0)'); sh.addColorStop(0.8, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(120,80,30,0.16)');
       g.fillStyle = sh; g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(190,60,50,0.10)'; g.beginPath(); g.ellipse(w / 2, h * 0.68, w * 0.2, h * 0.07, 0, 0, 7); g.fill();   // a few ball marks in the middle
+      // Bound toe and thin red edging on the existing blade UVs.
+      g.fillStyle='#a02e27'; g.fillRect(0,h-10,w,3);
+      g.fillStyle='#253044'; g.fillRect(0,h-7,w,7);
     });
     // the blade: cross-sections from the shoulders to the toe; the back swells to a ridge that is deepest low down
     const rings = [], Y0 = -0.3, Y1 = -0.86;
@@ -495,11 +499,15 @@ varying vec3 poseCell;
     const mid = r => { const c = V(0, r[0].y, 0); for (const p of r) c.z += p.z / r.length; return r.map(() => c.clone()); };
     const blade = gLoft([mid(rings[0]), ...rings, mid(rings[22])], true, false, uvB);
     // the handle: cane wrapped in a rubber grip with ribs, a cap on top, and the splice running down into the blade
-    const hr = [], grip = [];
-    for (let i = 0; i <= 10; i++) { const y = -0.005 - 0.3 * i / 10, r = 0.0155 + (i === 0 ? -0.003 : 0); const ring = []; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; ring.push(V(Math.cos(a) * r, y, HZ + Math.sin(a) * r)); } hr.push(ring); }
-    const cap0 = hr[0].map(() => V(0, 0, HZ));
-    grip.push(gLoft([cap0, ...hr.slice(0, 10)], true));
-    for (let i = 0; i < 16; i++) { const y = -0.02 - i * 0.0165, t = new T.TorusGeometry(0.0158, 0.0022, 5, 14); t.rotateX(Math.PI / 2); t.translate(0, y, HZ); grip.push(t); }
+    // One continuous rubber profile replaces sixteen intersecting toruses.
+    const ring = (y,r) => Array.from({length:12},(_,k) =>
+      V(Math.cos(k*Math.PI/6)*r,y,HZ+Math.sin(k*Math.PI/6)*r));
+    const hr = [ring(0,0),ring(-.002,.016),ring(-.008,.017),ring(-.011,.014)];
+    for (let i=0;i<22;i++) {
+      const y = -.014-i*.012;
+      hr.push(ring(y,.014),ring(y-.004,.015),ring(y-.007,.014));
+    }
+    hr.push(ring(-.291,.014));
     const splice = gLoft([[V(-0.017, -0.285, HZ + 0.012), V(0.017, -0.285, HZ + 0.012), V(0.017, -0.285, HZ - 0.012), V(-0.017, -0.285, HZ - 0.012)],
                           [V(-0.017, -0.31, 0.0128), V(0.017, -0.31, 0.0128), V(0.017, -0.31, -0.02), V(-0.017, -0.31, -0.02)],
                           [V(-0.001, -0.43, 0.0128), V(0.001, -0.43, 0.0128), V(0.001, -0.43, -0.03), V(-0.001, -0.43, -0.03)]], true, true, uvB);
@@ -517,7 +525,7 @@ varying vec3 poseCell;
     const g = new T.Group(), M = (geo, m) => { const x = new T.Mesh(geo, m); x.castShadow = true; x.frustumCulled = false; g.add(x); return x; };
     M3.blade.map = wood; M3.blade.color.set(0xffffff); M3.blade.roughness = 0.5; M3.blade.side = T.DoubleSide; M3.blade.needsUpdate = true;
     M(gMerge([blade, splice]), M3.blade);
-    M(gMerge(grip), new T.MeshStandardMaterial({ color: 0x1b1d24, roughness: 0.85 }));
+    M(gLoft(hr), new T.MeshStandardMaterial({ color: 0x222a36, roughness: 0.85 }));
     const stm = new T.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 });
     M(st(0.0132, false), stm).castShadow = false;
     return g;
@@ -543,17 +551,15 @@ varying vec3 poseCell;
     for (const sgn of [-1, 1]) { const w = new T.SphereGeometry(1, 10, 8); w.scale(0.012, 0.06, 0.034); w.translate(sgn * 0.08, -0.005, -0.004); parts.push(w); }
     for (const y of [-0.11, -0.26, -0.41]) {
       const rx = .058 - (y < -.3 ? .008 : 0);
-      if (fitted) {
-        // Flat webbing wraps the calf and meets the shell on either side.
-        const calfDepth = y > -.2 ? .051 : y > -.35 ? .044 : .039;
-        const edge = h => arc(h, rx + .004, calfDepth, 1.52, 2 * Math.PI - 1.52, 16, .009);
-        straps.push(gLoft([edge(y - .013), edge(y + .013)], false));
-      } else straps.push(gTube(arc(y, rx, .062, 1.7, 2 * Math.PI - 1.7, 12), .0065, 14, 5));
+      // Flat webbing wraps the calf and meets the shell on either side.
+      const calfDepth = fitted ? (y > -.2 ? .051 : y > -.35 ? .044 : .039) : .062;
+      const edge = h => arc(h, rx + .004, calfDepth, 1.52, 2 * Math.PI - 1.52, 16, fitted ? .009 : 0);
+      straps.push(gLoft([edge(y - .013), edge(y + .013)], false));
     }
     const g = new T.Group(), M = (geo, m) => { const x = new T.Mesh(geo, m); x.castShadow = true; x.frustumCulled = false; x.scale.set(1.26, 1, 1.34); g.add(x); };   // wide enough to cover the player's trouser leg
-    M3.pads.side = T.DoubleSide; M3.pads.roughness = 0.7; M3.pads.color.set(0xdcd9cf);   // off-white, so the floodlights don't burn it out
+    M3.pads.side = T.DoubleSide; M3.pads.roughness = 0.78; M3.pads.color.set(0xd6d9dc);
     const shellMesh = gMerge(parts);
-    if (fitted) {
+    {
       const pos = shellMesh.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
@@ -567,7 +573,7 @@ varying vec3 poseCell;
       shellMesh.computeVertexNormals();
     }
     M(shellMesh, M3.pads);
-    M(gMerge(straps), new T.MeshStandardMaterial({ color: fitted ? 0x596273 : 0xd9d6cc, roughness: .9, side: fitted ? T.DoubleSide : T.FrontSide }));
+    M(gMerge(straps), new T.MeshStandardMaterial({ color: fitted ? 0x596273 : 0x99a2b1, roughness: .9, side: T.DoubleSide }));
     return g;
   }
   const PADGEAR = LOOK_PLAYER && window.CricketEquipmentPreview ? window.CricketEquipmentPreview.pad(T) : battingPad();
@@ -585,6 +591,20 @@ varying vec3 poseCell;
     const d = Math.hypot(p.x - cam.pos[0], p.y - cam.pos[1], p.z - cam.pos[2]);   // (on narrow screens the lens is wider: camera.fov)
     const frac = 0.25 / (2 * Math.max(0.5, d) * Math.tan(Math.max(cam.fov, camera.fov || 0) * Math.PI / 360));   // a head's share of the screen height
     return 1 + (HEAD_SIZE - 1) * T.MathUtils.smoothstep(0.06 - frac, 0, 0.03);
+  }
+  // One original three-stump crest for the shell and chest print.
+  function drawCrest(g,x,y,size) {
+    g.save();
+    g.translate(x,y); g.scale(size/100,size/100);
+    g.beginPath(); g.moveTo(-43,-36);g.lineTo(0,-45);g.lineTo(43,-36);
+    g.bezierCurveTo(43,9,36,27,0,45);
+    g.bezierCurveTo(-36,27,-43,9,-43,-36);g.closePath();
+    g.fillStyle='#112743';g.fill();
+    g.strokeStyle='#ffcc69';g.lineWidth=6;g.stroke();
+    g.fillStyle='#fff8e5';
+    for (const dx of [-16,0,16]) g.fillRect(dx-4,-16,8,dx?30:39);
+    g.fillStyle='#ffcc69';g.fillRect(-21,-27,42,6);
+    g.restore();
   }
   const HEADGEAR = (() => {
     const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -620,9 +640,22 @@ varying vec3 poseCell;
     }
     const tube = (pts, rad, closed = false, seg = 40) => new T.TubeGeometry(new T.CatmullRomCurve3(pts, closed, 'centripetal'), seg, rad, 6, closed);
     // ---- helmet: shell with ear guards, peak, a steel grille and a chin strap
-    const hEdge = th => { const a = Math.abs(th); return 0.138 - 0.108 * sm(0.95, 1.3, a) + 0.03 * sm(2.2, 2.9, a); };   // brow in front, down over the ears, up a little behind
+    const hEdge = th => { const a = Math.abs(th); return 0.145 - 0.115 * sm(0.95, 1.3, a) + 0.03 * sm(2.2, 2.9, a); };   // leave room above the eyes, keep the ear guards low
     const hs = shell([0, 0.1, -0.004], [0.115, 0.15, 0.139], hEdge);
-    const helmetShell = merge([hs.g, tube(hs.rim.slice(0, -1), 0.0045, true, 120), ...peak(hs, 0.9, 0.05, 0.006)]);
+    const helmetShell = merge([hs.g, tube(hs.rim.slice(0, -1), 0.0045, true, 120), ...peak(hs, 0.9, 0.05, 0.004)]);
+    // Project directly onto the shell. Keep the rear and brim outside
+    // the print so there is no second surface to flicker in distant views.
+    const shellPos=helmetShell.attributes.position, uv=new Float32Array(shellPos.count*2);
+    for(let i=0;i<shellPos.count;i++){
+      uv[2*i]=.5+shellPos.getX(i)/.048;
+      uv[2*i+1]=shellPos.getZ(i)>0 ? .5+(shellPos.getY(i)-.178)/.041 : 2;
+    }
+    helmetShell.setAttribute('uv',new T.BufferAttribute(uv,2));
+    M3.helmet.map=canvasTex(128,128,g=>drawCrest(g,64,64,119));
+    M3.helmet.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+        'vec4 badge=texture2D(map,vUv); diffuseColor.rgb=mix(diffuseColor.rgb,badge.rgb,badge.a);');
+    };
     const bars = [], GX = 0.117, GZ = 0.176, bar = (y, th) => new T.Vector3(GX * Math.sin(th), y - 0.012 * (1 - Math.cos(th)) * 0, -0.004 + GZ * Math.cos(th) * (0.82 + 0.18 * Math.cos(th)));
     for (const y of [0.072, 0.04, 0.008, -0.024]) { const p = []; for (let i = 0; i <= 16; i++) p.push(bar(y, (i / 16 * 2 - 1) * 1.5)); bars.push(tube(p, 0.0034, false, 48)); }
     for (const th of [-0.2, 0.2]) bars.push(tube([bar(0.072, th), bar(0.024, th), bar(-0.024, th)], 0.0034, false, 8));
@@ -632,6 +665,17 @@ varying vec3 poseCell;
       const bolt = new T.CylinderGeometry(0.009, 0.009, 0.008, 10); bolt.rotateZ(Math.PI / 2); bolt.translate(s * 0.119, 0.05, 0.012); bars.push(bolt);
     }
     const strap = [];
+    // Follow the shell curvature with paired inset vent details. Batch with
+    // the existing dark strap so the extra detail costs no draw calls.
+    for (const side of [-1,1]) for (const phi of [.63,.87]) {
+      const points=[];
+      for(let i=0;i<7;i++) {
+        const theta=side*(.71+.26*i/6);
+        points.push(new T.Vector3(.115*Math.sin(phi)*Math.sin(theta),
+          .1+.15*Math.cos(phi),-.004+.139*Math.sin(phi)*Math.cos(theta)));
+      }
+      strap.push(tube(points,.0036,false,6));
+    }
     for (const s of [-1, 1]) strap.push(tube([new T.Vector3(s * 0.108, 0.04, -0.01), new T.Vector3(s * 0.094, 0.0, 0.03), new T.Vector3(s * 0.062, -0.022, 0.085), new T.Vector3(0, -0.026, 0.118)], 0.0042, false, 16));
     // ---- cap: crown, button and a long curved peak
     const cEdge = th => { const a = Math.abs(th); return 0.15 - 0.032 * sm(0.9, 1.5, a) - 0.012 * sm(1.8, 2.8, a); };
@@ -837,7 +881,7 @@ varying vec3 poseCell;
   }
   // the textured player (vendor/player-rb.js): photo-textured cloth and skin. The cloth is neutral in the texture and takes the
   // team's colours here (mask: red = shirt, green = trousers, blue = bare skin); the skin takes each player's tone
-  const RB_KEY = { body: 'rb-body-2', head: 'rb-head-5' };
+  const RB_KEY = { body: 'rb-body-4', head: 'rb-head-8' };
   const BARE_ALL = /[?&]bare=1/.test(location.search);   // testing: no helmets or caps (the face pictures for Settings → My player)
   // faces: [face, shade] choices per team (the shade darkens a lighter face, for more variety); any team not listed uses them all
   // Use full hairlines throughout each XI. Texture IDs also select the
@@ -961,7 +1005,11 @@ varying vec3 poseCell;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = inkFor(shirt);
     let px = 46; g.font = '900 ' + px + 'px "Rush Display", Impact, sans-serif';
     while (px > 16 && g.measureText(name).width > 150) { px -= 2; g.font = '900 ' + px + 'px "Rush Display", Impact, sans-serif'; }
-    g.fillText(name, 128, 112);
+    if (name) {
+      drawCrest(g,178,48,28);
+      for (let i=0;i<3;i++) g.fillRect(65+i*8,51-i*4,5,6+i*4);
+    }
+    g.fillText(name, 128, 124);
     return (CHEST[key] = t);
   }
   // Facial hair, painted in the head's shader so every player can have his own without extra textures (all ten faces share
@@ -997,14 +1045,40 @@ varying vec3 poseCell;
     const hair = new T.Color().setRGB(0.045, 0.032, 0.024).multiplyScalar(0.8 + 0.5 * r(3));
     return LOOKS[name] = { beard: b, hair };
   }
+  // Fit the shared Rocketbox bind pose once, before skeleton cloning. Using
+  // the same deformation for the badge and number keeps the prints attached.
+  function fitShirt(geometry) {
+    const p = geometry.attributes.position, n = geometry.attributes.normal;
+    const smooth = T.MathUtils.smoothstep;
+    const profile = (y, centre, width) => 1-smooth(Math.abs(y-centre),0,width);
+    for (let i=0;i<p.count;i++) {
+      const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+      const torso = 1-smooth(Math.abs(x),.18,.30);
+      if (!torso || y<.88 || y>1.52) continue;
+      const waist = profile(y,1.08,.20)*torso;
+      const chest = profile(y,1.36,.16)*torso;
+      const sx=1-.135*waist+.065*chest, sz=1-.12*waist+.07*chest;
+      p.setXYZ(i,x*sx,y,z*sz);
+      const normal = new T.Vector3(n.getX(i)/sx,n.getY(i),n.getZ(i)/sz).normalize();
+      n.setXYZ(i,normal.x,normal.y,normal.z);
+    }
+    geometry.computeBoundingSphere();
+  }
   function rbMaterial(src, body) {
     const m = new T.MeshStandardMaterial({ map: src.map, roughness: body ? (LOOK_REFINED ? 0.86 : 0.82) : (LOOK_REFINED ? 0.72 : 0.7), metalness: 0 });
     const u = m.userData.u = { uMask: { value: RIG.rbMask }, uShirt: { value: new T.Color(1, 1, 1) }, uPants: { value: new T.Color(1, 1, 1) },
                                uTrim: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) },
-                               uBlink: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
+                               uCrown: { value: new T.Vector3() }, uBlink: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
-      if (!body) sh.vertexShader = 'uniform float uBlink; varying float vLidCover;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      if (body) {
+        // Creases under the chest stay in fabric coordinates as the spine turns.
+        sh.vertexShader = 'varying vec3 vShirt;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nvShirt = position;');
+        sh.fragmentShader = 'varying vec3 vShirt;\n' + sh.fragmentShader;
+      }
+      if (!body) sh.vertexShader = 'uniform float uBlink; varying float vLidCover; varying vec3 vScalp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vScalp = position;
         // Upper lid arcs in the shared 768px head atlas, before skinning.
         vec2 eye = vec2(abs(uv.x * 768.0 - 384.0) - 53.0, uv.y * 768.0);
         float span = clamp(1.0 - eye.x * eye.x / 430.0, 0.0, 1.0);
@@ -1013,26 +1087,72 @@ varying vec3 poseCell;
         vLidCover = lid * uBlink;
         transformed.y -= 0.012 * lid * uBlink;
         transformed.z += 0.0035 * lid * uBlink;`);
-      sh.fragmentShader = (body ? '' : 'varying float vLidCover;\n') + 'uniform vec3 uComplexion;\nuniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
+      sh.fragmentShader = (body ? '' : 'uniform vec3 uCrown; varying vec3 vScalp; varying float vLidCover;\n') + 'uniform vec3 uComplexion;\nuniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
   vec4 mk = texture2D(uMask, vUv);
+  float cloth = mk.r * (1.-smoothstep(.16,.23,abs(vShirt.x)));
+  float seam = vShirt.y + .17*abs(vShirt.x) + .025*sin(13.*vShirt.x+7.*vShirt.z);
+  float folds = sin(90.*seam) + .5*sin(144.*seam + 18.*vShirt.x);
+  diffuseColor.rgb *= 1. + .085*cloth*folds*(1.-smoothstep(.04,.17,abs(vShirt.y-1.09)));
   float tr = mk.r * mk.g;   // red and green together = the trim (collar, cuffs, side panels, trouser stripe)
-  diffuseColor.rgb *= mix(vec3(1.0), uShirt, mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);` : `#include <map_fragment>
-  if (!(vUv.x < 0.36 && vUv.y > 0.6)) { vec3 texel = diffuseColor.rgb;
+  diffuseColor.rgb *= mix(vec3(1.0), uShirt, mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);
+  // Shoulder panel and piping follow the shirt in bind space.
+  float chestY = vShirt.y - .38*min(abs(vShirt.x),.18);
+  float aa = max(.001,fwidth(chestY));
+  float bib = smoothstep(1.301-aa,1.301+aa,chestY);
+  float piping = 1.-smoothstep(.002,.003+aa,abs(chestY-1.301));
+  float stripe = smoothstep(.106,.152,abs(vShirt.x))*(1.-smoothstep(1.15,1.34,vShirt.y));
+  float shirt = mk.r-tr;
+  diffuseColor.rgb *= 1.-shirt*(.23*bib+.22*stripe);
+  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.82,.89,.98),shirt*.26*piping*clamp(.008/aa,0.,1.));` : `#include <map_fragment>
+  float hairMask = 0.0;
+  vec3 texel = diffuseColor.rgb;
+  if (!(vUv.x < 0.36 && vUv.y > 0.6)) {
     float relativeLight = dot(texel,vec3(.213,.715,.072)) / max(.015,dot(uComplexion,vec3(.213,.715,.072)));
     vec2 lip = (vUv * 768.0 - vec2(384.,310.)) / vec2(47.,18.);
     float skin = smoothstep(.20,.65,relativeLight) * smoothstep(.7,1.15,length(lip));
     // Preserve the fine relief of lids and lips while using one hue across the skin.
     vec2 eyeZone = (abs(vUv * 768.0 - vec2(384.,201.)) - vec2(52.,0.)) / vec2(48.,28.);
     skin *= mix(.4,1.,smoothstep(.55,1.1,length(eyeZone)));
-    vec3 baseSkin = uComplexion * clamp(.78 + .22 * relativeLight,.82,1.10);
+    // Retain nose, cheek and hairline contrast from the atlas. Compress
+    // the extremes so fitted portraits still match the neck under lights.
+    vec3 baseSkin = uComplexion * clamp(.44 + .56 * relativeLight,.64,1.30);
+    baseSkin = mix(baseSkin, texel, .18 + .42*uPortraitFill);
     diffuseColor.rgb = mix(mix(texel,baseSkin,skin),uComplexion*.82,smoothstep(.24,.75,vLidCover)) * uSkin;
-    diffuseColor.rgb = facialHair(diffuseColor.rgb, vUv); }   // not the eyes and teeth`)
+    diffuseColor.rgb = facialHair(diffuseColor.rgb, vUv);
+  }   // not the eyes and teeth
+  float detail = 1.-smoothstep(.001,.005,length(fwidth(vScalp)));
+  if (uCrown.x > 0.0 && vScalp.y > 1.58) {
+      // Shade in head coordinates across the portrait/atlas seam. Leave
+      // the photographed fringe, ears, glasses and eyebrows untouched.
+      float rear = 1.0 - smoothstep(-.076,-.023,vScalp.z);
+      float front = smoothstep(.025,.095,vScalp.z);
+      float edge = 1.706 + front*.055 - .113*rear + .004*sin(vScalp.x*86.);
+      hairMask = smoothstep(edge-.016,edge+.022,vScalp.y);
+      // Blend into dark nape texels only, preserving the ears and neckline.
+      float nape = (1.-smoothstep(-.058,-.018,vScalp.z))*smoothstep(1.58,1.64,vScalp.y);
+      hairMask = max(hairMask,nape*(1.-smoothstep(.025,.11,texel.r)));
+      float light = min(dot(texel,vec3(.26,.62,.12)),.072);
+      // Combed ridges follow the sweep of the fitted crown. Fade fine
+      // detail with screen distance so it cannot shimmer in match views.
+      float sweep = uCrown.y;
+      float flow = 215.*(vScalp.x-sweep*(vScalp.y-1.74)) + 42.*vScalp.z
+                   + 1.8*sin(46.*vScalp.z+24.*vScalp.x);
+      float strand = fhHash(floor(vec2(flow*6.,vScalp.y*118.+vScalp.z*80.))) - .5;
+      float lock = sin(flow + 2.5*sin(vScalp.y*125.+vScalp.x*88.));
+      float taper = uCrown.z*(1.-smoothstep(edge+.015,edge+.075,vScalp.y))*(1.-front);
+      float tone = (.012 + .59*light + .013*taper)
+        * (1.+detail*(.10*lock+.44*strand));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,.81,.73)*tone, hairMask);
+  }`)
         .replace('#include <emissivemap_fragment>', body ? '#include <emissivemap_fragment>' : `#include <emissivemap_fragment>
   totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.08, 0.05) * (1.0 - uPortraitFill);   // a faint warm glow, so the shadow side of a face isn't flat dark (light through skin)`);
       // The portrait already carries diffuse shading around the eyes and nose.
       // Keep some stadium light for depth without doubling the socket shadows.
       if (!body) sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>',
-        'outgoingLight = mix(outgoingLight, diffuseColor.rgb, uPortraitFill);\n#include <output_fragment>');
+        `outgoingLight = mix(outgoingLight, diffuseColor.rgb, uPortraitFill);
+        // Soften the floodlight hotspot on the back of a dark crown.
+        outgoingLight = mix(outgoingLight, clamp(outgoingLight,diffuseColor.rgb*.83,diffuseColor.rgb*2.1 + .005),hairMask);
+        #include <output_fragment>`);
     };
     m.customProgramCacheKey = () => RB_KEY[body ? 'body' : 'head'];
     return m;
@@ -1152,6 +1272,9 @@ varying vec3 poseCell;
       const bin = Uint8Array.from(atob(window.PLAYER_GLB), c => c.charCodeAt(0)).buffer;
       new T.GLTFLoader().parse(bin, '', g => {
         RIG.tmpl = g.scene; RIG.kit = g.userData.kit; g.scene.updateMatrixWorld(true);
+        if (!openerFit) g.scene.traverse(o => {
+          if (o.isMesh && /^RB_(Body|Back|Chest)$/.test(o.material.name)) fitShirt(o.geometry);
+        });
         RIG.faces = (g.userData.faces || []).map(f => ({ skin: new T.Color().setRGB(f.skin[0], f.skin[1], f.skin[2]).convertSRGBToLinear(), map: null }));
         RIG.originalFaces = new Map();
         if (g.userData.bodySkin) RIG.bodySkin = new T.Color().fromArray(g.userData.bodySkin).convertSRGBToLinear();
@@ -1243,6 +1366,62 @@ varying vec3 poseCell;
     return g;
   }
   const GLOVE_CUFF = renderQuery.get('gcuff') || 'model';   // 'model': the glove's own padded cuff (part of the glove); 'tube': the old forearm sleeve
+  // The imported knuckle pads stop just past the shaft centre. Complete
+  // the four distal rolls in palm space, sharing the existing leather draw.
+  function closeGloveFingers(geometry, anchor) {
+    const sign = -Math.sign(anchor.x), wraps = [geometry];
+    const radius = window.GRIP.handleRadius / GRIP3.size + .007;
+    for (let i=0;i<4;i++) {
+      const y = .0205 - i*.0152;
+      const path = Array.from({length:9},(_,j)=>{
+        const a = .24 - 3.05*j/8;
+        return new T.Vector3(-anchor.x + sign*radius*Math.cos(a),
+          y+.002*j/8, radius*Math.sin(a));
+      });
+      wraps.push(gTube(path,.007,9,7));
+    }
+    return gMerge(wraps);
+  }
+  // The binding is on the moving cuff mesh. A rigid strap on the palm
+  // would separate from it every time the wrist bends.
+  function bindCuff(mesh, centre) {
+    const axis = centre.clone().normalize(), p = mesh.geometry.attributes.position;
+    const uv = new Float32Array(2*p.count), v = new T.Vector3();
+    for(let i=0;i<p.count;i++) {
+      uv[2*i] = .5;
+      uv[2*i+1] = .5 + v.fromBufferAttribute(p,i).sub(centre).dot(axis)/.042;
+    }
+    mesh.geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+    mesh.material.map = GRIP3.binding ??= canvasTex(4,64,(ctx,w,h)=>{
+      ctx.fillStyle='#f9faf9';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#243453';ctx.fillRect(0,5,w,21);
+      ctx.fillStyle='#b4c3cf';ctx.fillRect(0,31,w,4);
+      ctx.fillStyle='#ff6f32';ctx.fillRect(0,38,w,8);
+    });
+  }
+  // Local pad coordinates mirror with the imported left/right glove.
+  // Share one printed leather texture across fingers, players and teams.
+  function finishPadding(mesh) {
+    const p=mesh.geometry.attributes.position, uv=new Float32Array(p.count*2);
+    for(let i=0;i<p.count;i++){
+      uv[2*i]=Math.abs(p.getX(i))/.066;
+      uv[2*i+1]=(p.getY(i)+.046)/.081;
+    }
+    mesh.geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+    mesh.material.map=GRIP3.padPrint ??= canvasTex(128,128,g=>{
+      const leather=g.createLinearGradient(0,0,128,0);
+      leather.addColorStop(0,'#a7b4c3'); leather.addColorStop(.34,'#ffffff');
+      leather.addColorStop(.82,'#edf2fa'); leather.addColorStop(1,'#a3b2be');
+      g.fillStyle=leather;g.fillRect(0,0,128,128);
+      g.transform(1,0,-.09,1,6,0);
+      g.fillStyle='#203958';g.fillRect(25,0,16,128);g.fillRect(48,0,5,128);
+      g.fillStyle='#f27239';g.fillRect(17,0,6,128);
+      g.fillStyle='#c3d1e1';
+      for(let y=2;y<128;y+=7)g.fillRect(36,y,2,4);
+    });
+    mesh.material.color.set(0xf3f6fa);
+    mesh.material.roughness=.66;
+  }
   function loadGrip() {
     if (GRIP3.tried || !window.GRIP_GLB || !window.GRIP || !T.GLTFLoader || !RIG.restQ) return;
     GRIP3.tried = true;
@@ -1255,12 +1434,23 @@ varying vec3 poseCell;
           if (renderQuery.get('gsmooth') !== '0') { const sg = smoothNormals(o.geometry); if (sg && sg !== o.geometry) o.geometry = sg; o.material.flatShading = false; o.material.needsUpdate = true; }
           if (LOOK_REFINED) o.material.roughness = Math.min(0.96, o.material.roughness + 0.035); // matte leather/fabric under stadium lights
           if (o.material.color && !o.material.userData.toned) { o.material.userData.toned = true; const c = o.material.color; if (c.r + c.g + c.b > 2.4) c.multiplyScalar(0.86); }   // whites a touch darker (floodlights)
-          if (/cuff/.test(o.name) || /cuff/.test(o.material.name)) { o.geometry.computeBoundingBox(); cuff = o.geometry.boundingBox.getCenter(new T.Vector3()); }
+          if (/cuff/.test(o.name) || /cuff/.test(o.material.name)) {
+            o.geometry.computeBoundingBox(); cuff = o.geometry.boundingBox.getCenter(new T.Vector3());
+            bindCuff(o,cuff);
+          }
+          if (/leather/.test(o.name)) {
+            o.geometry = closeGloveFingers(o.geometry,new T.Vector3().fromArray(s==='l'?window.GRIP.top:window.GRIP.bottom));
+            o.material.color.set(0xb4bdc5);
+          }
+          if (/fabric/.test(o.name)) o.material.color.set(0x99a9bb);
+          if (/seams/.test(o.name)) o.material.color.set(0x293e59);
+          if (/padding/.test(o.name)) finishPadding(o);
           if (GLOVE_CUFF === 'tube' ? /cuff|accent/.test(o.name) : /accent/.test(o.name)) o.visible = false; } });   // the loose strap flap ('accent') floats off a bent wrist   // the model's rigid cuff can't follow the forearm; Person draws its own (cuffG)
         const r = RIG.rest, anchor = new T.Vector3().fromArray(s === 'l' ? window.GRIP.top : window.GRIP.bottom);
         // Scale across the handle's axis. Scaling around the off-center palm
         // alone moves the finger wrap sideways by almost one handle radius.
         anchor.x *= GRIP3.size;
+        anchor.z = 0; // match the centred rubber shaft for either handedness
         // the hand inside the glove: wrist to knuckles runs from the cuff through the palm; knuckle line (index - pinky) toward the blade
         const dB = cuff ? cuff.clone().negate().normalize() : new T.Vector3(s === 'l' ? 1 : -1, -1, 0).normalize();
         const aB = new T.Vector3(0, -1, 0);
@@ -1349,7 +1539,7 @@ varying vec3 poseCell;
   }
   // A round handle can turn in the gloves as the blade opens. Fit the roll
   // around that shaft from both elbow approaches, keeping the hands together.
-  function fitBattingGrip(origin, bladeRotation, shaft, cuffs, palms, pos, rest, front, across, release, previous, dt, elbowWeight = 0) {
+  function fitBattingGrip(origin, bladeRotation, shaft, cuffs, palms, pos, rest, front, across, release, previous, dt, elbowWeight = 0, lastGrip = null) {
     let cosine = 0, sine = 0;
     const elbows = {};
     for (const side of ['l', 'r']) {
@@ -1390,46 +1580,119 @@ varying vec3 poseCell;
       const flex = new T.Quaternion().setFromUnitVectors(toCuff.clone().normalize(), toElbow);
       const angle = 2 * Math.acos(Math.min(1, Math.abs(flex.w)));
       flex.slerp(new T.Quaternion(), 1 - (1-release) * Math.min(GRIP3.cuffBend, GRIP3.cuffMax / Math.max(angle, .0001)));
+      // A near-straight arm can reverse the cuff's bend direction in one
+      // sample. Limit only local glove flex, never blade or contact timing.
+      if (lastGrip && dt >= 0 && dt < .09) {
+        const prior = lastGrip[side].flex;
+        flex.copy(prior.clone().rotateTowards(flex, dt * 16));
+      }
       cuff.applyQuaternion(flex).add(palm).applyQuaternion(inverseBlade);
       grip[side] = {rotation, palm, flex, elbow:elbows[side]};
     }
     return grip;
   }
-  // Only adjust an elbow when its forearm passes through the blade or its
-  // partner. Search on the elbow circle so neither wrist leaves its cuff.
-  function clearGripElbows(pos, origin, rotation, highGrip) {
+  // Keep the cuffs and handle in front of the shirt. A clear blade can
+  // still leave the top wrist buried in the ribs on a low drive.
+  function clearGripTorso(origin, rotation, cuffs, pos, front, target, grip) {
+    const up = pos.neck_01.clone().sub(pos.pelvis).normalize();
+    const across = new T.Vector3().crossVectors(up, front);
+    const height = pos.neck_01.distanceTo(pos.pelvis);
+    const offset = new T.Vector3();
+    let push = 0, centre = 0;
+    for (const cuff of [cuffs.l, cuffs.r, null]) {
+      if (cuff) offset.copy(cuff).applyQuaternion(rotation);
+      else offset.set(0,0,0);
+      offset.add(origin).sub(pos.pelvis);
+      const y = offset.dot(up), x = offset.dot(across), z = offset.dot(front);
+      // A fully extended cross-body arm has no elbow bend left to
+      // clear the ribs. Bring the handle inboard as that arm straightens.
+      if (cuff && z < .27) {
+        const sign = cuff === cuffs.l ? 1 : -1;
+        const crossing = T.MathUtils.smoothstep(-sign*x, .075, .20);
+        const low = 1 - T.MathUtils.smoothstep(z, .14, .27);
+        centre += sign * .10 * crossing * low *
+          (1 - T.MathUtils.smoothstep(y, height*.75, height));
+      }
+      const edge = Math.max(0, Math.abs(x) - .065);
+      const end = Math.max(0, .06 - y, y - height + .09);
+      const radius = cuff ? .205 : .19;
+      const d = Math.hypot(edge, end);
+      if (d < radius && z < radius)
+        push = Math.max(push, (Math.sqrt(radius*radius - d*d) - z) *
+          (1 - T.MathUtils.smoothstep(d, radius*.75, radius)));
+    }
+    if (push <= 0 && !centre) return false;
+    // Pivot the whole grip about the impact point while the blade is near
+    // the ball. Fade to translation once the ball has left the blade.
+    const pivot = A(target), before = origin.clone().sub(pivot);
+    const local = before.clone().negate().applyQuaternion(rotation.clone().invert());
+    const weight = 1 - T.MathUtils.smoothstep(bladeEnvelope.distanceToPoint(local), .05, .32);
+    origin.addScaledVector(front, push).addScaledVector(across, centre);
+    if (weight > 0) {
+      const turn = new T.Quaternion().setFromUnitVectors(before.clone().normalize(), origin.clone().sub(pivot).normalize());
+      turn.slerp(new T.Quaternion(), 1 - weight);
+      origin.lerp(before.applyQuaternion(turn).add(pivot), weight);
+      rotation.premultiply(turn);
+      for (const s of ['l','r']) {
+        grip[s].palm.applyQuaternion(turn);
+        grip[s].rotation.premultiply(turn);
+      }
+    }
+    return true;
+  }
+  // Search on the elbow circle so neither wrist leaves its cuff.
+  function clearGripElbows(pos, origin, rotation, highGrip, swinging) {
     const inverse = rotation.clone().invert();
     const local = name => pos[name].clone().sub(origin).applyQuaternion(inverse);
     const arms = ['l','r'].map(side => {
       const shoulder = local('upperarm_' + side), elbow = local('lowerarm_' + side), wrist = local('hand_' + side);
       const axis = wrist.clone().sub(shoulder).normalize();
       const centre = shoulder.clone().addScaledVector(axis, elbow.clone().sub(shoulder).dot(axis));
-      return {side, wrist, elbow, axis, centre, radial:elbow.clone().sub(centre)};
+      return {side, shoulder, wrist, elbow, axis, centre, radial:elbow.clone().sub(centre)};
     });
     const point = new T.Vector3(), near = new T.Vector3(), otherLine = new T.Line3();
     const head = highGrip ? new T.Line3(local('head'), local('headTop')) : null;
-    function overlap(elbow, wrist, other) {
+    const chest = swinging && new T.Line3(local('pelvis'), local('neck_01'));
+    if (chest) {
+      const up = chest.delta(new T.Vector3()).normalize();
+      chest.start.addScaledVector(up,.06);
+      chest.end.addScaledVector(up,-.09);
+    }
+    function overlap(elbow, arm, other) {
       otherLine.set(other.elbow, other.wrist);
-      let depth = 0;
+      let worst = 0, sum = 0;
       for (let i=0; i<=12; i++) {
-        point.lerpVectors(elbow, wrist, i/12);
+        let depth = 0;
+        point.lerpVectors(elbow, arm.wrist, i/12);
+        if (chest) {
+          chest.closestPointToPoint(point,true,near);
+          depth = Math.max(depth, .20 - point.distanceTo(near));
+        }
         if (head) {
           head.closestPointToPoint(point,true,near);
           depth = Math.max(depth, highGrip * (.19 - point.distanceTo(near)));
         }
         otherLine.closestPointToPoint(point,true,near);
-        depth = Math.max(depth, .073-point.distanceTo(near), .048-bladeEnvelope.distanceToPoint(point));
+        depth = Math.max(depth, .073-point.distanceTo(near), (swinging ? .072 : .048)-bladeEnvelope.distanceToPoint(point));
+        if (swinging) {
+          point.lerpVectors(elbow, arm.shoulder, i/12);
+          depth = Math.max(depth, .073 - bladeEnvelope.distanceToPoint(point));
+        }
+        worst = Math.max(worst,depth);
+        sum += depth;
       }
-      return depth;
+      // An immovable wrist can tie every candidate at the same maximum.
+      // Prefer the bend that frees the rest of the forearm in that case.
+      return worst + (swinging ? sum / 13 : 0);
     }
     const candidate = new T.Vector3();
     for (const [i,arm] of arms.entries()) {
       const other = arms[1-i], at = angle => candidate.copy(arm.radial).applyAxisAngle(arm.axis,angle).add(arm.centre);
-      let best = overlap(arm.elbow,arm.wrist,other), bestAngle = 0;
+      let best = overlap(arm.elbow,arm,other), bestAngle = 0;
       if (best < .0001) continue;
       for (let step=1;step<=12 && best>.0001;step++) {
         for (const sign of [-1,1]) {
-          const angle = sign*step*.14, depth = overlap(at(angle),arm.wrist,other);
+          const angle = sign*step*.14, depth = overlap(at(angle),arm,other);
           if (depth < best) { best = depth; bestAngle = angle; }
         }
       }
@@ -1440,7 +1703,7 @@ varying vec3 poseCell;
           const sign = Math.sign(bestAngle);
           for (let n=0;n<7;n++) {
             const mid = (lo+hi)/2;
-            if (overlap(at(sign*mid),arm.wrist,other)>.0001) lo=mid; else hi=mid;
+            if (overlap(at(sign*mid),arm,other)>.0001) lo=mid; else hi=mid;
           }
           bestAngle=sign*hi;
         }
@@ -1449,10 +1712,38 @@ varying vec3 poseCell;
       }
     }
   }
+  // A clearance search can switch sides of the elbow circle between two
+  // nearly identical poses. Transport the previous bend onto the current
+  // circle and bound only its rotation. The bat, cuffs and arm lengths stay fixed.
+  function followElbow(shoulder, wrist, elbow, previous, dt, origin, rotation) {
+    const axis = wrist.clone().sub(shoulder).normalize();
+    const centre = shoulder.clone().addScaledVector(axis, elbow.clone().sub(shoulder).dot(axis));
+    const bend = elbow.clone().sub(centre), radius = bend.length();
+    if (radius < 1e-5) return null;
+    bend.divideScalar(radius);
+    if (previous && dt >= 0 && dt < .09) {
+      const from = previous.bend.clone().applyQuaternion(new T.Quaternion().setFromUnitVectors(previous.axis,axis));
+      const angle = Math.atan2(axis.dot(from.clone().cross(bend)),from.dot(bend));
+      const limit = dt * Math.min(28, 3.6 / radius);
+      if (Math.abs(angle) > limit) {
+        const next = from.applyAxisAngle(axis,Math.sign(angle)*limit);
+        const candidate = centre.clone().addScaledVector(next,radius);
+        // Never drag a previously clear forearm through the rising blade.
+        const inverse = rotation.clone().invert(), point = new T.Vector3();
+        for (const end of [shoulder,wrist]) for (let i=0; i<=10; i++) {
+          point.lerpVectors(candidate,end,i/10).sub(origin).applyQuaternion(inverse);
+          if (bladeEnvelope.distanceToPoint(point) < .065) return {axis,bend};
+        }
+        bend.copy(next);
+        elbow.copy(candidate);
+      }
+    }
+    return {axis,bend};
+  }
   // Rendering constraints only: gameplay contact/scoring still use people().
   // Project the blade outside body/equipment capsules, then the two cuffs into
   // arm reach. Both arm IK chains are solved to the corrected bat below.
-  function clearBat(O, Bq, pos, rest, padded, grippedSides = ['l','r'], cuffOffsets = null, reachScale = .985) {
+  function clearBat(O, Bq, pos, rest, padded, grippedSides = ['l','r'], cuffOffsets = null, reachScale = .985, padRadius = .16) {
     const spine=pos.neck_01.clone().sub(pos.pelvis).normalize();
     const capsules=[
       [pos.pelvis.clone().addScaledVector(spine,.08),pos.neck_01.clone().addScaledVector(spine,-.04),.18],
@@ -1461,7 +1752,7 @@ varying vec3 poseCell;
     for(const s of ['l','r']) {
       capsules.push([pos['clavicle_'+s],pos['upperarm_'+s],.085]);
       capsules.push([pos['thigh_'+s],pos['calf_'+s],.12]);
-      capsules.push([pos['calf_'+s],pos['foot_'+s],padded?.16:.075]);
+      capsules.push([pos['calf_'+s],pos['foot_'+s],padded ? padRadius : .075]);
     }
     for(const z of [0,PITCH])for(const x of [-.1,0,.1])capsules.push([new T.Vector3(x,0,z),new T.Vector3(x,.735,z),.019]);
     const samples=[];
@@ -1622,6 +1913,107 @@ varying vec3 poseCell;
     return guard;
   }
 
+  // Shared batter variant. Expand each limb across its axis, leaving the
+  // joint centres, wrists, ankles, skin weights and bind matrices untouched.
+  const battingShapes = new WeakMap();
+  function battingShape(source, rest) {
+    if (battingShapes.has(source)) return battingShapes.get(source);
+    const shape = source.clone(), positions = shape.attributes.position;
+    const point = new T.Vector3(), radial = new T.Vector3();
+    const segments = [];
+    for (const side of ['l','r']) {
+      for (const [from,to,gain] of [['upperarm','lowerarm',.23],['lowerarm','hand',.26],['thigh','calf',.15]]) {
+        const origin = rest[from+'_'+side], axis = rest[to+'_'+side].clone().sub(origin);
+        segments.push({origin, axis, lengthSq:axis.lengthSq(), gain, forearm:from==='lowerarm'});
+      }
+    }
+    for (let i=0; i<positions.count; i++) {
+      point.fromBufferAttribute(positions,i);
+      for (const {origin,axis,lengthSq,gain,forearm} of segments) {
+        radial.subVectors(point,origin);
+        const t = radial.dot(axis)/lengthSq;
+        if (t<=0 || t>=1) continue;
+        radial.addScaledVector(axis,-t);
+        const mask = 1-T.MathUtils.smoothstep(radial.lengthSq(),.075**2,.105**2);
+        // Bias forearm volume toward the elbow and taper into the cuff.
+        const profile=forearm ? 1.4-1.25*t : 1;
+        point.addScaledVector(radial,mask*gain*profile*Math.sin(Math.PI*t));
+      }
+      const chest = (1-T.MathUtils.smoothstep(Math.abs(point.y-1.345),0,.21)) *
+        (1-T.MathUtils.smoothstep(Math.abs(point.x),.145,.24));
+      point.z *= 1+.17*chest;
+      point.x *= 1+.085*chest;
+      positions.setXYZ(i,point.x,point.y,point.z);
+    }
+    shape.computeBoundingSphere();
+    battingShapes.set(source,shape);
+    return shape;
+  }
+
+  // Work in bind space to keep the atlas, teeth and eyelids registered.
+  // Keep custom faces intact and keep the crown under its original helmet.
+  // Only the four fitted, uncovered portraits use these crown profiles.
+  // Displace the existing scalp so it inherits the neck and head weights.
+  const hairProfiles = new Map([
+    ['S. Gilmann', {lift:.020, sweep:.013, wave:.004, taper:.038}],
+    ['V. Kohlee',  {lift:.013, sweep:-.009, wave:.002, taper:.065}],
+    ['R. Sharmaa', {lift:.015, sweep:.003, wave:.006, taper:.012}],
+    ['face-18',    {lift:.016, sweep:-.011, wave:.002, taper:.037}]
+  ]);
+  const styledHeads = new WeakMap();
+  function styleCrown(base, cut) {
+    if (styledHeads.has(base)) return styledHeads.get(base);
+    const shape = base.clone(), p = shape.attributes.position;
+    const smooth = T.MathUtils.smoothstep;
+    for (let i=0; i<p.count; i++) {
+      const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+      const top = smooth(y,1.742,1.81);
+      const front = smooth(z,-.08,.092);
+      const ridge = Math.sin(x*128 + z*48) * Math.cos(z*83 - x*51);
+      const part = Math.exp(-(((x+cut.sweep*2.7-z*.14)/.012)**2));
+      const lift = cut.lift * (.25 + front) + cut.sweep*x*3.8 + cut.wave*ridge - .46*cut.lift*part*front;
+      const side = smooth(y,1.685,1.74) * (1-top) * smooth(Math.abs(x),.055,.087);
+      p.setXYZ(i,x*(1-cut.taper*side)+cut.sweep*top*front,
+        y+top*lift, z+top*front*(.38*cut.lift+cut.wave*ridge));
+    }
+    shape.computeVertexNormals();
+    const normals = shape.attributes.normal;
+    for (let i=0; i<p.count; i++) {
+      const w = smooth(p.getY(i),1.725,1.795);
+      if (w > 0) {
+        const radial = new T.Vector3(p.getX(i),p.getY(i)-1.70,p.getZ(i)*.88).normalize();
+        new T.Vector3().fromBufferAttribute(normals,i).lerp(radial,.65*w).normalize().toArray(normals.array,i*3);
+      }
+    }
+    shape.computeBoundingSphere();
+    styledHeads.set(base,shape);
+    return shape;
+  }
+
+  const battingHeads = new WeakMap();
+  function battingHead(base, identity, uncovered) {
+    let variants = battingHeads.get(base);
+    if (!variants) battingHeads.set(base, variants = new Map());
+    const style = hash(identity) % 3, key = style + (uncovered ? 3 : 0);
+    if (variants.has(key)) return variants.get(key);
+    const shape = base.clone(), p = shape.attributes.position;
+    const smooth = T.MathUtils.smoothstep;
+    for (let i=0; i<p.count; i++) {
+      const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+      const jaw = smooth(y,1.52,1.58) * (1-smooth(y,1.59,1.665)) * smooth(z,-.03,.05);
+      const brow = smooth(z,.075,.115) * (1-smooth(Math.abs(y-1.709),0,.019));
+      const crown = uncovered ? smooth(y,1.748,1.806) : 0;
+      const sweep = style===0 ? -.007 : style===1 ? .008 : 0;
+      const height = style===2 ? -.006 : .009 + sweep*x/.08;
+      p.setXYZ(i,x*(1+jaw*(style===0 ? .11 : style===1 ? -.08 : .04)) + crown*sweep,
+        y + height*crown - brow*.0025, z + .004*brow + .006*jaw);
+    }
+    shape.computeVertexNormals();
+    shape.computeBoundingSphere();
+    variants.set(key,shape);
+    return shape;
+  }
+
   class Person {
     constructor() {
       const g = this.g = new T.Group(); scene.add(g);
@@ -1702,7 +2094,18 @@ varying vec3 poseCell;
           // The flexible fabric under the wrist guard spans the seam when
           // the cuff bends away from the glove's rigid finger padding.
           GRIP3.bridgeGeo ??= new T.CylinderGeometry(0.033, 0.029, 1, 16, 1, true);
-          const bridge = new T.Mesh(GRIP3.bridgeGeo, GRIP3.cuffMat[0]);
+          GRIP3.bridgeMat ??= new T.MeshStandardMaterial({
+            roughness:.86, side:T.DoubleSide,
+            map:canvasTex(64,64,(g,w,h)=>{
+              g.fillStyle='#e4eaf0'; g.fillRect(0,0,w,h);
+              g.fillStyle='#263d5c'; g.fillRect(0,10,w,17);
+              g.fillStyle='#f77b3e'; g.fillRect(0,30,w,5);
+              g.fillStyle='#8b9aae'; g.fillRect(0,52,w,2);
+              g.fillStyle='#fff8';
+              for(let i=0;i<w;i+=4) g.fillRect(i,23,2,1);
+            },true)
+          });
+          const bridge = new T.Mesh(GRIP3.bridgeGeo, GRIP3.bridgeMat);
           bridge.visible = false;
           this.g.add(bridge);
           this.cuffBridge[s] = bridge;
@@ -1723,6 +2126,7 @@ varying vec3 poseCell;
       this.gripRel = {}; // A cached glove frame belongs to the previously attached skeleton.
       const root = T.SkeletonUtils.clone(useProduction ? PRODUCTION.template : RIG.tmpl);
       this.openerFit = false;
+      this.battingKit = false;
       this.model = root; this.bones = {}; this.parts = {};
       root.traverse(o => {
         if (o.isBone) this.bones[o.name] = o;
@@ -1820,9 +2224,12 @@ varying vec3 poseCell;
         const highGrip = T.MathUtils.smoothstep(bh.y - shoulderY, -.12, .18);
         const elbowWeight = Math.max(pr.bat.elbowWeight || 0, highGrip);
         const fittedGrip = fitBattingGrip(O, Bq, Y, cuffs, palms, pos, r, fwd, side, pr.bat.release || 0,
-          continuous ? previous.rotation : null, continuous ? time-previous.time : 0, elbowWeight);
-        this.battingGrip = {rotation:fittedGrip.shared, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
+          continuous ? previous.rotation : null, continuous ? time-previous.time : 0, elbowWeight, continuous && pr.bat.loftArc ? previous.grip : null);
+        this.battingGrip = {rotation:fittedGrip.shared, grip:fittedGrip, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
         clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,['l','r'],cuffs);
+        // A pivot can bring the blade corners closer to the raised pad.
+        if (pr.bat.contact && clearGripTorso(O,Bq,cuffs,pos,fwd,pr.bat.contact,fittedGrip))
+          clearBat(O,Bq,pos,r,true,['l','r'],cuffs,.985,.18);
         this.bat3 = { O, Bq, authoredO }; gripQ = {}; this.gripResidual = {};
         for (const s of ['l', 'r']) {
           const {rotation: gloveRotation, palm, flex} = fittedGrip[s];
@@ -1850,7 +2257,16 @@ varying vec3 poseCell;
           pos['handTip_' + s] = pos['hand_' + s].clone().add(v1.subVectors(palm, pos['hand_' + s]).multiplyScalar(2));
           this['glovePose_' + s] = { p: palm, q: gloveRotation, flex };
         }
-        clearGripElbows(pos, O, Bq, highGrip);
+        // Follow the bend that actually cleared the body in the previous
+        // frame. Otherwise the clearance search can undo the rate limit.
+        if (pr.bat.loftArc) clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
+        if (pr.bat.contact) for (const s of ['l','r']) {
+          this.battingGrip[s] = followElbow(pos['upperarm_'+s],pos['hand_'+s],pos['lowerarm_'+s],
+            continuous ? previous[s] : null, continuous ? time-previous.time : 0, O, Bq);
+        }
+        if (!pr.bat.loftArc) clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
+        if (PRODUCTION?.audit) for (const s of ['l','r'])
+          this.armFit[s].fittedElbow = pos['lowerarm_'+s].toArray();
         hint.poleL = pole(pos.upperarm_l, pos.lowerarm_l, pos.hand_l, fwd); hint.poleR = pole(pos.upperarm_r, pos.lowerarm_r, pos.hand_r, fwd);
       }
       if(G3 && pr.bat.carry) {
@@ -2053,15 +2469,24 @@ varying vec3 poseCell;
         let [fi, shade] = own || pool[(pr.faceKey ?? squadSlot) % pool.length], face = RIG.faces[fi % RIG.faces.length];
         const id = pl?.portraitId || (!own && pr.pid);
         const original = id && !(pl?.photo && pl.photo3d !== false) ? portraitHead(id,this.baseHead) : null;
-        P.RB_Head.geometry = original?.geometry || this.baseHead;
-        uh.uPortraitFill.value = original ? .52 : 0;
+        const base = original?.geometry || this.baseHead;
+        const bare = !this.helmet.visible && !this.cap.visible && !pr.umpire;
+        const cut = original && bare && hairProfiles.get(id);
+        // A fitted portrait already has an authored jaw and brow. Applying
+        // a name-derived head shape again made it differ from its preview.
+        const shaped = this.battingKit && !original && !pl && !own && pr.pid
+          ? battingHead(base, pr.pid, bare && !cut) : base;
+        P.RB_Head.geometry = cut ? styleCrown(shaped,cut) : shaped;
+        uh.uCrown.value.set(cut ? 1 : 0, cut ? cut.sweep*100 : 0, cut ? cut.taper*12 : 0);
+        uh.uPortraitFill.value = original ? .46 : 0;
         if (original) { face = original; shade = .85; }
         const pf = pl && pl.photo && pl.photo3d ? photoFace(pl, fi) : null;
         if (pf) { face = pf; shade = 1; }   // his photo on his face: its own skin colour, so no tone on top
         if (face) uh.uComplexion.value.copy(face.skin);
         const blinkCycle = 3.2 + (skinIdx % 19) * .089;
         const blinkTime = (G.poseTime + (skinIdx % 103) * .127) % blinkCycle;
-        uh.uBlink.value = .16 + .84 * T.MathUtils.smoothstep(blinkTime, 0, .09) *
+        const lid = pr.bat && !pr.bat.carry ? .20 : .12;
+        uh.uBlink.value = lid + (1-lid) * T.MathUtils.smoothstep(blinkTime, 0, .09) *
           (1 - T.MathUtils.smoothstep(blinkTime, .115, .23));
         if (face && face.map && P.RB_Head.material.map !== face.map) { P.RB_Head.material.map = face.map; P.RB_Head.material.needsUpdate = true; }
         // a darker tone from a lighter photo: take away more blue than red, as real darker skin has (an even darkening goes grey)
@@ -2069,7 +2494,7 @@ varying vec3 poseCell;
         if (original?.tint && !pf) uh.uSkin.value.copy(original.tint);
         const look = playerLook(pr.pid || '');   // his own facial hair (from his name)
         if (original || pf) {
-          const stubble = original && id === 'S. Gilmann' ? 1 : 0;
+          const stubble = original && id === 'S. Gilmann' ? .35 : 0;
           uh.uBeard.value.set(stubble, 0, 0, 0);
         } else uh.uBeard.value.copy(look.beard);
         uh.uHair.value.copy(look.hair);
@@ -2116,6 +2541,15 @@ varying vec3 poseCell;
     set(pr) {
       const j = pr.j, bat = pr.team === 'bat', keeper = !!pr.keeper;
       if (this.model) this.model.visible = true;
+      if (!openerFit && this.parts?.RB_Body && this.battingKit !== bat) {
+        for (const key of ['RB_Body','RB_Back','RB_Chest']) {
+          const part = this.parts[key];
+          part.userData.baseGeometry ??= part.geometry;
+          const base = part.userData.baseGeometry;
+          part.geometry = bat ? battingShape(base, this.rig.rest) : base;
+        }
+        this.battingKit = bat;
+      }
       if (openerFit && this.parts?.RB_Body) {
         const opener = G.inn?.bat?.players[0];
         const fitted = !!(bat && opener && pr.pid === (opener.key || opener.name));
@@ -2139,7 +2573,7 @@ varying vec3 poseCell;
           this.openerFit = fitted;
         }
       }
-      if (this.openerFit && !this.bootShadows) {
+      if ((this.openerFit || this.battingKit) && !this.bootShadows) {
         this.bootShadows = ['L', 'R'].map(() => {
           const shadow = new T.Mesh(blobGeo, blobMat.clone());
           shadow.scale.set(.21, 1, .35);
@@ -2150,7 +2584,7 @@ varying vec3 poseCell;
       if (this.bootShadows) {
         for (const [index, side] of ['L', 'R'].entries()) {
           const shadow = this.bootShadows[index], foot = j['foot' + side], dir = j['footDir' + side];
-          shadow.visible = this.openerFit && !!dir && foot[1] < .14;
+          shadow.visible = (this.openerFit || this.battingKit) && !!dir && foot[1] < .14;
           if (shadow.visible) {
             shadow.position.set(foot[0] + dir[0] * .045, .016, foot[2] + dir[2] * .045);
             shadow.rotation.y = Math.atan2(dir[0], dir[2]);
@@ -2458,12 +2892,15 @@ varying vec3 poseCell;
   function teamColours() {
     const bat = G.inn ? G.inn.bat : null, bowl = G.inn ? G.inn.bowl : null;
     M3.batShirt.color.set(bat ? bat.col : '#3d7dff'); M3.batPants.color.set(bat ? bat.dark : '#173f99');
-    M3.helmet.color.set(bat ? (bat.helmet || bat.dark) : '#173f99');
+    M3.helmet.color.set(bat ? (bat.helmet || bat.dark) : '#173f99').multiplyScalar(.60);
     if(PRODUCTION?.reference)M3.helmet.color.multiplyScalar(.30);
     M3.bowlShirt.color.set(bowl ? bowl.col : '#ffd23c'); M3.bowlPants.color.set(bowl ? bowl.dark : '#0e6b40');
     M3.cap.color.set(bowl ? bowl.dark : '#0e6b40');
-    if (!M3.keepHelmet) M3.keepHelmet = M3.helmet.clone();   // the keeper wears his own side's helmet
-    M3.keepHelmet.color.set(bowl ? (bowl.helmet || bowl.dark) : '#0e6b40');
+    if (!M3.keepHelmet) {
+      M3.keepHelmet = M3.helmet.clone();
+      M3.keepHelmet.onBeforeCompile = M3.helmet.onBeforeCompile;
+    }
+    M3.keepHelmet.color.set(bowl ? (bowl.helmet || bowl.dark) : '#0e6b40').multiplyScalar(.60);
     // the trim (collar, cuffs, side panels): the team's second colour, made lighter or darker so it stands out on the shirt
     for (const [trim, shirt, pants] of [[M3.batTrim, M3.batShirt, M3.batPants], [M3.bowlTrim, M3.bowlShirt, M3.bowlPants]])
       trim.color.copy(pants.color).lerp(shirt.color, 0.0).multiplyScalar(1.0);
@@ -2529,7 +2966,26 @@ varying vec3 poseCell;
     loadModel(); loadEquipment(); loadGrip(); loadProduction();
     pool.forEach((p, i) => { if (i < list.length) p.set(list[i]); else { p.g.visible = false; if (p.model) p.model.visible = false; } });
     const perfFitEnd = perf ? performance.now() : 0;
-    blobs.forEach((b, i) => { b.visible = i < list.length; if (b.visible) b.position.set(list[i].at[0], 0.012, list[i].at[2]); });
+    // The simulated runner can already be turning while the diving body is
+    // still sliding. Follow the filmed joints, including on a replay seek.
+    blobs.forEach((b, i) => {
+      const player = list[i];
+      b.visible = !!player;
+      if (!player) return;
+      const {at, j} = player;
+      const low = player.team === 'bowl' && !player.keeper && j?.pelvis
+        ? 1 - T.MathUtils.smoothstep(j.pelvis[1], .4, .88) : 0;
+      b.position.set(at[0], .012, at[2]);
+      b.scale.set(.9, 1, .9);
+      b.rotation.y = 0;
+      if (low > 0) {
+        const pelvis = j.pelvis, dx = j.neck[0] - pelvis[0], dz = j.neck[2] - pelvis[2];
+        b.position.x += low * (pelvis[0] - at[0] + dx * .2);
+        b.position.z += low * (pelvis[2] - at[2] + dz * .2);
+        b.scale.z += 1.8 * low * Math.hypot(dx, dz);
+        b.rotation.y = Math.atan2(dx, dz);
+      }
+    });
 
     { const c = G.coin; coinMesh.visible = !!c; if (c) { coinMesh.position.set(c.pos[0], c.pos[1], c.pos[2]); coinMesh.rotation.set(c.ang, 0, 0); } }
     const bp = G.M ? ballPos() : null;
