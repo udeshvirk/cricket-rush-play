@@ -945,11 +945,9 @@
         <button class="btn ghost" id="commentaryToggle" type="button" aria-controls="commentaryVoices" aria-pressed="false" title="Spoken commentary in the device's own voice.">Commentary: off</button>
         </div>
         <div id="commentaryVoices" hidden>
-          <label class="sechead" for="commentaryVoice">Commentary voice</label>
-          <div class="voice-controls">
-            <select id="commentaryVoice" aria-describedby="commentaryVoiceStatus"><option value="">Automatic</option></select>
-            <button class="btn ghost" id="commentaryListen" type="button">Listen</button>
-          </div>
+          <div class="sechead" id="commentaryVoiceHead">Commentary voice</div>
+          <div class="opts" id="commentaryVoice" role="group" aria-labelledby="commentaryVoiceHead" aria-describedby="commentaryVoiceStatus"></div>
+          <div class="voice-controls"><button class="btn ghost" id="commentaryListen" type="button">Listen</button></div>
           <p class="how" id="commentaryVoiceStatus" aria-live="polite">Uses voices available in your browser.</p>
         </div>
       </div>
@@ -1210,7 +1208,7 @@
         <button class="btn" id="resume" type="button">Resume</button>
         <button class="btn ghost" id="netsPauseRepeat" type="button" hidden>Repeat last ball</button>
       </div>
-      <details class="pause-options"><summary>Match options</summary><div class="row">
+      <details class="pause-options" open><summary>Match options</summary><div class="row">
         <button class="btn ghost" id="autoOver" type="button">Auto-play this over</button>
         <button class="btn ghost" id="autoInn" type="button">Simulate this innings</button>
         <button class="btn ghost" id="autoBowlToggle" type="button">Computer bowls for me</button>
@@ -3266,24 +3264,32 @@ function showCommentarySetting(){
   commentaryButton.textContent=commentary.supported?'Commentary: '+(commentary.enabled?'on':'off'):'Commentary: not on this device';commentaryButton.disabled=!commentary.supported;commentaryButton.setAttribute('aria-pressed',String(commentary.enabled));}
 showCommentarySetting();
 commentaryButton.addEventListener('click',()=>{commentary.unlock();commentary.setEnabled(!commentary.enabled);try{localStorage.setItem('cricket-rush-commentary-preview',commentary.enabled?'on':'off');}catch(e){}showCommentarySetting();});
-const voiceSelect=$('commentaryVoice'),voiceStatus=$('commentaryVoiceStatus');
+const voiceStatus=$('commentaryVoiceStatus');
 let savedCommentaryVoice='';
 try{savedCommentaryVoice=localStorage.getItem('cricket-rush-commentary-voice')||'';}catch(e){}
 commentary.setVoice?.(savedCommentaryVoice);
+// The voice as tap buttons like the other settings (owner, 19 December 2026: the dropdown opened the phone's own list).
+// At most VOICE_MAX: natural-sounding voices first, cricket accents next, the saved one always kept.
+const VOICE_MAX=9,VOICE_REGION={AU:'Australia',GB:'UK',IN:'India',US:'US',NG:'Nigeria',ZA:'South Africa',IE:'Ireland',NZ:'New Zealand',CA:'Canada',SG:'Singapore',KE:'Kenya',PH:'Philippines',HK:'Hong Kong',TZ:'Tanzania',PK:'Pakistan',LK:'Sri Lanka',BD:'Bangladesh',JM:'Jamaica'};
+const voiceId=v=>v.voiceURI||v.name,voiceRegion=v=>{const r=(v.lang.split(/[-_]/)[1]||'').toUpperCase();return VOICE_REGION[r]||r||'English';};
+const voiceScore=v=>(/natural|neural|premium|enhanced|online/i.test(v.name)?4:0)+({IN:3,GB:3,AU:3,ZA:2,NZ:2,PK:2,LK:2}[(v.lang.split(/[-_]/)[1]||'').toUpperCase()]||0)+(v.localService===false?0:0.5);
+const voiceShort=v=>v.name.replace(/\(.*?\)/g,'').replace(/\b(Microsoft|Google|Apple|Samsung|Online|Natural|Neural|Premium|Enhanced|English|UK|US|United Kingdom|United States|Australia|India|Nigeria)\b/gi,'').replace(/[-·_]+/g,' ').replace(/\s+/g,' ').trim();
 function showCommentaryVoices(){
   const info=commentary.voiceInfo?.()||{voices:[],selected:null};
-  voiceSelect.replaceChildren(new Option('Automatic',''));
-  for(const v of info.voices)voiceSelect.add(new Option(v.name+' · '+v.lang,v.voiceURI||v.name));
-  voiceSelect.value=info.voices.some(v=>(v.voiceURI||v.name)===savedCommentaryVoice)?savedCommentaryVoice:'';
-  voiceSelect.disabled=!commentary.supported;
+  let list=info.voices.slice().sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const saved=list.find(v=>voiceId(v)===savedCommentaryVoice);
+  list=list.slice(0,VOICE_MAX);if(saved&&!list.includes(saved))list[list.length-1]=saved;
+  const per={};for(const v of list)per[voiceRegion(v)]=(per[voiceRegion(v)]||0)+1;
+  const seen={},items=[{html:'Automatic',id:''}].concat(list.map(v=>{const reg=voiceRegion(v);let lab=reg;if(per[reg]>1){seen[reg]=(seen[reg]||0)+1;lab+=' · '+(voiceShort(v)||seen[reg]);}return{html:esc(lab),id:voiceId(v),disabled:!commentary.supported};}));
+  const cur=saved?savedCommentaryVoice:'';
+  optButtons('commentaryVoice',items,it=>it.id===cur,it=>{
+    savedCommentaryVoice=it.id;commentary.setVoice?.(savedCommentaryVoice);
+    try{localStorage.setItem('cricket-rush-commentary-voice',savedCommentaryVoice);}catch(e){}
+    showCommentaryVoices();commentary.preview?.();   // hear it straight away
+  });
   $('commentaryListen').disabled=!commentary.supported;
-  voiceStatus.textContent=info.selected?'Using '+info.selected.name+'. Try Listen to compare voices.':'Uses your browser’s default voice. Available voices may take a moment to load.';
+  voiceStatus.textContent=info.selected?'Using '+info.selected.name+'. Tap a voice to hear it.':'Uses your browser’s default voice. Available voices may take a moment to load.';
 }
-voiceSelect.addEventListener('change',()=>{
-  savedCommentaryVoice=voiceSelect.value;commentary.setVoice?.(savedCommentaryVoice);
-  try{localStorage.setItem('cricket-rush-commentary-voice',savedCommentaryVoice);}catch(e){}
-  showCommentaryVoices();
-});
 $('commentaryListen').addEventListener('click',()=>{
   if(!commentary.preview?.())voiceStatus.textContent='Turn sound on to listen to a sample.';
 });
