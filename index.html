@@ -475,7 +475,7 @@
   #tvcard .c { font-size: 14px; font-weight: 700; color: var(--amber); white-space: normal; line-height: 1.25; margin-top: 1px; }   /* (wraps on a phone) */ #tvcard .c:empty { display: none; }
   /* the batter's card on a wicket, a fifty or a hundred (batCard): name, runs (balls), 4s, 6s, strike rate, how out */
   #batcard { left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
-             width: min(440px, calc(100vw - 32px)); background: var(--panel); border-radius: 12px; overflow: hidden; padding: 0 0 10px;
+             width: max-content; min-width: 240px; max-width: min(360px, calc(100vw - 32px)); background: var(--panel); border-radius: 12px; overflow: hidden; padding: 0 0 10px;
              border-top: 4px solid var(--c, var(--amber)); box-shadow: 0 10px 30px #0008; transition: opacity 0.3s, transform 0.3s; }
   #batcard.show { opacity: 1; transform: translate(-50%, 0); }
   /* your own player's photo (My players), on his cards */
@@ -1513,6 +1513,10 @@ const FIELDS = {
               ['mid-on', 20, 25], ['midwicket', 62, 27], ['square leg', 100, 25], ['fine leg', 158, 50], ['wicketkeeper', 180, 13]],
   balanced: [['third man', -145, 58], ['point', -95, 26], ['cover', -55, 29], ['mid-off', -22, 26], ['mid-on', 22, 26],
              ['midwicket', 68, 28], ['deep square leg', 102, 60], ['long-on', 18, 62], ['fine leg', 160, 52], ['wicketkeeper', 180, 13]],
+  // the computer's attacking field after the powerplay (owner, 19 December 2026: "sometimes only two fielders outside even after
+  // the powerplay"): the slip stays, three out instead of one (newFielders)
+  attackingMid: [['first slip', -165, 16], ['point', -95, 24], ['cover', -55, 27], ['mid-off', -20, 25], ['mid-on', 20, 25],
+                 ['midwicket', 62, 27], ['deep square leg', 102, 60], ['third man', -145, 58], ['fine leg', 158, 52], ['wicketkeeper', 180, 13]],
   defensive: [['third man', -145, 60], ['point', -95, 24], ['cover', -55, 29], ['long-off', -14, 62], ['long-on', 14, 62],
               ['deep midwicket', 62, 61], ['square leg', 100, 27], ['fine leg', 158, 55], ['mid-on', 26, 26], ['wicketkeeper', 180, 13]],
 };
@@ -4105,6 +4109,7 @@ function adaptField(preset) {
 }
 function newFielders() {
   let base = FIELDS[inn ? inn.field : 'balanced'];
+  if (inn && inn.field === 'attacking' && inn.userBats && fieldRestriction().phase > 1) base = FIELDS.attackingMid;   // the computer's, after the powerplay
   if (inn?.userBats && M?.mode === 'match' && M.diff.plan > 0 && !PRACTICE) {
     // Keep point square and move cover a little wider to guard the channel.
     base = base.map(f => f[0] === 'cover' ? ['cover', -62, 25] : f);
@@ -6963,7 +6968,7 @@ function renderPick() {
     box.appendChild(el);
   });
   const pp = inPP(); if (pp) fieldSel = 'attacking';
-  optButtons('fieldPick', Object.keys(FIELDS).map(f => ({ f, html: FIELD_INFO[f][0], disabled: pp && f !== 'attacking' })), it => it.f === fieldSel,
+  optButtons('fieldPick', Object.keys(FIELD_INFO).map(f => ({ f, html: FIELD_INFO[f][0], disabled: pp && f !== 'attacking' })), it => it.f === fieldSel,
     it => { fieldSel = it.f; renderPick(); });
   drawFieldPreview();
   const restriction=fieldRestriction();
@@ -8910,7 +8915,7 @@ function batCard(p, c, team, kind, name, how) {
   el.querySelector('.nm').textContent = p.name;
   el.querySelector('.r').textContent = c.runs; el.querySelector('.b').textContent = '(' + c.balls + ')';
   el.querySelector('.st').hidden = c.runs === 0;
-  el.querySelector('.st').innerHTML = '<span>Fours <b>' + c.fours + '</b></span><span>Sixes <b>' + c.sixes + '</b></span><span>Strike rate <b>' + (c.balls ? Math.round(c.runs / c.balls * 100) : 0) + '</b></span>';
+  el.querySelector('.st').innerHTML = '<span><b>' + c.fours + '</b> ' + (c.fours === 1 ? 'four' : 'fours') + '</span><span><b>' + c.sixes + '</b> ' + (c.sixes === 1 ? 'six' : 'sixes') + '</span><span>SR <b>' + (c.balls ? Math.round(c.runs / c.balls * 100) : 0) + '</b></span>';
   el.querySelector('.how').textContent = how || '';
   el.style.setProperty('--c', team.col); el.style.setProperty('--k', kind === 50 || kind === 100 || kind === 'golden' ? '#ffd36a' : kind === 'duck' ? '#f3efe4' : '#ff6a5a');
   el.classList.toggle('milestone', kind === 50 || kind === 100);
