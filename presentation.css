@@ -309,6 +309,10 @@ body:not(.touchui) .touchonly,body.touchui .keysonly{display:none}
 .plot-tabs button[aria-pressed=true] {color:var(--night);background:var(--amber)}
 .match-analysis select {display:block;margin:0 auto;width:min(92%,300px);padding:5px 10px;border:1px solid var(--line);background:#142636}
 .match-analysis select[hidden] {display:none}
+.plot-filter {display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0 8px}
+.plot-filter[hidden] {display:none}
+.plot-filter button {font:600 12px/1.2 var(--ui);color:var(--chalk);background:#142636;border:1px solid var(--line);border-radius:16px;min-height:34px;padding:4px 11px;cursor:pointer}
+.plot-filter button[aria-pressed=true] {color:var(--night);background:var(--amber);border-color:var(--amber)}
 .plot {padding:10px 8px 12px;text-align:center}
 .plot svg {display:block;margin:0 auto 10px;width:min(100%,360px);height:auto}
 .plot text {text-anchor:middle;fill:#c8d9e8;font:600 10px var(--ui)}
@@ -339,3 +343,73 @@ body:not(.touchui) .touchonly,body.touchui .keysonly{display:none}
   .plot-tabs {margin-bottom:6px}
   .over-grid {height:115px}
 }
+
+/* "Your turn": the held first ball / hand-back after auto-play. Big, mid-screen, above any card. */
+#game #nextTag.turn {
+  top:auto;bottom:calc(34% + env(safe-area-inset-bottom,0px));opacity:1;z-index:30;
+  font:800 20px/1.1 var(--ui);letter-spacing:.08em;color:#1a1204;background:linear-gradient(110deg,#ffd078,#ffb347);
+  padding:10px 18px;border-radius:10px;box-shadow:0 6px 22px #0008;animation:turnPulse 1.6s ease-in-out infinite;
+}
+@keyframes turnPulse {50%{transform:translateX(-50%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#game #nextTag.turn{animation:none}}
+@media (max-height:460px){#game #nextTag.turn{font-size:15px;padding:7px 12px;bottom:46%}}
+
+/* bowling meter: say what to do; touch has no Space key */
+#meter .cap {position:absolute;left:0;right:0;bottom:calc(100% + 10px);text-align:center;font:700 12px/1 var(--ui);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--chalk);text-shadow:0 1px 3px #000c;pointer-events:none;white-space:nowrap}
+#meter.locked .cap {visibility:hidden}
+body.touchui #btnBowl small {display:none}
+
+/* ---------- Phone and tablet touch fixes (playtests, 22 December 2026) ---------- */
+/* Upright phones: the bowling meter sat behind the variation buttons (three rows bottom left); lift it above them. */
+@media (max-width:720px) and (orientation:portrait) {
+  #meter {bottom:calc(158px + env(safe-area-inset-bottom,0px))}
+  /* pause / sound / full screen: bigger targets with room between them (it was easy to mute instead of pause) */
+  #mapwrap .tools {gap:6px}
+  #mapwrap .tools button {width:34px;height:34px;font-size:14px}
+
+}
+/* Upright tablets: the meter touched the Slower button; the variation buttons were small. */
+@media (min-width:721px) and (orientation:portrait) {
+  #meter {bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+  body.touchui .vars {width:min(40vw,300px);gap:8px}
+  body.touchui .var {height:46px}
+}
+/* Score strip readable on phones (it was 9-10 px) */
+@media (max-width:600px) {
+  #tvbar #scorebar .team {font-size:11px}
+  #tvbar #scorebar .overs,#tvbar #scorebar .need {font-size:11px}
+  #tvbar #batline {font-size:11px;flex-wrap:wrap;row-gap:0}   /* the bowler drops to a second line instead of running out of the panel */
+  #tvbar .chip {font-size:11px}
+}
+/* Phones on their side (taller than the 253 px minimum): bigger batting buttons, icons and score text */
+@media (max-height:460px) and (min-height:340px) {
+  .shotsel button {width:96px;height:42px;font-size:16px}
+  .batside {width:112px}
+  .batside button {height:40px;min-width:48px;font-size:12px}
+  #mapwrap .tools {gap:8px}
+  #mapwrap .tools button {width:34px;height:34px;font-size:13px}
+  #tvbar #scorebar .runs {font-size:20px}
+  #tvbar #scorebar .team,#tvbar #scorebar .overs,#tvbar #scorebar .need {font-size:11px}
+  #tvbar #batline {font-size:10px}
+  #tvbar .chip {font-size:10px;min-width:17px;height:17px}
+}
+/* Settings and pause buttons: comfortable touch targets */
+body.touchui .pause-options .btn {min-height:44px}
+body.touchui #settings .opt {min-height:42px}
+/* Fast-forward tag: under the score panel on upright phones (the taller panel covered it; owner, 22 December 2026) */
+@media (max-width:720px) and (orientation:portrait) {
+  /* under the score panel, wherever it ends (--hud-top is measured in the script; the numbers are the fallback) */
+  #tvcard {top:calc(var(--hud-top,118px) + 8px)}
+  #timing {top:calc(var(--hud-top,118px) + 12px)}
+  #nextTag {top:calc(var(--hud-top,118px) + 48px)}
+  #ffTag {top:calc(var(--hud-top,124px) + 92px)}   /* below the over card too */
+  #tvbar {max-width:calc(100% - 140px)}   /* clear of the mini-map and the icons */
+}
+/* iPad upright: the tall score panel reached the centred tags */
+@media (min-width:721px) and (orientation:portrait) { #ffTag,#nextTag {top:calc(var(--hud-top,124px) + 10px)} }
+/* Phones on their side: the over card starts below the (now larger) score panel */
+@media (max-height:460px) and (min-height:340px) { #tvcard {top:calc(76px + env(safe-area-inset-top,0px))} }
+/* Phones on their side: the meter ran into the variation buttons on the shortest screens; bigger variation buttons when there's room */
+@media (max-height:460px) { #meter {width:min(38vw,290px)} }
+@media (max-height:460px) and (min-height:340px) { body.touchui .var {height:36px} }
