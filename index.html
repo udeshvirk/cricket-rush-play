@@ -791,7 +791,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #menu .menu-primary::after, #menu .levels > *, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-0abf023">
 </head>
 <body>
 
@@ -1263,42 +1263,42 @@
   </div>
 </div>
 
-<script src="tournament.js"></script>
-<script src="franchise-teams.js"></script>
-<script src="vendor/three.min.js"></script>
-<script src="vendor/postprocessing.min.js"></script>
-<script src="vendor/GLTFLoader.js"></script>
-<script src="vendor/SkeletonUtils.js"></script>
-<script async src="vendor/original-player-faces.js" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js"></script>
-<script async src="vendor/equipment-model.js"></script>
-<script async src="vendor/grip-model.js"></script>
-<script src="vendor/fielder-clips.js"></script>
-<script src="player-production/config.js"></script>
-<script src="player-production/locomotion.js"></script>
-<script src="player-production/motion.js"></script>
-<script src="player-production/batting-clips.js"></script>
-<script src="player-production/cut-recordings.js"></script>
-<script src="player-production/defence-recordings.js"></script>
-<script src="player-production/drive-recordings.js"></script>
-<script src="player-production/leg-recordings.js"></script>
-<script src="player-production/kohli-flick-recordings.js"></script>
-<script src="player-production/root-cover-recordings.js"></script>
-<script src="player-production/babar-straight-recordings.js"></script>
-<script src="player-production/kohli-off-recordings.js"></script>
-<script src="player-production/slog-recordings.js"></script>
-<script src="player-production/stance-recordings.js"></script>
-<script src="player-production/sweep-recordings.js"></script>
-<script src="player-production/stokes-recordings.js"></script>
-<script src="player-production/brook-recordings.js"></script>
-<script src="player-production/helicopter-recordings.js"></script>
-<script src="player-production/inside-out-recordings.js"></script>
-<script src="player-production/walkoff-recordings.js"></script>
-<script src="player-production/diagnostics.js"></script>
-<script src="commentary.js"></script>
-<script src="identity-migration.js"></script>
-<script src="player-production/equipment-preview.js"></script>
-<script src="render3d.js"></script>
+<script src="tournament.js?v=cricket-rush-0abf023"></script>
+<script src="franchise-teams.js?v=cricket-rush-0abf023"></script>
+<script src="vendor/three.min.js?v=cricket-rush-0abf023"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-0abf023"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-0abf023"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-0abf023"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-0abf023" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-0abf023"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-0abf023"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-0abf023"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/config.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/motion.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-0abf023"></script>
+<script src="commentary.js?v=cricket-rush-0abf023"></script>
+<script src="identity-migration.js?v=cricket-rush-0abf023"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-0abf023"></script>
+<script src="render3d.js?v=cricket-rush-0abf023"></script>
 <script>
 (() => {
 'use strict';
@@ -1711,7 +1711,9 @@ const crowdFrames = 32, crowdStyles = 8;
 function drawCrowdAtlas(cellWidth,cellHeight,shirts,mask=false) {
   const canvas=document.createElement('canvas');
   canvas.width=cellWidth*crowdFrames; canvas.height=cellHeight*crowdStyles;
-  const g=canvas.getContext('2d');
+  // Ordinary memory (willReadFrequently), like render3d.js's canvases: a phone that drops the GPU in the background wipes
+  // GPU-backed canvases, and the stands came back empty after standby (owner, 22 December 2026).
+  const g=canvas.getContext('2d',{willReadFrequently:true});
   const skins=['#a66d50','#b77d59','#714936','#d39f7d','#ab7455','#dec0a1','#91634c','#bd8b70'];
   const hairs=['#322923','#282221','#312723','#524139','#352923','#6b5b50','#312829','#45372e'];
   const oval=(x,y,rx,ry,color)=>{
