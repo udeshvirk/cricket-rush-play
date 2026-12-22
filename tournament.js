@@ -175,8 +175,9 @@
   // A fixture you don't play. With team ratings (s.ratings[id] = {bat, bowl}, 0-100, set by the game) the score follows them:
   // the scoring rate and how often wickets fall come from the batting side's batting against the other side's bowling,
   // fitted to whole matches the game's own engine plays between computer sides. Without ratings (old saves), plain chance.
-  var RATE = [[1, 12], [2, 12], [5, 12.9], [20, 10.4], [50, 9.3]];          // runs an over between two average sides
-  var WKT = [[1, 0.078], [5, 0.077], [20, 0.058], [50, 0.058]];             // wickets a ball
+  var RATE = [[1, 12], [2, 12], [5, 12.9], [20, 8.1], [50, 6.6]];           // runs an over between two average sides
+  var WKT = [[1, 0.078], [5, 0.077], [20, 0.054], [50, 0.034]];             // wickets a ball
+  // (20 and 50 overs refitted 22 December 2026 to sim.py Medium after the long-innings change, LONG in index.html)
   var MID = {bat: 79, bowl: 81};
   function table(t, x) {
     for (var i = 1; i < t.length; i++) if (x <= t[i][0]) {
