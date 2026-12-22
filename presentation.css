@@ -413,3 +413,21 @@ body.touchui #settings .opt {min-height:42px}
 /* Phones on their side: the meter ran into the variation buttons on the shortest screens; bigger variation buttons when there's room */
 @media (max-height:460px) { #meter {width:min(38vw,290px)} }
 @media (max-height:460px) and (min-height:340px) { body.touchui .var {height:36px} }
+/* iPad held upright (owner, 22 December 2026: home buttons cluttered): the side-by-side layout squeezed the buttons into a
+   narrow column. Title and logo across the top, the buttons full width below. */
+@media(orientation:portrait) and (min-width:601px) and (min-height:700px){
+  #menu{padding:56px clamp(32px,7vw,72px)}
+  #menu>.card{grid-template-columns:1fr;gap:34px;width:min(680px,100%)}
+  .menu-hero{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:24px}
+  .menu-hero .title,.menu-hero .tag{grid-column:1}
+  .hero-art{grid-column:2;grid-row:1/3;width:clamp(140px,22vw,200px);margin:0}
+  #menu .title{font-size:clamp(84px,13vw,120px)}
+  .menu-play{padding:24px}
+  #menu .levels{gap:12px}
+  #menu .level{min-height:104px;padding:16px 18px}
+  #menu .level .n{font-size:26px}
+  #menu .level .d{font-size:13px}
+  #menu .menu-primary .d{font-size:13px}
+  #menu .menu-play>.row{flex-wrap:nowrap;gap:10px}
+  #menu .menu-play>.row .btn{flex:1;font-size:11px;padding:13px 8px;white-space:nowrap}
+}
