@@ -431,3 +431,11 @@ body.touchui #settings .opt {min-height:42px}
   #menu .menu-play>.row{flex-wrap:nowrap;gap:10px}
   #menu .menu-play>.row .btn{flex:1;font-size:11px;padding:13px 8px;white-space:nowrap}
 }
+
+/* iPad held upright (owner, 24 December 2026: "mini map looks very small"): it had the phone's 76 px; now as big as held sideways. */
+@media (min-width:721px) and (orientation:portrait) {
+  #mapwrap {align-items:center;gap:6px}
+  #mapwrap #minimap {width:clamp(140px,20vw,190px);height:clamp(140px,20vw,190px);opacity:1;margin-left:0}
+  #mapwrap .tools {justify-content:center;margin:0;gap:8px}
+  #mapwrap .tools button {width:36px;height:36px;font-size:14px}
+}
