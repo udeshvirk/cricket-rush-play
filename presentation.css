@@ -439,3 +439,7 @@ body.touchui #settings .opt {min-height:42px}
   #mapwrap .tools {justify-content:center;margin:0;gap:8px}
   #mapwrap .tools button {width:36px;height:36px;font-size:14px}
 }
+/* Upright tablets, bowling: the variation buttons are taller there and hid the over card's last line (owner, 24 December 2026) */
+@media (min-width:721px) and (orientation:portrait) {
+  body.touchui #game:has(> #bowlpad:not([hidden])) #tvcard {bottom:calc(182px + env(safe-area-inset-bottom,0px))}
+}
