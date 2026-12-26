@@ -280,7 +280,9 @@ window.Cricket3D = function (G) {
           float square = (1.-smoothstep(7.8,9.2,q.x+patchTone))*(1.-smoothstep(11.4,13.,q.y+patchTone));
           float strip = 1.-smoothstep(1.22,1.8,abs(q.x-3.55)+fine*.21+patchTone*.3);
           float wear = square*(.12+strip*(xy.x>0. ? .25 : .14)+patchTone*.32+fine*.12);
-          diffuseColor.rgb = mix(diffuseColor.rgb*vec3(1.16,.86,.57),vec3(.19,.17,.071),clamp(wear,0.,1.));
+          // Keep the uncut colour through the mowing bands. Only the worn
+          // strips beside the wicket should pick up a strong straw tint.
+          diffuseColor.rgb = mix(diffuseColor.rgb*vec3(1.08,1.08,.68),vec3(.19,.17,.071),clamp(wear,0.,1.));
           diffuseColor.rgb *= (1.+fine*.84+patchTone*.59)*(1.-.4*smoothstep(67.,73.,length(xy)));
         `}
       `);
@@ -3289,7 +3291,7 @@ varying vec4 vFan;
   for (let i = 0; i < 16; i++) { const b = new T.Mesh(blobGeo, blobMat); b.scale.set(0.9, 1, 0.9); b.position.y = 0.012; scene.add(b); blobs.push(b); }
 
   // ---------------------------------------------------------------- the TV look (pmndrs postprocessing, vendor/)
-  // glow around the floodlights and the ball, filmic tone mapping, a slightly calmer colour grade and a soft vignette
+  // Glow around the floodlights and the ball, filmic tone mapping and a soft vignette.
   const PP = window.POSTPROCESSING;
   let composer = null, portraitFocus = null, focusPass = null;
   const nearFwd = new T.Vector3(), nearRay = new T.Vector3();
@@ -3310,9 +3312,9 @@ varying vec4 vFan;
       }
       const bloom = new PP.BloomEffect({ intensity: PRODUCTION?.reference ? .18 : LOOK_PLAYER ? .25 : .21, luminanceThreshold: 0.9, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.72 });
       const tone = new PP.ToneMappingEffect({ mode: PP.ToneMappingMode.ACES_FILMIC });
-      const grade = new PP.HueSaturationEffect({ saturation: -.045 });
+      const grade = new PP.HueSaturationEffect({ saturation: .035 });
       const contrast = new PP.BrightnessContrastEffect({ brightness: 0.0, contrast: .045 });
-      const vignette = new PP.VignetteEffect({ offset: 0.32, darkness: 0.42 });
+      const vignette = new PP.VignetteEffect({ offset: 0.32, darkness: 0.27 });
       c.addPass(new PP.EffectPass(camera, bloom, tone, grade, contrast, vignette));
       renderer.toneMapping = T.NoToneMapping;   // done in the effect pass instead
       return c;
@@ -3354,9 +3356,11 @@ varying vec4 vFan;
     if (stars) { stars.material.opacity = L.stars; stars.visible = L.stars > 0; }
     // the grass carries the time of day, since the match camera hardly shows the sky; the pitch takes half of it
     const gr = L.grass || [1, 1, 1], pt = PITCH_TINT[c.p] || PITCH_TINT[0], half = i => (1 + gr[i]) / 2;
-    field.material.color.setRGB(gr[0], gr[1], gr[2]);
     const exposure = c.t===0 ? (c.s ? .82 : .71) : c.t===1 ? .91 : .95;
-    field.material.color.multiplyScalar(exposure);
+    // Compensate for the warm key at dusk and lift the field under the
+    // lights independently of the clay, chalk and kits. Also used without FX.
+    const turfLight = c.t===0 ? 1 : c.t===1 ? 1.21 : 1.35;
+    field.material.color.setRGB(gr[0], gr[1]*turfLight, gr[2]).multiplyScalar(exposure);
     pitch.material.color.setRGB(pt[0] * half(0), pt[1] * half(1), pt[2] * half(2)).multiplyScalar(exposure*.92);
     const k = (G.rope || ROPE) / ROPE; rope.scale.set(k, k, 1);
   }

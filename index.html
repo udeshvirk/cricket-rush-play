@@ -130,6 +130,7 @@
   #game:has(> #banner.bw.show) #timing, #game:has(> #batcard.show) #timing { opacity: 0; }
   #game:has(> #batcard.show) #banner.bw { opacity: 0; }   /* the card says OUT too: one at a time, they overlapped on iPad and phones */   /* a wicket: OUT and the card take its place */
   /* after a shot: how early or late it was, on a small bar (green = well timed) */
+  #timing .aimHint { display: block; margin-top: 4px; font: 600 12px var(--ui); color: var(--chalk); text-transform: none; letter-spacing: normal; }
   #timing .tbar { display: block; position: relative; width: 150px; height: 6px; margin: 5px auto 0; border-radius: 3px; background: rgba(243, 239, 228, 0.22); }
   #timing .tbar .ok { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: rgba(46, 211, 198, 0.75); }
   #timing .tbar i { position: absolute; top: -4px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--chalk); box-shadow: 0 0 0 1.5px var(--night); }
@@ -791,7 +792,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #menu .menu-primary::after, #menu .levels > *, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-d73ab16">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-098bf86">
 </head>
 <body>
 
@@ -984,7 +985,8 @@
         off side, right is the leg side, up is behind you. Loft goes in the air: more runs, but it can be caught.</p>
       <p class="how"><b>Keyboard (like Cricket 07):</b> hold the <b>arrow keys</b> for the direction (two together for in-between,
         such as Down + Left for a cover drive) and press <b>S</b> as the ball arrives. <b>S</b> with no arrow defends.
-        Hold <b>Shift</b> to loft it. <b>D</b> steps out of the crease (then S to hit; miss it and you can be stumped).
+        Hold <b>Shift</b> to loft it. Hold <b>C</b> with two arrows for a finer angle. Down + Left + C aims just left of straight.
+        Press <b>B</b> with an arrow to push into a gap. <b>D</b> steps out of the crease (then S to hit; miss it and you can be stumped).
         <b>A</b> leaves the ball, or ducks a bouncer. Before the bowler runs in, <b>Left / Right</b> (or <b>Q / E</b>) move you across the crease.</p>
       <p class="how"><b>Touch:</b> the ◀ ▶ buttons move you across the crease before the bowler runs in; <b>STEP OUT</b> charges down the pitch.
         The circle on the pitch shows where the ball will bounce.</p>
@@ -1126,7 +1128,7 @@
       <div class="levels" id="levels"></div>
       <details><summary>Batting controls</summary>
         <p class="how touchonly">Choose Defend, Shot or Loft. Swipe towards the gap as the ball reaches the bat.</p>
-        <p class="how keysonly">Aim with the arrow keys and press S to hit. S alone defends. Hold Shift to loft, D to step out or A to leave.</p>
+        <p class="how keysonly">Aim with the arrow keys and press S to hit. S alone defends. Use B with arrows to push, C with diagonals for fine aim, Shift to loft, D to step out or A to leave.</p>
       </details>
       <div class="row"><button class="btn ghost" id="chaseBack" type="button">Back</button></div>
     </div>
@@ -1268,42 +1270,42 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-d73ab16"></script>
-<script src="franchise-teams.js?v=cricket-rush-d73ab16"></script>
-<script src="vendor/three.min.js?v=cricket-rush-d73ab16"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-d73ab16"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-d73ab16"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-d73ab16"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-d73ab16" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-d73ab16"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-d73ab16"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-d73ab16"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/config.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/motion.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-d73ab16"></script>
-<script src="commentary.js?v=cricket-rush-d73ab16"></script>
-<script src="identity-migration.js?v=cricket-rush-d73ab16"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-d73ab16"></script>
-<script src="render3d.js?v=cricket-rush-d73ab16"></script>
+<script src="tournament.js?v=cricket-rush-098bf86"></script>
+<script src="franchise-teams.js?v=cricket-rush-098bf86"></script>
+<script src="vendor/three.min.js?v=cricket-rush-098bf86"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-098bf86"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-098bf86"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-098bf86"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-098bf86" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-098bf86"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-098bf86"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-098bf86"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/config.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/motion.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-098bf86"></script>
+<script src="commentary.js?v=cricket-rush-098bf86"></script>
+<script src="identity-migration.js?v=cricket-rush-098bf86"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-098bf86"></script>
+<script src="render3d.js?v=cricket-rush-098bf86"></script>
 <script>
 (() => {
 'use strict';
@@ -2419,7 +2421,9 @@ const READY = { ...STANCE, bk: [0.64, 0, 0.52], pel: [0.70, 0.82, 0.75], lean: 2
 const PREPARE = {...READY,lean:14,fr:[.42,0,1.18],pel:[.6,.87,.80],h:[.26,1.28,.82],bd:norm([-.3,.8,-.52])};   // a high backlift as the ball comes
 const GRIP_TURN = +(new URLSearchParams(location.search).get('gturn') ?? 1.2);   // how far the bat is turned in the hands at the guard (radians)
 const LEAVE = { ...READY, lean: 6, h: [0.6, 1.5, 0.66], bd: norm([0.12, 0.95, -0.28]) };
-const DUCK = { ...LEAVE, pel: [0.66, 0.56, 0.7], lean: 48, h: [0.62, 1.0, 0.62], kpL: [-1, 0.2, 0.3], kpR: [-1, 0.2, 0] };
+// Tuck the bat below the ball instead of taking it through the rear shoulder.
+const DUCK = { ...LEAVE, pel: [0.66, 0.56, 0.7], lean: 48, h: [0.12, 0.64, 0.89],
+  bd: norm([-.36,-.46,-.81]), kpL: [-1, 0.2, 0.3], kpR: [-1, 0.2, 0] };
 // which stroke the batter plays (it shapes the swing, not where the ball goes)
 // which stroke it looks like, from where the player aimed (a: 0 straight, - off side, + leg side), the ball's length and
 // where it reaches the batter (at: x across, y height). Only the look depends on it.
@@ -2468,8 +2472,8 @@ function bodyCapsules(j) {
           [j.pelvis, j.neck, 0.15], [j.head, j.head, 0.15], [j.shL, j.elL, 0.055], [j.shR, j.elR, 0.055]];
 }
 function closestOnSeg(p, a, b) { const ab = sub(b, a), t = clamp(dot(sub(p, a), ab) / Math.max(1e-9, dot(ab, ab)), 0, 1); return add(a, mul(ab, t)); }
-function bladeClear(j, h, bd) {
-  const heel = 0.255, toe = 0.85, span = toe - heel, bladeRadius = 0.058;
+function bladeClear(j, h, bd, toe = .85) {
+  const heel = 0.255, span = toe - heel, bladeRadius = 0.058;
   const caps = bodyCapsules(j).map(([a, b, radius]) => {
     // Cover the helmet's small backward follow-through shift.
     if (a === j.head) b = sub(b, [0, 0, 0.035]);
@@ -2657,13 +2661,13 @@ const WHIP = +(new URLSearchParams(location.search).get('whip') ?? 0.45);   // ?
 const CHAIN = { hips: +(new URLSearchParams(location.search).get('hips') || 0.04), shoulders: 0.025 };
 // After the ball goes past, turn once and come back to the bowler. Timing
 // is in real seconds and independent of the swing pose.
-function passingBallGaze(after, yaw, kind) {
+function passingBallGaze(after, yaw, kind, startYaw = 0) {
   const delay = kind === 'duck' ? .6 : kind === 'edge' ? .32 : .45;
   const outward = smooth(clamp((after - delay) / .95, 0, 1));
   const returnTime = kind === 'duck' ? .65 : .82;
   const homeward = smooth(clamp((after - delay - 1.15) / returnTime, 0, 1));
   const extent = kind === 'duck' ? .6 : 1;
-  return facing(yaw * outward * (1 - homeward) * extent);
+  return facing(lerp(startYaw, yaw * extent, outward) * (1 - homeward));
 }
 function deliveryGazeYaw(line) {
   // A ball outside leg only needs a small glance on that side.
@@ -3032,9 +3036,10 @@ function recordedGuard(st, ready) {
   let k = mixPose(rest, tap, 0.2);
   k.h = add(k.pel, lerp3(sub(rest.h, rest.pel), sub(tap.h, tap.pel), 0.7));
   k.bd = tap.bd;
-  let ft = c.prepStart, pickup = 0;
+  let ft = c.prepStart, pickup = 0, full = false;
   if (phase === 'flight' && ball) {
     const back = ball.short || ball.atBat[1] > 1.05;
+    full = !back;
     pickup = smooth(clamp((WAIT.start - (ball.Tstar - ball.t)) / (WAIT.start - WAIT.top), 0, 1));
     ft += pickup * ((back ? c.prepShort : c.prepFull) - ft);
   }
@@ -3044,11 +3049,329 @@ function recordedGuard(st, ready) {
   const waiting = 1 - pickup;
   const shift = [((rest.fr[0] + rest.bk[0]) * .5 - rest.pel[0]) * .7 * waiting, 0,
                  ((rest.fr[2] + rest.bk[2]) * .5 - rest.pel[2]) * .6 * waiting];
-  return styled({ ...k, pel: add(k.pel, shift), h: add(k.h, shift),
-                  lean: k.lean - 7 * waiting }, st);
+  const pose = { ...k, pel: add(k.pel, shift), h: add(k.h, shift),
+                 lean: k.lean - 7 * waiting };
+  if (full && pickup > 0 && ready) {
+    // The full-length recording rocks out over the back hip just as
+    // the downswing starts. Transfer weight once, towards the ball line.
+    const line = clamp(ball.atBat[0] - guard, -.32, .32);
+    const centre = mul(add(rest.fr, rest.bk), .5);
+    const x = lerp(lerp(rest.pel[0], centre[0], .7), centre[0] - .04 + .32*line, pickup);
+    // Keep the grip outside the trail elbow as the bat comes up.
+    pose.h[0] = lerp(pose.h[0], x - .27, smooth(clamp((pickup-.27)/.55,0,1)));
+    pose.pel[0] = x;
+    pose.pel[1] = lerp(rest.pel[1], c.frames[c.prepFull].pel[1], pickup);
+    pose.pel[2] = lerp(lerp(rest.pel[2], centre[2], .6), centre[2] + .19, pickup);
+    pose.lean = lerp(rest.lean - 7, 21, pickup);
+  }
+  return styled(pose, st);
+}
+
+// Match a stroke to the stance at input. The tracking data describes a
+// different crease for each take. Keep the support foot on this pitch and
+// solve the knees again after transferring weight onto the striking leg.
+function strokeBase(j, sw, time) {
+  const s = sw.visualStart, fam = sw.fam;
+  if (!s?.pel || (time <= 0 && !sw.charged)) return;
+  const low = ['sweep','rsweep','paddle','scoop'].includes(fam);
+  const back = ['hook','ucut','bdrive','bdef'].includes(fam);
+  const after = time - SWING_LAG, line = clamp((sw.intent || 0)/80,-1,1);
+  const load = smooth(clamp(time / SWING_LAG,0,1));
+  const ease = 1 - smooth(clamp((after - .33) / .42,0,1));
+  const w = load * ease;
+  const strideTime = fam==='paddle' || fam==='rsweep' ? .17 : low ? .20 : SWING_LAG;
+  const land = smooth(clamp(time / strideTime,0,1));
+  const lateral = clamp(sw.target[0],-.32,.32);
+  // The second step of a charge lands with the feet closer together.
+  const start = sw.baseStart ??= buildBody({...s, hL:s.h, hR:s.h, headOff:[0,0,.04]});
+  const feet = [start.footL.slice(),start.footR.slice()];
+  const base = s.pel.slice();
+  if (sw.charged) {
+    feet[0][2] = 1.26; feet[1][2] = .57;
+    feet[0][1] = feet[1][1] = 0;
+  }
+  const settle = smooth(clamp((after-.06)/.43,0,1));
+
+  let pelvis = j.pelvis.slice(), upper = [0,0,0], step = [0,0], trail = [0,0];
+  // Chest direction, shoulder line and foot placement are all relative
+  // to the same support. The head stays over the base as the wrists turn.
+  const through = smooth(clamp(after/.28,0,1));
+  const recover = smooth(clamp((after-.31)/.49,0,1));
+  let spine, across;
+  if (fam === 'glance') {
+    pelvis = [.57+lateral*.45+.05*through,.8+.045*through,1+.07*through];
+    step = [-.14+lateral*.48,.04];
+    spine = [-.24+.18*through,.49,.13-.055*through];
+    across = [.50+.49*through,.10,.86-.91*through];
+  } else if (fam === 'ucut') {
+    pelvis = [.61+lateral*.35,.88+.03*Math.sin(through*Math.PI),.73+.08*through];
+    step = [-.06,-.08];
+    spine = [-.20+.07*through,.54,-.04+.09*through];
+    across = [.04+.36*through,.06,1];
+  } else if (fam==='paddle' || fam==='rsweep') {
+    const paddle = fam==='paddle';
+    pelvis = [(paddle ? .63 : .50)+lateral*.4,.51+.045*through+.14*recover,.94-.035*through];
+    spine = [-.17-.05*through,.45+.07*through,paddle ? .24-.18*through : .11-.05*through];
+    across = paddle ? [.85,.08,.53-.48*through] : [.96-.62*through,-.06,.24+.67*through];
+    step = [paddle ? -.05 : -.12,.08];
+    trail = [.055,-.12];
+  } else if (low) {
+    const scoop = fam==='scoop';
+    pelvis = [(scoop ? .41 : .69)+lateral*.58,.5+(scoop ? .13 : .055)*settle,.78];
+    upper = [scoop ? -.14 : -.04, 0, -.08];
+    step = [(scoop ? -.27 : -.05)+lateral*.5,-.085];
+    trail = [scoop ? -.10 : .12,-.2];
+  } else if (fam==='insideOut') {
+    pelvis = [.71+lateral*.42,.80+.065*through,.99+.04*through];
+    spine = [-.21+.115*through,.48,.12-.07*through];
+    across = [.36+.60*through,.09,.91-.66*through];
+    step = [.05,.04];
+  } else if (sw.charged) {
+    pelvis = [.72+lateral*.5,.69+.09*settle,.79];
+    upper = [-.025,0,-.10];
+    step = [.12,-.03]; trail=[-.08,0];
+  } else if (fam==='slog' || fam==='helicopter') {
+    pelvis = [.61+lateral*.55,.765+.07*settle,.8];
+    upper = [-.03,0,-.07];
+    step = [.15+lateral*.35,-.16]; trail=[-.05,-.09];
+  } else if (fam==='flick' || fam==='lcut') {
+    pelvis = [.53+lateral*.6, fam==='flick' ? .77 : .665, fam==='flick' ? .91 : 1.03];
+    upper = [-.055,0,fam==='flick' ? -.18 : 0];
+    step = [-.16+lateral*.45, fam==='flick'?-.11:.04];
+  } else if (back) {
+    pelvis = [.64+lateral*.43, Math.min(.89, j.pelvis[1]), .76];
+    upper = [0,0,fam==='bdef' ? .05 : -.065];
+    step = [fam==='hook' ? .16 : -.10,-.22]; trail=[0,-.045];
+  } else if (fam==='drive' || fam==='push' || fam==='fdef') {
+    // Lay the front shoe toward the intended lane, then open it a little.
+    const stride = fam==='drive' ? 1 : .45;
+    step = [lateral*.52 + .20*line*stride, (.115-.18*line*line)*stride];
+    pelvis = [clamp(j.pelvis[0],.44,.82)+.085*line,clamp(j.pelvis[1],.68,.86),clamp(j.pelvis[2],.82,1.14)];
+  } else return;
+
+
+  // Return the weight to a neutral position over the planted feet. The
+  // origin of a recorded take can be far from this delivery's crease.
+  const home = smooth(clamp((after-.54)/.62,0,1));
+  const fade = spine ? 1 : 1-smooth(clamp((after-.55)/.55,0,1));
+  if (!fade) return;
+  if (spine) {
+    pelvis = lerp3(pelvis,[.65,.88,.87],home);
+    spine = lerp3(spine,[-.12,.54,.04],home);
+    across = lerp3(across,[.52,0,.85],home);
+  }
+  const delta = sub(lerp3(base,pelvis,land),j.pelvis);
+  for (const key of ['pelvis','hipL','hipR']) j[key] = add(j[key],mul(delta,fade));
+  if (spine) {
+    // Use an orthogonal shoulder axis. Translating the chest while pinning
+    // the hips separately stretched the torso and left the batter reclined.
+    // Interpolate orientations in the planted batter's frame. The raw
+    // recording and the key poses can have very different crease origins.
+    const turn = load;
+    const up = norm(lerp3(norm(sub(start.neck,base)), norm(spine), turn));
+    across = lerp3(norm(sub(start.shL,start.shR)), norm(across), turn);
+    const side = norm(sub(across,mul(up,dot(across,up))));
+    const neck = add(j.pelvis,mul(up,.55)), shoulders = sub(neck,mul(up,.05));
+    const frame = {neck, head:add(neck,[0,.18,.025+.01*turn]),
+      shL:add(shoulders,mul(side,.19)), shR:sub(shoulders,mul(side,.19)),
+      hipL:add(j.pelvis,mul(norm([side[0],0,side[2]]),.11)),
+      hipR:sub(j.pelvis,mul(norm([side[0],0,side[2]]),.11))};
+    Object.assign(j,frame);
+  } else {
+    const reach = low ? .6 : fam==='slog' ? .82 : .48;
+    const lean = add(mul(delta,reach*fade),mul(upper,w));
+    for (const key of ['neck','shL','shR','head']) j[key] = add(j[key],lean);
+  }
+  for (const side of ['L','R']) {
+    const front = side==='L', key='foot'+side, ankle=feet[front?0:1], off=front?step:trail;
+    const t = front ? load : smooth(clamp((time-.05)/.22,0,1));
+    const rise = Math.sin(Math.PI*t)*Math.min(.095, Math.hypot(...off)*.42);
+    const toe = front ? (fam==='ucut' ? .085*Math.sin(through*Math.PI) : 0)
+      : low ? .075 : back ? 0 : .04*settle;
+    const goal=[ankle[0]+off[0]*t, lerp(ankle[1],toe,t)+rise, ankle[2]+off[1]*t];
+    // Recover in two short steps, never by dragging both boots.
+    const reset = clamp((after-(front ? .55 : .82))/.28,0,1);
+    const rest = spine ? (front ? [.6,0,1.14] : [.66,0,.57]) : j[key];
+    const distance = Math.hypot(rest[0]-goal[0],rest[2]-goal[2]);
+    j[key]=lerp3(goal,rest,smooth(reset));
+    j[key][1]+=Math.sin(Math.PI*reset)*Math.min(.12,.33*distance);
+    if (front && fam==='drive') {
+      const turn = .47*line*w;
+      const d = j.footDirL;
+      j.footDirL = norm([d[0]*Math.cos(turn)+d[2]*Math.sin(turn),0,d[2]*Math.cos(turn)-d[0]*Math.sin(turn)]);
+    }
+    const hip=j['hip'+side], knee='knee'+side;
+    const oldPole = sub(start[knee],mul(add(start['hip'+side],start[key]),.5));
+    const targetPole = sub(j[knee],mul(add(hip,j[key]),.5));
+    const forward = [front ? .25 : -.12,0,1];
+    const pole = front ? [-.42,0,1] : low ? [-.16,0,1] : [-.88,0,.45];
+    const bend = spine ? lerp3(targetPole,pole,fade) : lerp3(targetPole,forward,(low ? .85 : .52)*fade);
+    if (spine) {
+      const pivot = smooth(clamp(time/.17,0,1))*fade;
+      const pitch = (front ? 0 : low ? .64 : .35*settle)*(1-smooth(reset));
+      j['footPitch'+side] = [lerp(j['footPitch'+side][0],pitch,pivot),0,0];
+      j['footDir'+side] = norm(lerp3(j['footDir'+side],norm(pole),pivot));
+    }
+    const solved = ik(hip,add(j[key],[0,.07,0]),LEG,LEG,lerp3(oldPole,bend,land));
+    // Return to the recorded knee pole as the hips and boots settle.
+    j[knee]=lerp3(j[knee],solved,smooth(clamp(fade/.45,0,1)));
+  }
+}
+
+// Two actual steps, each with a support phase. The simulation still uses
+// the original advance for the ball, the stumps and the edge of the crease.
+function advanceFeet(j, t) {
+  const u = clamp(t/.4,0,1);
+  for (const side of ['L','R']) {
+    const front=side==='L', p=clamp((u-(front ? .33 : 0))/(front ? .67 : .59),0,1);
+    const foot=j['foot'+side], hip=j['hip'+side];
+    const lift = Math.sin(p*Math.PI);
+    foot[2] = (front ? 1.15 : .62) + smooth(p)*(STEP+(front ? .11 : -.05));
+    // Separate the passing feet on the lateral axis during the skip.
+    foot[0] += (front ? -.085 : .085)*lift;
+    foot[1] = .135*lift;
+    j['footPitch'+side]=[.48*lift,0,0];
+    j['knee'+side]=ik(hip,add(foot,[0,.07,0]),LEG,LEG,[front ? -.45 : -.85,0,1]);
+  }
+}
+
+// Lever is measured from the centre of the grip to the ball, in metres.
+const LOW_CONTACT = {
+  flick:      {direction:norm([-.18,-1,.19]), lever:.65},
+  helicopter: {direction:norm([-.18,-1,.08]), lever:.707},
+  lcut:       {direction:norm([-.32,-.74,-1]), lever:.51}
+};
+
+// A single time curve owns the handle, shaft and blade face. The contact
+// key is relative to the delivery, the finish is relative to the batter.
+// Keeping both on the same curve avoids switching grips at impact.
+function guidedBlade(sw) {
+  const start = sw.visualStart, target = sw.target;
+  const keys = [[0,{h:start.h,bd:start.bd}]];
+  const key = (age,h,bd) => keys.push([SWING_LAG+age,{h,bd}]);
+  const strike = (axis,lever) => {
+    const bd = norm(axis);
+    const grip = sub(target,mul(bd,lever));
+    key(-.072,lerp3(start.h,grip,.61),norm(add(start.bd,bd)));
+    key(0,grip,bd);
+    return grip;
+  };
+  if (sw.fam==='glance') {
+    const grip = strike([-.28,-1,.12],clamp(1.055-target[1],.46,.71));
+    key(.075,add(grip,[.12,.025,.46]),[.37,-.77,.58]);
+    if (sw.loft) {
+      key(.19,[.56,1.31,1.64],[.88,.16,.34]);
+      key(.38,[.80,1.54,1.38],[.72,.79,-.25]);
+      key(.64,[.74,1.40,1.39],[.84,.48,-.06]);
+    } else {
+      key(.21,[.57,1.02,1.56],[.84,-.40,.52]);
+      key(.40,[.73,1.12,1.39],[.96,-.10,.28]);
+      key(.64,[.64,1.02,1.36],[.86,-.48,.32]);
+    }
+  } else if (sw.fam==='paddle') {
+    const grip = strike([-.68,-.72,-.22],.56);
+    key(.083,add(grip,[-.15,.01,.14]),[-.79,-.46,-.32]);
+    key(.24,[.27,.82,1.36],[-.86,-.14,-.46]);
+    key(.46,[.29,.83,1.29],[-.79,-.28,-.56]);
+    key(.72,[.32,.80,1.14],[-.53,-.76,-.24]);
+  } else {
+    const grip = strike([-.12,-.89,.45],.53);
+    key(.092,add(grip,[-.19,.09,.06]),[-.88,-.32,.40]);
+    key(.24,[-.016,1.11,.82],[-.76,.65,-.15]);
+    key(.41,[.09,1.25,.71],[-.14,.92,-.36]);
+    key(.68,[.12,1.08,.68],[-.56,.58,-.50]);
+  }
+  if (sw.fam==='glance') key(.91,[.55,1.04,1.36],[.51,-.45,.74]);
+  if (sw.fam==='rsweep') key(.93,[.19,.98,.91],[-.96,-.06,.29]);
+  key(1.24,[.34,.93,1.07],[-.35,-.91,.28]);
+  return CricketMotion.prepare(keys);
+}
+
+function guidedFinish(sw) {
+  return sw && (sw.fam==='glance' || sw.fam==='paddle' || (sw.fam==='rsweep' && sw.loft));
+}
+
+function highFinish(sw) {
+  return sw && (sw.fam==='ucut' || sw.fam==='insideOut');
+}
+
+// Work in the striker's coordinates. Use the delivery clock while the ball
+// approaches so a late input or a miss cannot restart the head movement.
+function battingFocus(j, age, line, height, sw, play, duck) {
+  const ease = (start, duration) => smooth(clamp((age - start) / duration, 0, 1));
+  const track = ease(-.36, .33);
+  // The chin follows part of the change in elevation. The eyes cover the
+  // rest, particularly when the ball passes close under the grille.
+  const bearing = clamp(Math.atan2(line - .43, 1.15) / deg, -37, 12);
+  const dip = clamp(Math.atan2(1.20 - height, 2.10), -.28, .45);
+  let yaw = bearing * track, bow = dip * track;
+  const passing = !sw || sw.how?.kind === 'edge' || sw.how?.kind === 'miss';
+  if (passing) {
+    const release = ease(.08, duck ? .54 : .40);
+    if (duck) bow = lerp(bow, .28, track);
+    // Let the glance past the keeper take over without first looking back
+    // up the pitch between the two movements.
+    const kind = sw ? sw.how.kind : duck ? 'duck' : 'leave';
+    const exit = kind === 'edge' && Number.isFinite(play?.angle)
+      ? clamp(wrapA(play.angle), -68, 55) : deliveryGazeYaw(line);
+    const glance = passingBallGaze(age, exit, kind, yaw);
+    yaw = Math.atan2(glance[0], glance[2]) / deg;
+    bow *= 1 - release;
+  } else if (age > 0) {
+    const delay = sw.defend ? .25 : sw.fam === 'drive' && !sw.loft ? .20 : .09;
+    const turn = ease(delay, .39);
+    const angle = play?.angle ?? sw.intent ?? sw.angle ?? 0;
+    const exit = clamp(wrapA(angle), -76, 76);
+    let elevation = 0;
+    if (turn && play?.fp?.path?.length) {
+      const path = play.fp.path;
+      // Use the outgoing arc, not the position after a fielder picks it up.
+      const p = samplePath(path, clamp(play.t, .23, .85));
+      const travel = sub(p, path[0].p);
+      elevation = Math.atan2(p[1]-1.4, Math.hypot(travel[0],travel[2]));
+    }
+    const relax = ease(.52, .68);
+    yaw = lerp(yaw, exit, turn) * (1 - relax);
+    bow = lerp(bow, clamp(-.19 - elevation * .78, -.58, .12), turn) * (1 - relax);
+  }
+  // The chest can already be returning to guard while the ball is behind
+  // square. Do not wind the neck further as the shoulders turn away.
+  const spine = sub(j.neck, j.pelvis);
+  const front = cross(sub(j.shL, j.shR), spine);
+  const chest = Math.atan2(front[0], front[2]) / deg;
+  if (Math.abs(chest) < 110) {
+    const reach = Math.max(76, Math.abs(chest) + (passing ? 9 : 0));
+    yaw = clamp(yaw, chest - reach, chest + reach);
+  }
+  const look = facing(yaw);
+  // Keep a little of the trunk lean. In the fitted rig the neck axis
+  // sets roll and the independent headBow channel controls chin pitch.
+  const across = [look[2],0,-look[0]];
+  const roll = clamp(dot(spine,across)*.065,-.022,.022) * track;
+  j.head = add(j.neck, add([0,.18,0], add(mul(look,.025),mul(across,roll))));
+  return {look, headBow:bow};
+}
+
+function leaveWeight(elapsed, age) {
+  return smooth(clamp(elapsed / .22, 0, 1)) * (1 - smooth(clamp((age - .38) / .64, 0, 1)));
+}
+
+// The filmed pull and loft can fold backwards during the transfer onto
+// the rear foot. Keep the chest above the hips without moving either boot.
+function supportChest(j, time, loftDrive) {
+  const spine = sub(j.neck, j.pelvis);
+  if (spine[2] >= 0) return;
+  // A lofted drive needs room for the rear elbow as the bat passes
+  // across the chest. Release this support before the high finish.
+  const release = 1 - smooth(clamp((time - SWING_LAG - (loftDrive ? .04 : .25)) / (loftDrive ? .26 : .48), 0, 1));
+  const amount = .8 * smooth(clamp(time / .1, 0, 1)) * release;
+  const up = norm([spine[0], spine[1], spine[2] * (1 - amount)]);
+  const shift = sub(mul(up, len(spine)), spine);
+  for (const key of ['neck','head','shL','shR']) j[key] = add(j[key], shift);
 }
 
 function batterPose(sw) {
+  const passAge = ball ? ball.t - ball.Tstar + (phase === 'result' ? phaseT : 0) : 0;
   let k, motionTime = sw ? sw.t : 0, gripTurn = 0;
   if (sw) {
     if (!sw.keys) sw.keys = strokeKeys(sw);
@@ -3073,7 +3396,12 @@ function batterPose(sw) {
       // the follow-through tells how it was hit: late or edged, cramped and cut short; a six, the high finish held
       const lateR = how.kind === 'edge' ? 0.8 : how.kind === 'hit' && attack ? clamp((-how.e - 0.3) / 0.5, 0, 1) : 0, late = 0.6 * lateR;
       const six = attack && ball && ball.swing === sw && ball.play && ball.play.res.kind === 'six';
-      const warp = late ? after * late : six && after > 0.35 ? (after - 0.35) * 0.7 : 0;
+      // Let the batter watch a six without stretching the whole return to
+      // the crease. Ease into a short hold, then resume the normal clock.
+      const elapsed = Math.max(0,after-.30);
+      const holdSix = guidedFinish(sw) || highFinish(sw)
+        ? .15*smooth(clamp(elapsed/.38,0,1)) : .7*Math.max(0,after-.35);
+      const warp = late ? after*late : six ? holdSix : 0;
       if (warp) { const s = S(-warp); k = s.pose; motionTime = s.time; }
       if (lateR) {   // late: the ball is on him, the hands finish low and close to the body
         const r = smooth(clamp(after / 0.25, 0, 1)) * lateR;
@@ -3129,11 +3457,17 @@ function batterPose(sw) {
       if ((phase === 'runup' || (phase === 'flight' && ball))) k = waitMove(k);   // a leave blends from here too
     }
     if (ball && ball.left) {   // bat up out of the way; duck under a bouncer
-      const lk = smooth(clamp((ball.t - ball.left) / 0.2, 0, 1));
-      k = mixPose(k, ball.atBat[1] > 1.45 ? DUCK : LEAVE, lk);
+      const lk = leaveWeight(ball.t - ball.left, passAge);
+      const evasive = ball.atBat[1] > 1.45 ? DUCK : LEAVE;
+      k = mixPose(k, evasive, lk);
+      if (evasive === LEAVE) k.h[0] -= .1 * Math.sin(lk * Math.PI);
     }
   }
-  const cb = sw && clipBody(sw, motionTime, sw.fam === 'ucut' && sw.short ? Math.max(0, k.fr[1]) : 0);
+  // Once the high finish takes over, transport its blade face from the
+  // last extension. Sampling the rest of the take rolls it a second time.
+  const finishTime = SWING_LAG + .19;
+  const heldFace = highFinish(sw) && sw.visualStart && motionTime >= finishTime;
+  const cb = sw && clipBody(sw, heldFace ? finishTime : motionTime, sw.fam === 'ucut' && sw.short ? Math.max(0, k.fr[1]) : 0);
   // Join the guard actually displayed on input directly to the filmed downswing.
   if (cb && sw.visualStart && motionTime < CLIP.blendIn) k = sw.visualStart;
   let bd = norm(k.bd);
@@ -3141,7 +3475,7 @@ function batterPose(sw) {
   let clipWeight = 0;
   if (cb) {   // the recorded stroke: blends in at the start, out as he lets the finish go
     const w = smooth(clamp(motionTime / CLIP.blendIn, 0, 1)) * (1 - (sw.rx || 0) / 0.9);
-    clipWeight = w;
+    clipWeight = heldFace ? 1 : w;
     bd = CricketMotion.blendDirection(bd, cb.bd, w);   // the bat's angle as read off the video
     const h = lerp3(k.h, cb.h, w), hL = sub(h, mul(bd, 0.045)), hR = add(h, mul(bd, 0.045)), c = cb.j;
     c.handL = hL; c.handR = hR;
@@ -3154,38 +3488,80 @@ function batterPose(sw) {
       j.elL = ik(j.shL, j.handL, UPARM, FOREARM, sub(j.elL, mul(add(j.shL, j.handL), 0.5))); j.elR = ik(j.shR, j.handR, UPARM, FOREARM, sub(j.elR, mul(add(j.shR, j.handR), 0.5))); }
     k = { ...k, h, bd };
   }
-  bd = bladeClear(j, k.h, bd);
-  const checkedFlick = sw && isGroundFlick(sw) && !cb;   // the recorded flick has its own head
-  // the grounded cover drive keeps the head down over where the ball was hit well into the finish (Bell, GZawiOz2GpM)
-  const groundCover = sw && isGroundCover(sw) && !cb;
-  const headBow = checkedFlick ? .28 * smooth(clamp(motionTime / SWING_LAG, 0, 1))
-    * (1 - smooth(clamp((motionTime - SWING_LAG - .16) / .25, 0, 1)))
-    : groundCover ? .32 * smooth(clamp(motionTime / SWING_LAG, 0, 1)) * (1 - smooth(clamp((motionTime - SWING_LAG - .38) / .35, 0, 1))) : 0;
-  const lookDelay = checkedFlick ? .17 : groundCover ? .3 : .04;
-  const follow=sw?smooth(clamp((motionTime-SWING_LAG-lookDelay)/.32,0,1)):0;
-  const gazeLimit = sw?.fam === 'sweep' ? 32 : 70;
-  let gaze = facing(sw ? clamp(sw.intent || 0, -gazeLimit, gazeLimit) * follow : 0);
-  if (Number.isFinite(cb?.headYaw)) gaze = norm(lerp3(gaze, facing(cb.headYaw), clipWeight));
-  const passAge = ball ? ball.t - ball.Tstar + (phase === 'result' ? phaseT : 0) : 0;
-  if (sw?.how?.kind === 'miss') {
-    const after = ball?.swing === sw ? passAge : sw.t - (sw.contactAge ?? SWING_LAG);
-    gaze = passingBallGaze(after, deliveryGazeYaw(ball?.atBat?.[0] ?? 0), 'miss');
-  } else if (sw?.how?.kind === 'edge') {
-    const after = sw.t - (sw.contactAge ?? SWING_LAG);
-    const angle = ball?.swing === sw ? ball.play?.angle : undefined;
-    const yaw = Number.isFinite(angle) ? clamp(wrapA(angle), -68, 55) : deliveryGazeYaw(ball?.atBat?.[0] ?? 0);
-    gaze = passingBallGaze(after, yaw, 'edge');
-  } else if (!sw && ball?.left) {
-    const duck = ball.atBat[1] > 1.45, yaw = deliveryGazeYaw(ball.atBat[0]);
-    gaze = passingBallGaze(passAge, yaw, duck ? 'duck' : 'leave');
-  } else if (sw && ball?.swing === sw && ball.play?.res.kind === 'six') {
-    gaze = norm(add(gaze, [0, 0.9 * smooth(clamp((motionTime - SWING_LAG - 0.2) / 0.4, 0, 1)), 0]));
+  if (sw?.visualStart && sw.target) {
+    strokeBase(j, sw, motionTime);
+    if (cb && (sw.fam==='pull' || (sw.fam==='drive' && sw.loft))) supportChest(j, motionTime, sw.fam === 'drive');
+    const post = motionTime - SWING_LAG;
+    if (guidedFinish(sw)) {
+      const path = sw.guided ??= guidedBlade(sw);
+      const sample = CricketMotion.sample(path,motionTime);
+      k = {...k,h:sample.h};
+      bd = sample.bd;
+    }
+    // Let the hands come down in front after the high finish.
+    if (post>0 && highFinish(sw)) {
+      const high = sw.fam==='ucut';
+      const extend = smooth(clamp(post/.19,0,1));
+      const lower = smooth(clamp((post-.20)/.82,0,1));
+      const top = high ? [-.4,.23,.33] : [-.25,.12,.32];
+      const settle = [-.20,-.48,.18];
+      const position = add(j.neck,lerp3(top,settle,lower));
+      k = {...k,h:lerp3(k.h,position,extend)};
+      const end = high ? [-.80,.54,-.39] : [.04,.99,-.09];
+      const arc = CricketMotion.blendDirection(norm(end),norm([-.45,-.85,.39]),lower);
+      bd = CricketMotion.blendDirection(bd,arc,extend);
+    }
+    // A low ball needs enough clearance under the blade. Bring the handle
+    // up on the flick and across on the reverse, then release into the take.
+    const lowPath = LOW_CONTACT[sw.fam];
+    if (lowPath && sw.target[1] < .43 && Math.abs(post) < SWING_LAG) {
+      const {direction, lever} = lowPath;
+      const low = smooth(clamp((.43-sw.target[1])/.1,0,1));
+      const weight = low*smooth(clamp(1-Math.abs(post)/.095,0,1));
+      const centre = sub(sw.target,mul(direction,lever));
+      k = {...k,h:lerp3(k.h,centre,weight)};
+      bd = CricketMotion.blendDirection(bd,direction,weight);
+    }
+    if (sw.how?.kind==='edge' && post>0) {
+      const check=smooth(clamp(post/.18,0,1))*(1-smooth(clamp((post-.3)/.38,0,1)));
+      k={...k,h:lerp3(k.h,add(j.neck,[0,-.34,.36]),check*.7)};
+      bd=CricketMotion.blendDirection(bd,norm([-.38,-.42,.78]),check*.65);
+    }
+    for (const side of ['L','R']) {
+      const shoulder=j['sh'+side],hand=add(k.h,mul(bd,side==='L'?-.045:.045));
+      const bend=sub(j['el'+side],mul(add(shoulder,j['hand'+side]),.5));
+      j['hand'+side]=hand;
+      j['el'+side]=ik(shoulder,hand,UPARM,FOREARM,bend);
+    }
   }
-  if(sw?.loft)j.head[2]-=.035*follow;
-  let width = sw && clipWeight < 1 ? CricketMotion.pathWidth(sw.curve, motionTime, bd, k.batRoll || 0) : null;
-  if (clipWeight > 0) {
+  const live = ball && (sw ? ball.swing === sw : phase === 'flight' || phase === 'result');
+  const play = live ? ball.play : null;
+  const target = live ? ball.atBat : sw?.target;
+  const age = play ? play.t : live ? passAge : motionTime - SWING_LAG;
+  const line = (target?.[0] ?? 0) - (live ? guard : 0);
+  const duck = !sw && ball?.left && ball.atBat[1] > 1.45;
+  const {look:gaze,headBow} = target
+    ? battingFocus(j, age, line, target[1], sw, play, duck)
+    : {look:facing(0),headBow:0};
+  // Check clearance against the final head position. The fitted toe is
+  // only 73 cm below the gloves on the helicopter's yorker contact.
+  bd = bladeClear(j, k.h, bd, sw?.fam==='helicopter' ? .735 : .85);
+  let width = sw?.guided ? CricketMotion.pathWidth(sw.guided,motionTime,bd) : sw && clipWeight < 1 ? CricketMotion.pathWidth(sw.curve, motionTime, bd, k.batRoll || 0) : null;
+  if (!sw?.guided && clipWeight > 0) {
     const recordedWidth = CricketMotion.pathWidth(cb.bladeCurve, cb.bladeTime, bd, (cb.batRoll ?? k.batRoll ?? 0) + cb.wristTurn);
-    if (width) {
+    if (width && motionTime < SWING_LAG && sw.visualStart) {
+      // Measure the roll once in the pickup pose. Blending two moving
+      // angle references can wrap by a half turn on an upper cut.
+      if (sw.pickupRoll === undefined) {
+        const start = norm(sw.visualStart.bd);
+        const a = CricketMotion.pathWidth(sw.curve,0,start,sw.visualStart.batRoll||0);
+        const first = clipBody(sw,0);
+        const b = CricketMotion.pathWidth(first.bladeCurve,first.bladeTime,start,first.batRoll||0);
+        sw.pickupRoll = Math.atan2(dot(start,cross(b,a)),dot(b,a));
+      }
+      const angle = sw.pickupRoll * (1-clipWeight);
+      width = add(mul(recordedWidth,Math.cos(angle)),mul(cross(bd,recordedWidth),Math.sin(angle)));
+    } else if (width) {
       const rollAngle = Math.atan2(dot(bd, cross(width, recordedWidth)), dot(width, recordedWidth)) * clipWeight;
       width = add(mul(width, Math.cos(rollAngle)), mul(cross(bd, width), Math.sin(rollAngle)));
     } else width = recordedWidth;
@@ -3193,7 +3569,7 @@ function batterPose(sw) {
   if (!sw && gripTurn) { const n = mul(bd, -1), w0 = norm(sub([1, 0, 0], mul(n, n[0]))); width = norm(add(mul(w0, Math.cos(gripTurn)), mul(cross(n, w0), Math.sin(gripTurn)))); }
   // the wrists roll over after contact to keep the ball down (strokes whose keys don't roll the bat themselves): the face
   // (cross(bd, width), as the renderer builds the bat) turns toward the ground, and comes back as he lets the finish go
-  const roll = sw && !sw.loft && ROLL[sw.fam];
+  const roll = sw && !sw.guided && !sw.loft && ROLL[sw.fam];
   if (roll && width && motionTime > SWING_LAG) {
     const r = roll * ROLL_K * (sw.fam === 'drive' ? clamp(((sw.intent || 0) + 100) / 135, 0.3, 1) : 1)
       * smooth(clamp((motionTime - SWING_LAG - 0.02) / 0.25, 0, 1)) * (1 - (sw.rx || 0));
@@ -3202,7 +3578,12 @@ function batterPose(sw) {
       width = cross(bd, p)[1] < cross(bd, m)[1] ? p : m;
     }
   }
-  return { j, hands: k.h.slice(), tip: add(k.h, mul(bd, 0.85)), pose:k,look:gaze,headBow,motionTime,width,elbowWeight:sw?.fam==='fdef'?clipWeight:0,guardWeight:Math.abs(gripTurn)/Math.max(.001,Math.abs(GRIP_TURN)) };
+  // Carry the recorded elbow pole through pickup so the rear forearm
+  // stays outside the blade when the hands come back toward the ribs.
+  const pickup = !sw && phase==='flight' && ball && !ball.left && window.BATTING_STANCE && clipsOn()
+    ? smooth(clamp((WAIT.start-(ball.Tstar-ball.t))/(WAIT.start-WAIT.top),0,1)) : 0;
+  const elbowWeight = sw?.fam==='fdef' ? clipWeight : pickup;
+  return { j, hands: k.h.slice(), tip: add(k.h, mul(bd, 0.85)), pose:k,look:gaze,headBow,motionTime,width,elbowWeight,guardWeight:Math.abs(gripTurn)/Math.max(.001,Math.abs(GRIP_TURN)) };
 }
 
 // --- the bowler: run in, bound, deliver from just behind the crease (the ball leaves the hand at REL), follow through
@@ -3314,6 +3695,25 @@ function bowlerState(deliveryTime) {
       for (const part of ['pel', 'fr', 'bk', 'hL', 'hR']) pose[part][2] += dz;
     }
     let j = bowlArm(buildBody(pose), tr, keys, sample);
+    // Coil a spinner over the back foot and let the shoulders unwind
+    // across the crease. A seamer drives the chest down the pitch. Rotate
+    // the arm chain with the trunk and leave the release key untouched.
+    const gather = Math.sin(Math.PI*clamp((tr+.27)/.27,0,1))**2;
+    const follow = Math.sin(Math.PI*clamp(tr/.42,0,1))**2;
+    const yaw = spin ? (.42+.1*T.turn)*gather-(.39-.13*T.turn)*follow : .08*gather-.1*follow;
+    const pitch = (spin ? -.045 : T.speed[0] > 130 ? -.22 : -.13)*follow;
+    if (yaw || pitch) {
+      const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+      for (const part of ['neck','head','shR','shL','elR','elL','handR','handL']) {
+        const [x,y,z]=sub(j[part],j.pelvis), depth=z*cy-x*sy;
+        j[part]=add(j.pelvis,[x*cy+z*sy,y*cp-depth*sp,depth*cp+y*sp]);
+      }
+      if (spin) {
+        const tuck = gather*.52 + follow*.34;
+        j.handL=lerp3(j.handL,add(j.shL,[.14,-.21,-.2]),tuck);
+        j.elL=ik(j.shL,j.handL,UPARM,FOREARM,[-1,-.5,0]);
+      }
+    }
     if (tr < apex) {
       const runZ = bound - speed * (tr - takeoff);
       const r = runner([BOWLER_LANE_X, 0, runZ], Math.PI, 1, phaseT * (spin ? 9 : 12));
@@ -4563,7 +4963,7 @@ function swing(loft, pressT, aim, w, you = false) {   // you: the player's own s
   if (you) { const wk = youWeak(); ball.weakK = wk && weakHit(wk, ball, atBat) ? wk.k * YOU_WEAK.beat : 0; if (ball.weakK) w *= 1 - YOU_WEAK.win * wk.k; }   // at your batter's weakness
   const okW = 0.1 * w, edgeW = 0.15 * w;
   const visualStart=batterPose(null).pose;
-  ball.swing = { stokesReverse, t: ball.t - pressT, startClock: clock - (ball.t - pressT), loft: loft && !(aim && aim.defend), angle: 0, tc, defend: !!(aim && aim.defend),...(visualStart?{visualStart}:{}) };
+  ball.swing = { charged: !!ball.charge, stokesReverse, t: ball.t - pressT, startClock: clock - (ball.t - pressT), loft: loft && !(aim && aim.defend), angle: 0, tc, defend: !!(aim && aim.defend),...(visualStart?{visualStart}:{}) };
   let kind;
   const a = Math.abs(dtTiming) * (low ? 1.35 : 1);
   if (high && dtTiming > -0.02 && !(aim && aim.defend)) kind = 'miss';   // a bouncer you're late on goes over the bat
@@ -7648,7 +8048,10 @@ function update(dt) {
 
   if (phase === 'flight') {
     ball.t += dt;
-    if (pending && ball.t >= pending.t + SWIPE_WINDOW) finishPress(pending.keys ? keyAim() : pending.dir);
+    if (pending && ball.t >= pending.t + SWIPE_WINDOW) {
+      if (!pending.keys && pending.dir === null && swipeVis) swipeVis.expired = pending;
+      finishPress(pending.keys ? keyAim() : pending.dir);
+    }
     if (ball.charge) ball.charge.t += dt;
     if (wantCharge && !ball.charge) { wantCharge = false; applyCharge(); }
     if (ball.aiPress && !ball.swing && ball.t >= ball.aiPress.t) { const a = ball.aiPress; swing(a.loft, a.t, a.aim, 1); }
@@ -7770,7 +8173,12 @@ function update(dt) {
     if ($('moveL').disabled === mv) { $('moveL').disabled = !mv; $('moveR').disabled = !mv; }
   }
   const hint = $('swipeHint'), showHint = !touch && inn && inn.userBats && (M.batBalls || 0) < 4 && phase === 'runup';
-  if (showHint) hint.style.opacity = clamp((RUNUP - phaseT) / 0.22, 0, 1);
+  if (showHint) {
+    const text = ['Arrows + S to hit · Hold Shift to loft', 'S alone to defend · Arrows + B to push',
+      'Hold C with diagonal arrows for fine aim', 'D to step out · A to leave or duck'][M.batBalls || 0];
+    if (hint.textContent !== text) hint.textContent = text;
+    hint.style.opacity = clamp((RUNUP - phaseT) / 0.22, 0, 1);
+  }
   hint.hidden = !showHint;
 
   // between balls
@@ -7782,7 +8190,7 @@ function update(dt) {
   const followDelay = ball?.swing?.fam === 'helicopter' && ball.decision?.kind === 'hit' ? .56 : .3;
   const chaseBall = camMode === 'chase' && ball?.play ? (RP ? RP.ball : liveBallPos()) : null;
   if (chaseBall && (cam.end || ball.play.t > followDelay ||
-      (W < H && nearBattingViewEdge(HC, chaseBall, W / H)))) {
+      nearBattingViewEdge(HC, chaseBall, W / H))) {
     const view=fieldTrackingView(ball.play,chaseBall,W/H),end=view.end;
     tp=view.pos;tt=view.tgt;tf=view.fov;rate=5;
     if (ball.play.res.mega && !RP && ball.play.t < MEGA.hero) {   // out of the park: first a shot from behind him as it leaves the bat
@@ -7795,6 +8203,7 @@ function update(dt) {
   const play = ball?.play, result = play?.res;
   const running = result?.kind === 'runs' && (result.own ? result.own.legs.length > 0 : result.runs > 0 || result.runOut);
   const returning = !!(chaseBall && !RP && running && play.t >= result.throwStart);
+  if (result?.own && play.t > .5 && !RP) $('timing').classList.remove('show');
   if (returning) {
     // Look past the keeper along the pitch, with space beside the stumps for the incoming runner.
     tp = [W < H ? 2.5 : 4.5, 3.2, -12]; tt = [0, 1, 4.5]; tf = 32;
@@ -7866,7 +8275,7 @@ function liveBallPos() {
     if (res.kind === 'caught' && pl.t >= res.t) { const f = res.fielder; return fielderBall(res) || add(f.pos, [0, 1.3, 0]); }
     if (res.kind === 'runs' && pl.t >= res.t) {
       const f = res.fielder;
-      if (pl.t < res.throwStart) return res.dropped && pl.t < res.t + 0.5 ? [res.point[0], 0.04, res.point[2]] : fielderBall(res) || add(f.pos, [0, 1.0, 0]);
+      if (pl.t < res.throwStart) return fielderBall(res) || add(f.pos, [0, 1.0, 0]);
       const u = clamp((pl.t - res.throwStart) / res.throwTime, 0, 1);
       // Sample the release itself, even when a frame or replay seek skipped it.
       const release = groundReturnEligible(res) ? groundReturnAct(f,res,res.throwStart) : fielderActCore(f,res.throwStart);
@@ -8358,7 +8767,7 @@ function groundApproach(running, pickup, progress) {
 }
 function groundReturnAct(f, res, t) {
   const tc=res.t,ts=res.throwStart,th=CLIPS.throw,release=th.groundRelease??th.release,pos=f.pos;
-  const watch=watchAng(f,ball.play,tc,res.point),aim=angTo(pos,THROW_TO);
+  const watch=res.pickupFace ?? watchAng(f,ball.play,tc,res.point),aim=angTo(pos,THROW_TO);
   // Distribute the wind-up across the available gather instead of
   // clamping to throw frame zero until only 1/3 second remains.
   const wind = ts - tc - .12;
@@ -8486,10 +8895,38 @@ function lowCatchAct(f, res, t, face) {
   }
   return { face, clipJ: j, w: reach, blendFromRun: true, handL: j.handL, handR: j.handR, hold, u: cheer };
 }
+// Follow a spill from the attempted catch through the bounce and pickup.
+// Use match time for every sample, including replay and the throw origin.
+function droppedReturn(f, res, t) {
+  const age = t - res.t, watch = watchAng(f,ball.play,res.t,res.point);
+  const height = Math.max(0,res.point[1]-.04);
+  const fall = Math.sqrt(2*height/9.81);
+  const collect = clamp(fall+.12,.45,res.throwStart-res.t-.32);
+  const impact = Math.min(fall,collect-.08);
+  const point = add(f.pos,[.46*Math.sin(watch),.04,.46*Math.cos(watch)]);
+  const pickup = {...res, dropped:false, point, t:res.t+collect, pickupFace:watch};
+  if (t >= pickup.t) {
+    const act = groundReturnAct(f,pickup,t);
+    return act.done ? null : act;
+  }
+  const hold = lerp3(res.point,point,smooth(age/collect));
+  const bounce = clamp((age-impact)/(collect-impact),0,1);
+  hold[1] = .04 + (age < impact ? height*(1-(age/impact)**2)
+    : Math.min(.055,height*.09)*4*bounce*(1-bounce));
+  const jumping = res.point[1] > 2.1 && !f.keeper;
+  const approach = jumping ? jumpAct(f,res,res.t+Math.min(age,.39),res.t).clipJ
+    : figure(f.pos,watch,{crouch:.3,handL:add(res.point,[.07*Math.cos(watch),0,-.07*Math.sin(watch)]),
+        handR:add(res.point,[-.07*Math.cos(watch),0,.07*Math.sin(watch)])});
+  const land = jumping ? .22 : .04;
+  const reach = smooth(clamp((age-land)/(collect-land),0,1));
+  const j = mixJ(approach,groundPickup(pickup,watch),reach);
+  return {face:watch,clipJ:j,w:1,handL:j.handL,handR:j.handR,hold};
+}
 function fielderActCore(f, sampleTime) {
   const pl = ball && ball.play, res = pl && pl.res;
   if (!res || res.fielder !== f || res.t == null || (res.kind !== 'caught' && res.kind !== 'runs')) return null;
   const t = sampleTime ?? pl.t, tc = res.t, pos = f.pos;
+  if (res.dropped && CLIPS?.throw && t >= tc && res.throwStart >= tc + .8) return droppedReturn(f,res,t);
   if (CLIPS && res.slide) { const r = slideAct(f, res, t, tc); if (r !== undefined) return r; }
   if (CLIPS && (res.kind === 'caught' || res.dropped) && res.point[1] > 2.1 && !f.keeper) { const r = jumpAct(f, res, t, tc); if (r !== undefined) return r; }
   const at = (face, a, b, h) => add(pos, add(add(mul([Math.sin(face), 0, Math.cos(face)], a), mul([Math.cos(face), 0, -Math.sin(face)], b)), [0, h, 0]));
@@ -9339,7 +9776,8 @@ function livePeople() {
       const dz = STEP * smooth(clamp(ball.charge.t / 0.4, 0, 1)), o = [0, 0, dz];
       for (const n in j) if(!/^foot(Dir|Pitch)/.test(n))j[n] = add(j[n], o);
       hands = add(hands, o); tip = add(tip, o); at = add(at, o); if(contact)contact=add(contact,o);
-      if (ball.charge.t < 0.4) { const ph = Math.sin(ball.charge.t * 24) * 0.12; j.footL[2] += ph; j.footR[2] -= ph; j.kneeL[2] += ph / 2; j.kneeR[2] -= ph / 2; }
+      if (!ball.swing || ball.charge.t < .4) advanceFeet(j, ball.charge.t);
+      if (!ball.swing) elbowWeight = smooth(clamp(ball.charge.t/.4,0,1));
     }
     const stroke=ball && ball.swing;
     const afterImpact = stroke ? stroke.t-(stroke.contactAge ?? SWING_LAG) : undefined;
@@ -10087,12 +10525,12 @@ function moveGuard(d) {   // d: -1 = toward the off side, +1 = toward the leg si
   guard = clamp(guard + d * MIR * 0.17, -GUARD_MAX, GUARD_MAX);   // d is left/right on the screen
 }
 const canBat = () => !paused && inn && inn.userBats && ACTIVE.has(phase);
-function keyShot(shift) {
+function keyShot(shift, block = false) {
   if (!canBat() || phase !== 'flight' || !ball || ball.swing || ball.left || pending) return;
   const dir = keyAim();
-  const kind = shift ? 'loft' : dir === null ? 'defend' : 'shot';
-  const aim = kind === 'defend' ? { defend: true, angle: null } : { angle: dir === null ? 0 : dir, keys: true };
-  swipeVis = { keys: true, t0: clock, label: '', dir: kind === 'defend' ? null : aim.angle, kind };
+  const kind = block ? 'defend' : shift ? 'loft' : dir === null ? 'defend' : 'shot';
+  const aim = kind === 'defend' ? { defend: true, angle: dir } : { angle: dir ?? 0, keys: true };
+  swipeVis = { keys: true, t0: clock, label: '', dir: aim.angle, kind };
   swing(kind === 'loft', ball.t, aim, userWin(), true);
   M.batBalls = (M.batBalls || 0) + 1;
 }
@@ -10111,10 +10549,27 @@ function keyLeave() {
 // arrows as on the screen: Down = straight, Down+Left = cover, Left = point, Up+Left = third man, Up = over the keeper ...
 function keyAim() {
   const [x, y] = keyAxes();
+  if (x && y && held.has('KeyC')) return x * MIR * (y < 0 ? 20 : 155);
   return !x && !y ? null : Math.atan2(x * MIR, -y) / deg;
 }
+// A touch can be perfectly timed while its direction arrives too late.
+// Explain that distinction without changing the committed shot.
+function lateDrag(e) {
+  const start = swipeVis?.expired;
+  if (!start || e.pointerId !== start.id) return;
+  if (e.type !== 'pointermove') delete swipeVis.expired;
+  if (e.type === 'pointercancel' || clock - swipeVis.t0 > .45 ||
+      Math.hypot(e.clientX-start.x,e.clientY-start.y) < SLIDE) return;
+  delete swipeVis.expired;
+  const bar = $('timing').querySelector('.tbar');
+  if (bar) {
+    bar.className = 'aimHint';
+    bar.textContent = 'Swipe as you touch to aim';
+  }
+}
 function onMove(e) {
-  if (!pending || pending.keys || e.pointerId !== pending.id) return;
+  if (!pending) return lateDrag(e);
+  if (pending.keys || e.pointerId !== pending.id) return;
   if (swipeVis) { const [x, y] = canvasXY(e); swipeVis.x1 = x; swipeVis.y1 = y; }
   const dx = e.clientX - pending.x, dy = e.clientY - pending.y;
   pending.dir = slideAim(dx, dy);
@@ -10122,7 +10577,8 @@ function onMove(e) {
   if (Math.hypot(dx, dy) >= 36) finishPress(pending.dir);
 }
 function onUp(e) {
-  if (!pending || pending.keys || e.pointerId !== pending.id) return;
+  if (!pending) return lateDrag(e);
+  if (pending.keys || e.pointerId !== pending.id) return;
   // A quick drag can deliver its first displacement with the release event.
   // Android cancels the touch when the system grabs it (edge back-gesture, gesture bar, notification shade, palm):
   // still play the shot, in the direction swiped so far (a cancel's own coordinates are unreliable, often 0,0).
@@ -10193,6 +10649,7 @@ window.addEventListener('keydown', e => {
   const batting = inn && inn.userBats;
   // before the bowler runs in, left and right move the batter across the crease (during the flight they aim the shot)
   if (batting && !e.repeat && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && canMove()) moveGuard(e.code === 'ArrowLeft' ? -1 : 1);
+  if (batting && !e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyC') { held.add(e.code); return; }
   if (DIR_KEYS.includes(e.code) && !(batting && e.code.startsWith('Key'))) { e.preventDefault(); held.add(e.code); return; }
   if (e.repeat) return;
   if (e.code === 'KeyF' && (phase === 'play' || phase === 'result')) { setFF(true); return; }
@@ -10208,6 +10665,7 @@ window.addEventListener('keydown', e => {
   }
   if (batting) {
     if (e.code === 'KeyS' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (phase === 'play' || phase === 'result') setFF(true); else keyShot(e.shiftKey); }
+    else if (e.code === 'KeyB' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); keyShot(false, true); }
     else if (e.code === 'KeyD') { e.preventDefault(); keyCharge(e.shiftKey); }
     else if (e.code === 'KeyA') { e.preventDefault(); keyLeave(); }
     else if (e.code === 'KeyQ') moveGuard(-1);
