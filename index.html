@@ -791,7 +791,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #menu .menu-primary::after, #menu .levels > *, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-af6e8ec">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-d73ab16">
 </head>
 <body>
 
@@ -944,6 +944,7 @@
       <div class="setsec"><div class="sechead">Play</div>
         <div class="opts toggles">
         <button class="btn ghost" id="gfxToggle" type="button" hidden>Graphics: 2D</button>
+        <button class="btn ghost" id="detailToggle" type="button" hidden title="Prefer sharper 3D on this device. Resolution can drop to keep play smooth.">Resolution: auto</button>
         <button class="btn ghost" id="replayToggle" type="button" hidden>Replays: on</button>
         <button class="btn ghost" id="crowdToggle" type="button" aria-pressed="true">Crowd sound: on</button>
         <button class="btn ghost" id="vibeToggle" type="button" aria-pressed="true" hidden title="A short buzz on sixes, fours, wickets and perfect timing (phones that can vibrate).">Vibration: on</button>
@@ -1267,42 +1268,42 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-af6e8ec"></script>
-<script src="franchise-teams.js?v=cricket-rush-af6e8ec"></script>
-<script src="vendor/three.min.js?v=cricket-rush-af6e8ec"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-af6e8ec"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-af6e8ec"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-af6e8ec"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-af6e8ec" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-af6e8ec"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-af6e8ec"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-af6e8ec"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/config.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/motion.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-af6e8ec"></script>
-<script src="commentary.js?v=cricket-rush-af6e8ec"></script>
-<script src="identity-migration.js?v=cricket-rush-af6e8ec"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-af6e8ec"></script>
-<script src="render3d.js?v=cricket-rush-af6e8ec"></script>
+<script src="tournament.js?v=cricket-rush-d73ab16"></script>
+<script src="franchise-teams.js?v=cricket-rush-d73ab16"></script>
+<script src="vendor/three.min.js?v=cricket-rush-d73ab16"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-d73ab16"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-d73ab16"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-d73ab16"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-d73ab16" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-d73ab16"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-d73ab16"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-d73ab16"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/config.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/motion.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-d73ab16"></script>
+<script src="commentary.js?v=cricket-rush-d73ab16"></script>
+<script src="identity-migration.js?v=cricket-rush-d73ab16"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-d73ab16"></script>
+<script src="render3d.js?v=cricket-rush-d73ab16"></script>
 <script>
 (() => {
 'use strict';
@@ -1600,7 +1601,7 @@ function resetDeliveryCamera() {
   const home=homeCam();
   // A new delivery must not inherit a fielding/replay close-up and ease back
   // while its bounce marker is already visible. Reset after replay restoration.
-  Object.assign(cam,{pos:home.pos.slice(),tgt:home.tgt.slice(),fov:home.fov,end:0,returning:false,crowd:false,ro:false,uc:false,wk:false,cc:null});
+  Object.assign(cam,{pos:home.pos.slice(),tgt:home.tgt.slice(),fov:home.fov,end:0,returning:false,ro:false,uc:false,wk:false,cc:null});
 }
 let cr, cu, cf, focal;
 const NEAR = 0.3;
@@ -1608,7 +1609,12 @@ const NEAR = 0.3;
 // Narrow screens zoom out (the same for the 2D and 3D views), but less than the width alone would need,
 // so the batter stays big enough on an upright phone. ?pz= tries another strength for upright screens.
 const PZ = +(new URLSearchParams(location.search).get('pz')) || 0.42;
-function viewZoom(aspect) { return aspect >= 1.35 ? 1 : Math.pow(aspect / 1.35, aspect < 0.8 ? PZ : 0.5); }
+function viewZoom(aspect) {
+  // Leave room for the non-striker on narrow phones. The projection,
+  // swipe guides and edge-triggered field camera use the same scale.
+  const zoom = aspect >= 1.35 ? 1 : Math.pow(aspect / 1.35, aspect < 0.8 ? PZ : 0.5);
+  return Math.min(zoom, aspect * 1.17);
+}
 function nearBattingViewEdge(view, point, aspect) {
   const forward = norm(sub(view.tgt, view.pos)), right = norm(cross(forward, [0, 1, 0]));
   const offset = sub(point, view.pos);
@@ -1636,7 +1642,11 @@ function fieldTrackingView(play, bp, aspect) {
   const passWeight=pass ? 1-smooth(clamp((play.t-pass.time-.18)/.55,0,1)) : 0;
   if (passWeight) tgt=lerp3(tgt,add(pass.fielder.pos,[0,.9,0]),.34*passWeight);
   const distance=len(sub(tgt,pos));
-  let tangent=Math.tan(clamp(2*Math.atan(lerp(18,7,focus)/distance)/deg,12,60)*deg/2);
+  // As the ball approaches the rope, fill the frame with the chase instead
+  // of the back of the stand. Use position only, without revealing the result.
+  const atRope = smooth(clamp((Math.hypot(bp[0],bp[2])-34)/30,0,1));
+  const extent = lerp(18,10,atRope);
+  let tangent=Math.tan(clamp(2*Math.atan(lerp(extent,7,focus)/distance)/deg,12,60)*deg/2);
   // Portrait framing and high catches need room for the ball above the fielder.
   const forward=norm(sub(tgt,pos)),right=norm(cross(forward,[0,1,0])),up=cross(right,forward);
   const points=[bp];
@@ -1712,6 +1722,7 @@ const crowdAisle = angle => {
 const crowdShirts = ['#68788b','#b7aa98','#798a81','#92777a','#7886a5','#525c6b','#cdc6ae'];
 // Each column moves continuously from sitting to standing and applauding. The
 // feet stay on the same baseline in every frame so distant rows do not flicker.
+const crowdSkins=['#a66d50','#b77d59','#714936','#d39f7d','#ab7455','#dec0a1','#91634c','#bd8b70'];
 const crowdFrames = 32, crowdStyles = 8;
 function drawCrowdAtlas(cellWidth,cellHeight,shirts,mask=false) {
   const canvas=document.createElement('canvas');
@@ -1719,7 +1730,6 @@ function drawCrowdAtlas(cellWidth,cellHeight,shirts,mask=false) {
   // Ordinary memory (willReadFrequently), like render3d.js's canvases: a phone that drops the GPU in the background wipes
   // GPU-backed canvases, and the stands came back empty after standby (owner, 22 December 2026).
   const g=canvas.getContext('2d',{willReadFrequently:true});
-  const skins=['#a66d50','#b77d59','#714936','#d39f7d','#ab7455','#dec0a1','#91634c','#bd8b70'];
   const hairs=['#322923','#282221','#312723','#524139','#352923','#6b5b50','#312829','#45372e'];
   const oval=(x,y,rx,ry,color)=>{
     g.fillStyle=color; g.beginPath(); g.ellipse(x,y,rx,ry,0,0,2*Math.PI); g.fill();
@@ -1732,7 +1742,7 @@ function drawCrowdAtlas(cellWidth,cellHeight,shirts,mask=false) {
     g.save(); g.translate((frame+.5)*cellWidth,style*cellHeight);
     g.scale(cellWidth/60,cellHeight/88); g.lineJoin='round'; g.lineCap='round';
     const u=frame/(crowdFrames-1),rise=smooth(clamp(u/.64,0,1));
-    const beat=smooth(clamp((u-.66)/.34,0,1)),skin=skins[style],hair=hairs[style];
+    const beat=smooth(clamp((u-.66)/.34,0,1)),skin=crowdSkins[style],hair=hairs[style];
     const shirt=mask?'#0000dc':shirts[style%shirts.length];
     const shoulder=42-rise*13+(style%3-1)*1.4, hip=64-rise*12;
     const wide=7.6+style%3, lean=(style%2?1:-1)*(1-rise)*1.4;
@@ -2966,6 +2976,26 @@ function clipBody(sw, motionTime, frontLift = 0) {
     h[2] += .46 * extend;
   }
   let bd = carry ? norm(add(f.bd, [0, .24 * carry, 0])) : f.bd;
+  // A front-on recording loses the depth between handle and grille.
+  // Carry grounded drives out along the shot line, then turn the blade
+  // past the shoulder. Retain the recorded pickup, impact and first reach.
+  if (!sw.loft && (sw.fam === 'drive' || sw.fam === 'bdrive') && tc > .09) {
+    const back = sw.fam === 'bdrive';
+    const line = clamp((sw.intent || 0) / 55, -1, 1);
+    const rise = smooth(clamp((tc-.09)/.145,0,1));
+    const finish = smooth(clamp((tc-.21)/.23,0,1));
+    const settle = smooth(clamp((tc-.46)/.31,0,1));
+    const guide = add(j.head, [
+      .16*line + (back ? .16 : .06)*finish,
+      -.12 + .17*finish - .06*settle,
+      .41 - .085*finish + .03*settle
+    ]);
+    for(let i=0;i<3;i++) h[i] += (guide[i]-h[i])*rise*.9;
+    const lifted = norm([.55*line+.18, .56, .75]);
+    const over = norm([.33*line+.46,.86-.23*settle, .14-.58*finish]);
+    const arc = CricketMotion.blendDirection(lifted,over,finish);
+    bd = CricketMotion.blendDirection(bd,arc,rise);
+  }
   let wristTurn = 0;
   if (!sw.loft && sw.fam === 'glance' && tc > 0) {
     const aim = clamp(sw.intent ?? 135, 115, 155) * Math.PI / 180;
@@ -5522,6 +5552,14 @@ function celCam() {
     const centre = add(c.mAt, mul(towardsPartner, 0.65 * join));
     return { kind: 'mil', pos: add(centre, add(mul(F, 8 + join), [0, 1.65, 0])), tgt: add(centre, [0, 1.48, 0]), fov: 31 + 4 * join, rate: 2.2 };
   }
+  if (c.reactionEnd && !c.out && (c.runs === 4 || c.runs === 6) && phaseT >= sigEnd(c)) {
+    // Clear the banner on the left, even when render() mirrors a left-hander.
+    const wide = W/H >= 1.2, side = wide ? MIR * .78 : 0;
+    const x = .6 + guard, z = .75 + (ball?.charge ? STEP : 0);
+    const travel = clamp(phaseT-sigEnd(c),0,1.4);
+    return { kind:'boundary', pos:[x-3.5+travel*.28,wide ? 2.55 : 2.92,z+5.2],
+      tgt:[x-side,wide ? 1.04 : .87,z-side*.68], fov:wide ? 23 : 25, rate:5 };
+  }
   return null;
 }
 // a big moment can't be tapped away at once (owner: quick taps to skip the gap were cutting them): taps are ignored until
@@ -5544,7 +5582,6 @@ function skipGap() {
   phaseT = GAP_END; return true;
 }
 function beginBall(delay, announce) {
-  crowdCut = null;
   newFielders(); if (announce) inn.fieldNew = false;
   pending = null; ball = null; preBall = null; celebrate = null; wantCharge = false; guard = 0; camMode = 'bowl'; meter = null; swipeVis = null;
   endReplay(); recReset(); resetDeliveryCamera();
@@ -5570,7 +5607,8 @@ function beginBall(delay, announce) {
   if (userBowling()) {
     phase = 'aim'; phaseT = 0;
     const el = $('delivery');
-    el.innerHTML = touch ? 'Tap the pitch to aim, then <b>BOWL</b>' : 'Click the pitch or use the arrow keys to aim, then <b>BOWL</b> (Space)';
+    el.classList.add('aim-tip');
+    el.innerHTML = touch ? 'Tap pitch to aim · <b>BOWL</b>' : 'Click the pitch or use the arrow keys to aim, then <b>BOWL</b> (Space)';
     el.classList.add('show');
   } else { phase = 'wait'; phaseT = -delay - (inn.userBats ? 0.8 : 0) - (ff || M.autoplay || quiet ? 0 : BALL_GAP); }
   // only now and then: at least five balls apart, and then about one ball in three (so roughly once every eight balls)
@@ -5768,12 +5806,14 @@ let fhKey = '';   // which ball the FREE HIT announcement was shown for
 function hideBanner() { $('banner').className = 'hud'; bannerUntil = 0; }
 function showDelivery(d) {
   const el = $('delivery');
+  el.classList.remove('aim-tip');
   el.innerHTML = (d.noBall ? '<b>NO BALL</b> · ' : inn.freeHit ? '<b>FREE HIT</b> · ' : '') + '<b>' + Math.round(d.kmh) + ' km/h</b>' + (userBowling() && d.vname !== 'Stock' ? ' · ' + d.vname : '');
   el.classList.add('show');
 }
 function showControls() {
   const on = !!inn && ACTIVE.has(phase), bowl = userBowling() && on;
   $('batpad').hidden = !(on && inn.userBats);
+  if (touch && phase === 'wait') $('batpad').classList.remove('after-shot');
   $('bowlpad').hidden = !bowl || phase === 'pick';
   $('autopad').hidden = !(on && autoBowling());
   if (bowl) renderVars();
@@ -5846,7 +5886,7 @@ function lockFeedback(e) {
   el.textContent = txt; el.style.color = col; el.classList.add('show');
 }
 
-let crowdCut = null, cheerUntil = 0;
+let cheerUntil = 0;
 function cheerForResult(o, milestone = false) {
   if (quiet || ff || M.autoplay || !(o.out || o.runs === 4 || o.runs === 6 || milestone || celebrate?.win)) return;
   const batting = celebrate?.win ? celebrate.win.bat : !o.out;
@@ -5855,12 +5895,11 @@ function cheerForResult(o, milestone = false) {
   // Hold through the umpire's signal or the start of the dismissal walk.
   const start = Math.max(.55,sigEnd(celebrate)) + (o.out ? 1.05 : 0);
   cheerUntil = clock + start + 1.2;
-  if (celebrate?.win || celebrate?.kind || celebrate?.hat) return;
-  const angle = (ball?.play?.angle ?? 75) * deg * MIR;
-  const bay = ((Math.round((angle/(Math.PI/12)-cheeringSide-.5)/3)*3+cheeringSide+24)%24+.5)*Math.PI/12;
-  const x = Math.sin(bay), z = Math.cos(bay);
-  // render() mirrors camera X for a left-hander. Keep this stand in stadium coordinates.
-  crowdCut = {start,end:start+1.15,pos:[MIR*x*61,4,z*61],tgt:[MIR*x*81,8,z*81]};
+  // Keep the existing replay and next-ball clocks. A boundary cuts back
+  // to the striker after the signal. A dismissal stays with the walk-off.
+  if (celebrate && !celebrate.win && !celebrate.kind && !celebrate.hat) {
+    celebrate.reactionEnd = start + 1.15;
+  }
 }
 // ----------------------------------------------------------------------- result of a ball (animated)
 function finishBall(o, line) {
@@ -7462,7 +7501,10 @@ function openPause() {
   $('quit').textContent = nets ? 'Quit net practice' : 'Quit match';
   commentary.setSuspended(true);
   const i = inn;
-  $('pauseText').textContent = nets ? 'Batting nets · ' + plural(i.balls, 'ball') + ' faced' : i.bat.name + ' ' + i.runs + '/' + i.wkts + ' after ' + ovWords(i.balls) +
+  const liveNet = nets && ['runup','flight','play'].includes(phase);
+  const netsProgress = liveNet ? (M.nets.repeat ? 'Repeating delivery' : 'Ball ' + (i.balls + 1) + ' in progress')
+    : plural(i.balls, 'ball') + ' faced';
+  $('pauseText').textContent = nets ? 'Batting nets · ' + netsProgress : i.bat.name + ' ' + i.runs + '/' + i.wkts + ' after ' + ovWords(i.balls) +
     (i.target && !inningsOver() ? ', need ' + Math.max(0, i.target - i.runs) + ' off ' + (i.maxBalls - i.balls) + '.' : '.');
   const match = M.mode === 'match', solo = match && !M.chal;   // a challenge innings must be your own batting: no auto-play or simulating
   $('netsPauseRepeat').hidden = M.mode !== 'nets' || !M.nets.history.length;
@@ -7720,6 +7762,10 @@ function update(dt) {
   if (touch && inn && inn.userBats) {
     const st = $('btnStep'), on = !!(wantCharge || (ball && ball.charge && phase === 'flight'));
     if (st.classList.contains('on') !== on) st.classList.toggle('on', on);
+    // Keep run, cancel and dive independent of the pre-contact controls.
+    const done = phase === 'play' || phase === 'result' || (phase === 'flight' && !!(ball?.swing || ball?.left));
+    $('batpad').classList.toggle('after-shot',done);
+    if (st.disabled !== (done || on)) st.disabled = done || on;
     const mv = canMove();
     if ($('moveL').disabled === mv) { $('moveL').disabled = !mv; $('moveR').disabled = !mv; }
   }
@@ -7728,7 +7774,7 @@ function update(dt) {
   hint.hidden = !showHint;
 
   // between balls
-  if (phase === 'result' && phaseT > Math.max(celebrate && (celebrate.out || celebrate.milestone) ? 3.0 : 2.1, sigEnd(celebrate) + (celebrate && celebrate.out ? 2.3 : 0.5), celEnd(celebrate), crowdCut ? crowdCut.end+.25 : 0)) afterBall();
+  if (phase === 'result' && phaseT > Math.max(celebrate && (celebrate.out || celebrate.milestone) ? 3.0 : 2.1, sigEnd(celebrate) + (celebrate && celebrate.out ? 2.3 : 0.5), celEnd(celebrate), celebrate?.reactionEnd ? celebrate.reactionEnd+.25 : 0)) afterBall();
 
   // camera
   const HC = homeCam(); let tp = HC.pos, tt = HC.tgt, tf = HC.fov, rate = 2.5;
@@ -7781,11 +7827,6 @@ function update(dt) {
   if (!!cam.wk !== !!wk) { cam.wk = wk; cam.pos = tp.slice(); cam.tgt = tt.slice(); cam.fov = tf; }   // cut, don't swoop
   if (ccv) { tp = ccv.pos; tt = ccv.tgt; tf = ccv.fov; rate = ccv.rate; }
   if ((cam.cc || null) !== (ccv ? ccv.kind : null)) { cam.cc = ccv ? ccv.kind : null; cam.pos = tp.slice(); cam.tgt = tt.slice(); cam.fov = tf; }   // cut
-  const showCrowd = !!(phase === 'result' && !RP && crowdCut && phaseT >= crowdCut.start && phaseT < crowdCut.end);
-  if (showCrowd) { tp=crowdCut.pos; tt=crowdCut.tgt; tf=35; }
-  if (!!cam.crowd !== showCrowd) {
-    cam.crowd=showCrowd; cam.pos=tp.slice(); cam.tgt=tt.slice(); cam.fov=tf;
-  }
   const k = 1 - Math.exp(-rate * dt);
   cam.pos = lerp3(cam.pos, tp, k); cam.tgt = lerp3(cam.tgt, tt, Math.min(1, k * 2)); cam.fov = lerp(cam.fov, tf, k);
 }
@@ -8364,7 +8405,10 @@ function groundReturnAct(f, res, t) {
     const L=[F[2],0,-F[0]],pole=add(F,mul(L,(side==='L'?.2:-.3)*(1-blend)));
     J['knee'+side]=ik(J['hip'+side],add(J['foot'+side],[0,.07,0]),LEG,LEG,pole);
   }
-  const finish=ts+.14+Math.max(.04,th.dur-release-.14)/1.6,recover=smooth(clamp((t-finish)/.35,0,1));
+  // Let the weight come back over the planted foot during the last
+  // part of the throw, keeping the release and end time unchanged.
+  const finish=ts+.14+Math.max(.04,th.dur-release-.14)/1.6;
+  const recover=smooth(clamp((t-ts-.16)/(finish-ts+.19),0,1));
   const rest=figure(pos,f.face,{crouch:f.crouch||0,seed:3});
   J=mixJ(J,rest,recover);
   const transfer=smooth(clamp((t-tc)/.12,0,1));
@@ -8812,22 +8856,35 @@ function appealFig(pos, face, t, seed) {
 }
 // stretching for the crease at the end of a tight run: a long last stride, low, the bat pushed out ahead along the ground
 // (carry: the hand holding the bat, 'r' or 'l'; the leg on that side leads)
-function stretchFig(pos, face, carry) {
+function stretchFig(pos, face, carry, diveAge = null) {
   const F = [Math.sin(face), 0, Math.cos(face)], L = [Math.cos(face), 0, -Math.sin(face)], s = carry === 'r' ? -1 : 1;
   const P = (a, b, h) => add(pos, add(add(mul(F, a), mul(L, b)), [0, h, 0])), j = {};
-  j.pelvis = P(0, 0, 0.64); j.hipL = P(0, 0.11, 0.64); j.hipR = P(0, -0.11, 0.64);
-  j.neck = P(0.5, 0, 1.0); j.head = P(0.68, 0, 1.08); j.shL = P(0.45, 0.19, 0.98); j.shR = P(0.45, -0.19, 0.98);
+  // Only a called dive goes prone. Land on the free hand, then push
+  // up and bring the lead knee underneath the body for the next run.
+  const dive = diveAge === null ? 0 : 1 - smooth(clamp((diveAge - .06) / .54, 0, 1));
+  const land = dive * smooth(clamp((diveAge + .21) / .25, 0, 1));
+  const hip = .64 - .32*dive - .11*land, chest = 1 - .5*dive - .19*land;
+  j.pelvis = P(0, 0, hip); j.hipL = P(0, .11, hip); j.hipR = P(0, -.11, hip);
+  j.neck = P(.5+.08*dive, 0, chest); j.head = P(.68+.09*dive, 0, chest+.08);
+  j.shL = P(.45+.08*dive, .19, chest-.02); j.shR = P(.45+.08*dive, -.19, chest-.02);
   const lead = s < 0 ? 'R' : 'L', trail = s < 0 ? 'L' : 'R';
-  j['foot' + lead] = P(0.62, s * 0.15, 0); j['foot' + trail] = P(-0.62, -s * 0.15, 0.06);
-  const hand = P(0.84, s * 0.17, 0.55), free = P(0.2, -s * 0.5, 0.82);
-  j['hand' + (s < 0 ? 'R' : 'L')] = hand; j['hand' + (s < 0 ? 'L' : 'R')] = free;
-  j.kneeL = ik(j.hipL, add(j.footL, [0, 0.07, 0]), LEG, LEG, F); j.kneeR = ik(j.hipR, add(j.footR, [0, 0.07, 0]), LEG, LEG, F);
-  const pole = add(mul(F, -0.4), [0, -0.8, 0]);
-  j.elL = ik(j.shL, j.handL, UPARM, FOREARM, add(pole, mul(L, 0.3))); j.elR = ik(j.shR, j.handR, UPARM, FOREARM, add(pole, mul(L, -0.3)));
+  j['foot' + lead] = P(.62-1.39*dive, s*(.15+.15*Math.sin(Math.PI*dive)), .09*dive);
+  j['foot' + trail] = P(-.62-.2*dive, -s*.15, .06+.16*dive-.09*land);
+  // Use the same grounded toe and reach throughout the slide.
+  const reach = .84 + Math.sqrt(.86**2 - .53**2), drop = .53-.32*dive-.08*land;
+  const hand = P(reach-Math.sqrt(.86**2-drop**2), s*.17, drop+.02);
+  j['hand' + lead] = hand;
+  j['hand' + trail] = P(.2+.36*dive, -s*(.5-.15*dive), .82-.75*dive);
+  for (const side of ['L','R']) {
+    const lateral = mul(L, side === 'L' ? 1 : -1);
+    const knee = add(mul(F, 1-dive), mul(lateral, dive));
+    j['knee'+side] = ik(j['hip'+side], add(j['foot'+side], [0,.07,0]), LEG, LEG, knee);
+    const pole = add(add(mul(F,-.4), [0,-.8*(1-dive),0]), mul(lateral,.3+.5*dive));
+    j['el'+side] = ik(j['sh'+side], j['hand'+side], UPARM, FOREARM, pole);
+  }
   j.footDirL = F.slice(); j.footDirR = F.slice();
-  j['footPitch' + lead] = [0, 0, 0]; j['footPitch' + trail] = [0.7, 0, 0];   // back heel up
-  const drop = 0.53;   // the toe on the ground ahead
-  return { j, hand, tip: add(hand, add(mul(F, Math.sqrt(0.86 * 0.86 - drop * drop)), [0, -drop, 0])) };
+  j['footPitch' + lead] = [1.1*dive, 0, 0]; j['footPitch' + trail] = [.7+.5*dive, 0, 0];
+  return { j, hand, tip: P(reach, s*.17, .02) };
 }
 // caught behind and stumpings are appealed for before the umpire gives them
 const appealed = c => !!(c && c.out && (c.out.how === 'stumped' || (c.out.how === 'caught' && c.out.by && c.out.by.keeper)));
@@ -9137,6 +9194,7 @@ function livePeople() {
   const res = ball?.play?.res;
   const runner = (startZ, x) => legs ? CricketLocomotion.legsRunner({ time: pt, legs, startZ, x, pitch: PITCH,
     returnTime: !res.own && !res.runOut ? back : undefined, fieldX: res.point?.[0] ?? 0 }) : null;
+  const diveAge = r => legs[r.leg].dive === undefined ? null : pt - r.end;
   const diveW = r => {
     if (!r) return 0;
     const prev = legs[r.leg - 1];
@@ -9269,7 +9327,7 @@ function livePeople() {
       if (dot(fw, tb) > -0.3) look = norm(lerp3(fw, tb, 0.55));
     }
     if (shotLook) look = CricketMotion.blendDirection(look || facing(sr.face / deg), shotLook, sb);
-    if (dw > 0) { const s = stretchFig(sr.pos, sr.face, 'r'); j = mixJ(j, s.j, dw); hand = lerp3(hand, s.hand, dw); tip = lerp3(tip, s.tip, dw); look = null; }
+    if (dw > 0) { const s = stretchFig(sr.pos, sr.face, 'r', diveAge(sr)); j = mixJ(j, s.j, dw); hand = lerp3(hand, s.hand, dw); tip = lerp3(tip, s.tip, dw); look = null; }
     out.push({ j, at: sr.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow,
                bat: { ...runBat, hands: hand, tip, carryWidthWeight:(1-sb)*(1-dw) } });
   } else {
@@ -9284,6 +9342,7 @@ function livePeople() {
       if (ball.charge.t < 0.4) { const ph = Math.sin(ball.charge.t * 24) * 0.12; j.footL[2] += ph; j.footR[2] -= ph; j.kneeL[2] += ph / 2; j.kneeR[2] -= ph / 2; }
     }
     const stroke=ball && ball.swing;
+    const afterImpact = stroke ? stroke.t-(stroke.contactAge ?? SWING_LAG) : undefined;
     const loftArc = !!stroke?.loft && (stroke.fam === 'drive' || stroke.fam === 'slog');
     const width=authoredWidth || (stagedStroke(stroke?.fam) && stroke.keys
       ? CricketMotion.cutWidth(norm(sub(tip,hands)),stroke.keys.find(k=>Math.abs(k[0]-SWING_LAG)<1e-8)[1].bd) : [1,0,0]);
@@ -9295,8 +9354,8 @@ function livePeople() {
       const wh = wj.handR, wt = add(wh, add([0, -0.72, 0], mul(fw, 0.22)));
       j = mixJ(j, wj, iw.w); hands = lerp3(hands, wh, iw.w); tip = lerp3(tip, wt, iw.w);
       if (iw.w > 0.5) { out.push({ j, at: iw.pos, team: 'bat', helmet, gloves: true, pid: strikerId, look: null, bat: { carry: true, carryHand: 'r', hands, tip } }); }
-      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, loftArc, contact, width, guardWeight, elbowWeight } });
-    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, loftArc, contact,width,guardWeight,elbowWeight } });
+      else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, loftArc, afterImpact, contact, width, guardWeight, elbowWeight } });
+    } else out.push({ j, at, team: 'bat', helmet, gloves: true, pid: strikerId, look, headBow, bat: { carry: false, hands, tip, loftArc, afterImpact, contact,width,guardWeight,elbowWeight } });
   }
   // the non-striker
   const ns = runner(PITCH - 0.6, -1.5), ndw = diveW(ns), nb = nsBackup();
@@ -9316,7 +9375,7 @@ function livePeople() {
   const runBat = np?.bat;
   let nHand = nj.handL, nTip = runBat?.tip;
   let restingBat;
-  if (ndw > 0) { const s = stretchFig(nsPos, nsFace, 'l'); nj = mixJ(nj, s.j, ndw); nHand = lerp3(nHand, s.hand, ndw); nTip = lerp3(nTip, s.tip, ndw); }
+  if (ndw > 0) { const s = stretchFig(nsPos, nsFace, 'l', diveAge(ns)); nj = mixJ(nj, s.j, ndw); nHand = lerp3(nHand, s.hand, ndw); nTip = lerp3(nTip, s.tip, ndw); }
   if (winT >= 0 && cel.win.bat) { const w = winBatFig(cel, winT, 'n'); nj = w.j; nsAt = w.at; nHand = w.bat.hands; nTip = w.bat.tip; }
   else if (winT >= 0) { nsAt = celSpots(cel).n; nj = downFig(nsAt, 0, winT, 6); nHand = nj.handL; nTip = add(nHand, [0, -0.8, 0.1]); }
   else if (cel && cel.kind && phaseT >= celT0(cel)) { const w = nsJoinFig(cel, phaseT - celT0(cel)); nj = w.j; nsAt = w.at; nHand = w.bat.hands; nTip = w.bat.tip; }
@@ -9451,8 +9510,8 @@ function livePeople() {
       out.push({ j, at: kp, team: 'bowl', keeper: true, bowler: false, pid: fid(f.who), look: null });
       continue;
     }
-    if (f.keeper && afterHit && !rj && ball.play.res.kind === 'runs' && ball.play.res.fielder !== f) {   // taking the throw at the stumps
-      const kj = keeperTake(f, pos);
+    if (f.keeper && afterHit && ball.play.res.kind === 'runs' && ball.play.res.fielder !== f) {   // taking the throw at the stumps
+      const kj = keeperTake(f, pos, rj, phaseT);
       if (kj) { out.push({ j: kj, at: pos, team: 'bowl', keeper: true, bowler: false, pid: fid(f.who), look: null }); continue; }
     }
     if (stride && !rj) {
@@ -9498,7 +9557,7 @@ function livePeople() {
 }
 // The keeper takes the throw at the stumps: hands to the ball as it comes, and on a run-out a sweep down onto the bails
 // (they fly at +0.14 s, in update). kHand carries the ball once it is in his gloves.
-function keeperTake(f, pos) {
+function keeperTake(f, pos, reaction, age) {
   const pl = ball.play, res = pl.res, kt = pl.t - (res.throwStart + res.throwTime);
   if (kt < -0.7 || (kt < 0 && f.run > 0.3)) return null;
   const face = f.face, F = [Math.sin(face), 0, Math.cos(face)], L = [Math.cos(face), 0, -Math.sin(face)];
@@ -9515,7 +9574,15 @@ function keeperTake(f, pos) {
     g = lerp3(THROW_TO, add(pos, add(mul(F, 0.3), [0, 0.95, 0])), u); crouch *= 1 - u;
   }
   kHand = kt >= 0 ? g : null;
-  return figure(pos, face, { crouch, bend, handL: add(g, mul(L, 0.07)), handR: add(g, mul(L, -0.07)), seed: 3 });
+  const take = figure(pos, face, { crouch, bend, handL: add(g, mul(L, 0.07)), handR: add(g, mul(L, -0.07)), seed: 3 });
+  if (!reaction) return take;
+  // Rise out of the sweep. Transfer the ball from the pocket between
+  // the gloves to the raised hand as the two arms separate.
+  const rise = smooth(clamp((age - .15) / .36, 0, 1));
+  const j = mixJ(take, reaction, rise);
+  const raised = reaction.handL[1] > reaction.handR[1] ? j.handL : j.handR;
+  if (kt >= 0) kHand = lerp3(lerp3(j.handL, j.handR, .5), raised, Math.min(1, rise * 4));
+  return j;
 }
 // the two umpires: one behind the stumps at the bowler's end (off the bowler's line), one at square leg. The bowler's-end umpire
 // gives the signals after a ball (celebrate.signals); the one at square leg watches the ball once it is hit.
@@ -9845,7 +9912,9 @@ function replayPose() {
       const nextWeight = q.bat.carryWidthWeight;
       const carryWidthWeight = nextWeight === undefined ? bat.carryWidthWeight
         : lerp(bat.carryWidthWeight ?? (bat.width ? 1 : 0), nextWeight, u);
-      bat = { ...bat, hands, tip, elbowWeight:lerp(bat.elbowWeight || 0,q.bat.elbowWeight || 0,u), release: lerp(bat.release || 0, q.bat.release ?? (q.bat.carry ? 1 : 0), u), width: width ?? (nextWeight !== undefined ? q.bat.width : undefined), carryWidthWeight };
+      const afterImpact = Number.isFinite(bat.afterImpact) && Number.isFinite(q.bat.afterImpact)
+        ? lerp(bat.afterImpact,q.bat.afterImpact,u) : bat.afterImpact;
+      bat = { ...bat, hands, tip, afterImpact, elbowWeight:lerp(bat.elbowWeight || 0,q.bat.elbowWeight || 0,u), release: lerp(bat.release || 0, q.bat.release ?? (q.bat.carry ? 1 : 0), u), width: width ?? (nextWeight !== undefined ? q.bat.width : undefined), carryWidthWeight };
     }
     const look = p.look && q.look ? CricketMotion.blendDirection(p.look, q.look, u) : p.look;
     return { ...p, look, headBow: lerp(p.headBow || 0, q.headBow || 0, u), j: j || mixJoints(p.j, q.j, u), at: lerp3(p.at, q.at, u), bat };
@@ -9962,7 +10031,7 @@ function tick(dt, elapsed = dt) {
   else if (ACTIVE.has(phase)) {
     const n = ff ? 4 : 1; for (let s = 0; s < n && ACTIVE.has(phase); s++) update(dt);
     if (R3D && R3D.active()) recFrame(dt * n);
-    if (phase === 'result' && rec.kind && !rec.shown && !(celebrate && celebrate.win) && phaseT > Math.max(celebrate && celebrate.out ? 2.0 : 1.0, sigEnd(celebrate) + (celebrate && celebrate.out ? 1.3 : 0.2), celEnd(celebrate) - 0.2, crowdCut?.end || 0)) { rec.shown = true; if (canReplay()) startReplay(); }
+    if (phase === 'result' && rec.kind && !rec.shown && !(celebrate && celebrate.win) && phaseT > Math.max(celebrate && celebrate.out ? 2.0 : 1.0, sigEnd(celebrate) + (celebrate && celebrate.out ? 1.3 : 0.2), celEnd(celebrate) - 0.2, celebrate?.reactionEnd || 0)) { rec.shown = true; if (canReplay()) startReplay(); }
   }
   else { clock += dt; update0(dt); }
 }
@@ -10338,8 +10407,11 @@ let R3D = null;
 try {
   R3D = window.Cricket3D ? window.Cricket3D({
     touch, LIGHTS, BOARDS, STAND_IN, STAND_OUT, STAND_H, STAND_ROOF, PITCH, CREASE, ROPE, lerp, people, ballPos, cam, deg, $,
+    get allowPortraitFocus() { return !!RP || !M || !!mypPrev || tossOn() || ['wait','pick','result','break'].includes(phase); },
+    get qualityBreak() { return !RP && !paused && (phase === 'pick' || phase === 'break' ||
+      ((phase === 'wait' || phase === 'aim') && inn?.balls % 6 === 0)); },
     get poseTime() { return RP ? RP.t : clock; }, get poseSequence() { return RP || ball?.swing || ball; },
-    crowdSection, crowdAisle, crowdShirts, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
+    crowdSection, crowdAisle, crowdShirts, crowdSkins, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
     get ball() { return RP ? RP.snap : ball; }, get stumps() { return stumpsNow(); }, get W() { return W; }, get H() { return H; }, get camShift() { return camShift; }, viewZoom, get projectionFocal() { return focal; },
   }) : null;
 } catch (e) { R3D = null; }

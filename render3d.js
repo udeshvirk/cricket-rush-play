@@ -23,7 +23,7 @@ window.Cricket3D = function (G) {
   const KEY = 'cricket-rush-gfx';
   let on = true;   // the 3D view is the default; 2D only for players who chose it
   try { on = localStorage.getItem(KEY) !== '2d'; } catch (e) {}
-  const lowEnd = touch;   // phones and tablets: lighter shadows and resolution
+  const mobileBudget = touch;   // static allocations stay modest on phones and tablets
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -119,10 +119,10 @@ window.Cricket3D = function (G) {
     scene.add(d); scene.add(d.target);
     if (i === 0) {
       d.castShadow = true;
-      const s = window.CR_PLAYER_PRODUCTION?.reference ? (lowEnd?2048:4096) : (lowEnd?1024:2048);
+      const s = window.CR_PLAYER_PRODUCTION?.reference ? (mobileBudget?2048:4096) : (mobileBudget?1024:2048);
       d.shadow.mapSize.set(s, s);
-      const c = d.shadow.camera; c.left = -60; c.right = 60; c.top = 60; c.bottom = -60; c.near = 20; c.far = 260;
-      d.shadow.bias = -0.0004; d.shadow.normalBias = 0.03;
+      const c = d.shadow.camera; c.left = -76; c.right = 76; c.top = 76; c.bottom = -76; c.near = 20; c.far = 260;
+      d.shadow.bias = -.0004; d.shadow.normalBias = .03;
       if(window.CR_PLAYER_PRODUCTION?.reference) {
         c.left=-24;c.right=24;c.top=24;c.bottom=-24;
         d.shadow.bias=-.00004;d.shadow.normalBias=.003;
@@ -148,7 +148,7 @@ window.Cricket3D = function (G) {
 
   const grassTex = canvasTex(1024, 1024, (g, w, h) => {
     g.fillStyle = '#295f3b'; g.fillRect(0, 0, w, h);
-    const k = w / (BOARDS * 2), band = 7 * k;
+    const k = w / ((STAND_IN + .5) * 2), band = 7 * k;
     // Centre the cross cut on the wicket. Feather the edges of each mower pass.
     for (let x = w/2 - 17.5*band; x < w; x += band * 2) {
       const cut = g.createLinearGradient(x,0,x+band,0);
@@ -167,11 +167,8 @@ window.Cricket3D = function (G) {
     r.addColorStop(0, 'rgba(255,255,220,0.07)'); r.addColorStop(1, 'rgba(0,0,0,0.14)');
     g.fillStyle = r; g.fillRect(0, 0, w, h);
   });
-  const field = new T.Mesh(new T.CircleGeometry(BOARDS, 128), new T.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
+  const field = new T.Mesh(new T.CircleGeometry(STAND_IN + .5, 160), new T.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
   field.rotation.x = -Math.PI / 2; field.receiveShadow = true; scene.add(field);
-  const apron = new T.Mesh(new T.RingGeometry(BOARDS, STAND_IN + 0.5, 128, 1), new T.MeshStandardMaterial({ color: 0x1a5a22, roughness: 1 }));
-  apron.rotation.x = -Math.PI / 2; apron.position.y = -0.01; apron.receiveShadow = true; scene.add(apron);
-
   // the square and the pitch (with the creases painted on)
   const PW = 3.7, PL = PITCH + 3.2, z0 = -1.6;
   const pitchTex = canvasTex(256, 2048, (g, w, h) => {
@@ -235,9 +232,64 @@ window.Cricket3D = function (G) {
   pitchTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const pitch = new T.Mesh(new T.PlaneGeometry(PW, PL), new T.MeshStandardMaterial({ map: pitchTex, roughness: 0.85, transparent: true, depthWrite: false }));
   pitch.rotation.x = -Math.PI / 2; pitch.position.set(0, 0.008, z0 + PL / 2); pitch.receiveShadow = true; scene.add(pitch);
+  // The large map carries mowing stripes. One small, seamless height pattern
+  // supplies fine colour variation to both surfaces, with mipmaps for long shots.
+  // Keep procedural texture generation independent of the match random stream.
+  const grain = canvasTex(256, 256, (g, w, h) => {
+    const pixels = g.createImageData(w,h), values = new Float32Array(w*h);
+    let seed = 92;
+    for (const [step, gain] of [[32,16],[8,23],[2,38],[1,88]]) {
+      const n = w/step, grid = new Float32Array(n*n);
+      for (let i=0; i<grid.length; i++) {
+        seed = (Math.imul(1664525,seed)+1013904223) >>> 0;
+        grid[i] = (seed/4294967296-.5)*gain;
+      }
+      for (let y=0; y<h; y++) {
+        const row = Math.floor(y/step)*n, next = (row+n)%grid.length, v = y%step/step;
+        for (let x=0; x<w; x++) {
+          const a = Math.floor(x/step), b = (a+1)%n, u = x%step/step;
+          values[y*w+x] += lerp(lerp(grid[row+a],grid[row+b],u),lerp(grid[next+a],grid[next+b],u),v);
+        }
+      }
+    }
+    for (let i=0; i<values.length; i++) {
+      pixels.data[4*i] = pixels.data[4*i+1] = pixels.data[4*i+2] = 187+values[i];
+      pixels.data[4*i+3] = 255;
+    }
+    g.putImageData(pixels,0,0);
+  }, true);
+  grain.anisotropy = Math.min(4,grain.anisotropy);
+  for (const surface of [pitch,field]) {
+    const clay = surface === pitch;
+    surface.material.onBeforeCompile = shader => {
+      shader.uniforms.uGrain = { value: grain };
+      shader.vertexShader = 'varying vec2 groundCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n groundCoord=position.xy;');
+      shader.fragmentShader = 'uniform sampler2D uGrain; varying vec2 groundCoord;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec2 xy = groundCoord;
+        float fine = texture2D(uGrain,xy*.22).r-.49;
+        float patchTone = texture2D(uGrain,mat2(.046,.019,-.019,.046)*xy).r-.49;
+        ${clay ? `
+          // Soften only the clay edge. The painted lines cross onto the grass.
+          float chalk = smoothstep(.42,.62,texture2D(map,vUv).b);
+          float edge = smoothstep(1.24,1.54,abs(xy.x)+fine*.19+patchTone*.18);
+          diffuseColor.rgb *= mix(vec3(.72,.70,.66)*(1.+fine*.7+patchTone*.5-edge*.18),vec3(.95),chalk);
+          diffuseColor.a *= 1.-edge*.65*(1.-chalk);
+        ` : `
+          vec2 q = abs(xy+vec2(0.,${(PITCH/2).toFixed(3)}));
+          float square = (1.-smoothstep(7.8,9.2,q.x+patchTone))*(1.-smoothstep(11.4,13.,q.y+patchTone));
+          float strip = 1.-smoothstep(1.22,1.8,abs(q.x-3.55)+fine*.21+patchTone*.3);
+          float wear = square*(.12+strip*(xy.x>0. ? .25 : .14)+patchTone*.32+fine*.12);
+          diffuseColor.rgb = mix(diffuseColor.rgb*vec3(1.16,.86,.57),vec3(.19,.17,.071),clamp(wear,0.,1.));
+          diffuseColor.rgb *= (1.+fine*.84+patchTone*.59)*(1.-.4*smoothstep(67.,73.,length(xy)));
+        `}
+      `);
+    };
+    surface.material.customProgramCacheKey = () => clay ? 'clay' : 'turf';
+  }
 
   // rope, advertising boards, sight screens
-  const rope = new T.Mesh(new T.TorusGeometry(ROPE, 0.09, 6, 220), new T.MeshStandardMaterial({ color: 0xf2eee2, roughness: 0.6 }));
+  const rope = new T.Mesh(new T.TorusGeometry(ROPE, 0.09, 6, 220), new T.MeshStandardMaterial({ color: 0xd6d5cb, roughness: 0.84 }));
   rope.rotation.x = Math.PI / 2; rope.position.y = 0.09; scene.add(rope);
   const ADS = [['STUMPFLARE', '#0a1024', '#ffb02e'], ['FLOODLIGHT FM', '#13306e', '#f3efe4'], ['SIXER COLA', '#c43a4d', '#ffffff'],
                ['GULLY BANK', '#0f5b57', '#f6d36b'], ['NIGHT OWL TEA', '#ffb02e', '#0a1024'], ['SPIN KING', '#5a47b8', '#ffffff']];
@@ -252,6 +304,12 @@ window.Cricket3D = function (G) {
   adTex.repeat.set(-4, 1);
   const boards = new T.Mesh(new T.CylinderGeometry(BOARDS, BOARDS, 1, 160, 1, true), new T.MeshBasicMaterial({ map: adTex, side: T.BackSide }));
   boards.position.y = 0.5; scene.add(boards);
+  // The boundary camera can see over the hoarding and down its back.
+  const rail = new T.Mesh(new T.CylinderGeometry(BOARDS+.07, BOARDS+.15, 1.04, 160, 1, true),
+    new T.MeshLambertMaterial({color:0x263449}));
+  rail.position.y = .52; scene.add(rail);
+  const rim = new T.Mesh(new T.TorusGeometry(BOARDS+.03,.065,5,160),rail.material);
+  rim.rotation.x = Math.PI/2; rim.position.y = 1; scene.add(rim);
   for (const z of [-(BOARDS - 1.2), PITCH + BOARDS - 21.3]) {
     const ss = new T.Mesh(new T.BoxGeometry(9, 3.6, 0.4), new T.MeshStandardMaterial({ color: 0x1a2140, roughness: 0.9 }));
     ss.position.set(0, 1.8, z); scene.add(ss);
@@ -267,23 +325,50 @@ window.Cricket3D = function (G) {
       pts.push(new T.Vector2(r, y), new T.Vector2(r2, y));
     }
     pts.push(new T.Vector2(STAND_OUT + 0.5, STAND_H + 5), new T.Vector2(STAND_OUT + 8, STAND_H + 6));
-    const stand = new T.Mesh(new T.LatheGeometry(pts, 96), new T.MeshLambertMaterial({ color: 0x39456b, side: T.DoubleSide }));
+    const stand = new T.Mesh(new T.LatheGeometry(pts, 96), new T.MeshLambertMaterial({ color: 0x243042, side: T.DoubleSide }));
     scene.add(stand); standMesh = stand;
-    // Concrete treads run through the unoccupied strip between seating bays.
-    const stairs = new T.InstancedMesh(new T.BoxGeometry(1,1,1),
-      new T.MeshLambertMaterial({color:0x697582}),24*steps);
-    const tread = new T.Object3D();
-    for (let bay=0;bay<24;bay++) {
-      const a=bay*Math.PI/12;
-      for (let row=0;row<steps;row++) {
-        const r=lerp(STAND_IN,STAND_OUT,(row+.5)/steps);
-        const h=lerp(1.4,STAND_H,(row+1)/steps);
-        tread.position.set(Math.sin(a)*r,h-.055,Math.cos(a)*r);
-        tread.rotation.y=a;
-        tread.scale.set(r*.022,.16,(STAND_OUT-STAND_IN)/steps);
-        tread.updateMatrix(); stairs.setMatrixAt(bay*steps+row,tread.matrix);
-      }
+    // One repeated bay. The aisle climbs between successive terraces in
+    // five short steps. Only the exposed tread and riser faces are needed.
+    const vertices=[], colours=[], indices=[];
+    const rise=(STAND_H-1.4)/steps, run=(STAND_OUT-STAND_IN)/steps;
+    const base=1.4+rise, concrete=new T.Color(0x6c7786), metal=new T.Color(0x728193);
+    function quad(a,b,c,d,colour) {
+      const i=vertices.length/3;
+      vertices.push(...a,...b,...c,...d);
+      indices.push(i,i+1,i+2,i,i+2,i+3);
+      for(let k=0;k<4;k++) colours.push(colour.r,colour.g,colour.b);
     }
+    for(let i=1;i<=5*(steps-1);i++) {
+      const z=STAND_IN+(i-1)*run/5, y=base+.06+i*rise/5, w=z*.009;
+      quad([-w,y,z],[w,y,z],[w,y-rise/5,z],[-w,y-rise/5,z],concrete);
+      quad([-w,y,z],[-w,y,z+run/5],[w,y,z+run/5],[w,y,z],concrete);
+    }
+    // Square-section handrails. The bottom of the front barrier stays
+    // open so the lower rows can see over the advertising boards.
+    function rail(a,b,r) {
+      const along=b.clone().sub(a).normalize();
+      const side=new T.Vector3().crossVectors(along,Math.abs(along.y)>.95 ?
+        new T.Vector3(1,0,0) : new T.Vector3(0,1,0)).normalize().multiplyScalar(r);
+      const up=new T.Vector3().crossVectors(along,side);
+      const offsets=[side,up,side.clone().negate(),up.clone().negate()];
+      const point=(v,i)=>v.clone().add(offsets[i%4]).toArray();
+      for(let j=0;j<4;j++) quad(point(a,j),point(a,j+1),point(b,j+1),point(b,j),metal);
+    }
+    const aisle=(i,h)=>new T.Vector3(0,base+i*rise+h,STAND_IN+i*run);
+    rail(aisle(0,.92),aisle(steps-1,.92),.055);
+    for(let i=0;i<steps;i++) rail(aisle(i,0),aisle(i,.92),.044);
+    const edge=(i,h)=>new T.Vector3(Math.sin(i*Math.PI/96)*STAND_IN,base+h,Math.cos(i*Math.PI/96)*STAND_IN);
+    for(let i=0;i<8;i++) {
+      rail(edge(i,-.05),edge(i,.87),.043);
+      for(const h of [.42,.86]) rail(edge(i,h),edge(i+1,h),.042);
+    }
+    const bayGeo=new T.BufferGeometry();
+    bayGeo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    bayGeo.setAttribute('color',new T.Float32BufferAttribute(colours,3));
+    bayGeo.setIndex(indices);
+    bayGeo.computeVertexNormals();
+    const stairs=new T.InstancedMesh(bayGeo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),24);
+    for(let bay=0;bay<24;bay++) stairs.setMatrixAt(bay,new T.Matrix4().makeRotationY(bay*Math.PI/12));
     scene.add(stairs);
     // a lit strip along the front of the upper deck
     const strip = new T.Mesh(new T.CylinderGeometry(STAND_OUT + 0.6, STAND_OUT + 0.6, 0.5, 96, 1, true), new T.MeshBasicMaterial({ color: 0x2ed3c6, side: T.BackSide }));
@@ -301,14 +386,154 @@ window.Cricket3D = function (G) {
     }
   }
   // Batch adjacent bays together so the camera can cull the stands behind it.
-  const crowdU = { uCheer: { value: 0 }, uTime: { value: 0 }, uSide: { value: 1 },
+  // Basic materials without environment maps do not receive the built-in
+  // cameraPosition on all versions of Three. Share the live camera vector.
+  const crowdU = { uCrowdEye: { value: camera.position }, uDefocus: { value: 0 }, uCheer: { value: 0 }, uTime: { value: 0 }, uSide: { value: 1 },
     uHome: { value: new T.Color() }, uAway: { value: new T.Color() } };
+  // Front rows share one articulated silhouette. Each cross-section gives
+  // the centre and radii in metres for sitting and standing. The last
+  // coordinate is the amount of hand movement during applause.
+  function spectatorGeometry() {
+    const seated=[], standing=[], parts=[], indices=[];
+    const shirt=0, skin=1, hair=2, denim=3, shoe=4;
+    function loft(n,part,rings) {
+      const start=seated.length/3;
+      for(let j=0;j<rings.length;j++) {
+        const [a,b,rx,rz,motion=0]=rings[j];
+        for(let p=0;p<2;p++) {
+          const [x,y,z]=p?b:a;
+          const prev=rings[Math.max(0,j-1)][p], next=rings[Math.min(rings.length-1,j+1)][p];
+          const tilt=part===denim && j===0 ? 0 : Math.atan2(next[2]-prev[2],next[1]-prev[1]);
+          for(let i=0;i<n;i++) {
+            const angle=2*Math.PI*i/n, v=rz*Math.cos(angle);
+            (p?standing:seated).push(x+rx*Math.sin(angle),y-Math.sin(tilt)*v,z+Math.cos(tilt)*v);
+            if(p) continue;
+            parts.push(part,motion);
+            if(!j) continue;
+            const low=start+(j-1)*n, k=low+i, l=low+(i+1)%n;
+            indices.push(k,l,k+n,l,l+n,k+n);
+          }
+        }
+      }
+    }
+    loft(7,shirt,[
+      [[0,.43,-.09],[0,.81,.22],.18,.145],
+      [[0,.63,-.05],[0,1.01,.23],.185,.14],
+      [[0,.96,.04],[0,1.34,.24],.235,.15],
+      [[0,1.035,.05],[0,1.415,.24],.16,.11],
+      [[0,1.065,.05],[0,1.445,.24],.065,.065]]);
+    const brow=[[0,1.263,.09],[0,1.643,.28],.116,.131];
+    loft(7,skin,[
+      [[0,1.01,.04],[0,1.39,.24],.068,.075],
+      [[0,1.106,.089],[0,1.486,.279],.084,.115],
+      [[0,1.19,.10],[0,1.57,.29],.108,.128],brow]);
+    loft(7,hair,[brow,[[0,1.32,.07],[0,1.70,.26],.117,.132],
+      [[0,1.372,.07],[0,1.752,.26],.001,.001]]);
+    for(const s of [-1,1]) {
+      const ankle=[s*.145,.08,.33];
+      loft(4,shoe,[[[s*.145,.061,.47],[s*.145,.061,.47],.002,.002],[ankle,ankle,.089,.08],
+        [[s*.145,.066,.25],[s*.145,.066,.25],.002,.002]]);
+      loft(5,denim,[[ankle,ankle,.07,.07],
+        [[s*.16,.456,.34],[s*.13,.48,.31],.113,.12],
+        [[s*.109,.47,-.06],[s*.096,.89,.22],.127,.13],
+        [[s*.09,.49,-.165],[s*.09,.95,.22],.085,.09]]);
+      const cuff=[[s*.248,.80,.115],[s*.291,1.52,.31],.078,.077,.16];
+      loft(5,shirt,[
+        [[s*.169,1.015,.043],[s*.174,1.303,.24],.043,.046],
+        [[s*.215,.956,.058],[s*.227,1.405,.264],.094,.098,.08],cuff]);
+      loft(5,skin,[cuff,[[s*.248,.714,.173],[s*.314,1.612,.365],.06,.064,.25],
+        [[s*.096,.586,.306],[s*.197,1.842,.409],.046,.044,.85],
+        [[s*.062,.576,.332],[s*.17,1.913,.41],.054,.057,1],
+        [[s*.031,.56,.345],[s*.153,1.97,.41],.007,.007,1]]);
+    }
+    const geo=new T.BufferGeometry();
+    geo.setIndex(indices);
+    geo.setAttribute('position',new T.Float32BufferAttribute(standing,3));
+    geo.computeVertexNormals();
+    geo.setAttribute('aRaisedNormal',geo.getAttribute('normal'));
+    geo.deleteAttribute('normal');
+    geo.setAttribute('aRaised',geo.getAttribute('position'));
+    geo.setAttribute('position',new T.Float32BufferAttribute(seated,3));
+    geo.setAttribute('aPart',new T.Float32BufferAttribute(parts,2));
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const crowdBatches=[];
+  const crowdFrustum=new T.Frustum(), crowdProjection=new T.Matrix4();
+  const crowdInputs=`uniform float uCheer,uTime,uSide;
+uniform vec3 uHome,uAway;
+attribute vec4 aShirt;
+attribute vec3 aRhythm;
+varying vec3 shirtTint;
+`;
+  const crowdMotion=`
+  float aPhase=aRhythm.x;
+  float allegiance=aShirt.w*uSide;
+  float level=uCheer*(allegiance>.01 ? 1. : allegiance<-.01 ? .28 : .64);
+  float rise=smoothstep(.04+.12*aPhase,.67+.12*aPhase,level);
+  float wave=.82+.18*sin(uTime*aRhythm.z+aPhase*27.);
+  float shade = 1.-.56*smoothstep(4.,18.,instanceMatrix[3].y);
+  shirtTint=mix(aShirt.rgb,aShirt.w>0. ? uHome : uAway,abs(aShirt.w))*shade;`;
+
+  function spectatorMaterial() {
+    const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+    mat.onBeforeCompile=sh=>{
+      Object.assign(sh.uniforms,crowdU);
+      sh.vertexShader=crowdInputs+`attribute vec3 aRaised,aRaisedNormal;
+attribute vec2 aPart;
+attribute vec3 aSkin;
+varying vec4 vFan;
+`+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  ${crowdMotion}
+  float stand=smoothstep(.04,.76,rise);
+  float beat=(wave-.64)/.36;
+  float clap=mod(aRhythm.y,2.);
+  transformed=mix(position,aRaised,stand);
+  // Arc the arms forward during the lift. Keep both feet planted.
+  transformed.z+=aPart.y*stand*(1.-stand)*1.25;
+  transformed.x+=aPart.y*stand*(.09*(beat-.5)-sign(position.x)*.12*beat*clap);
+  transformed.y-=aPart.y*stand*.14*(1.-beat);
+  float upper=smoothstep(.51,1.2,transformed.y);
+  transformed.x+=upper*(.105*(aPhase-.5)+.026*sin(uTime*1.6+27.*aPhase));
+  transformed.z+=upper*(.05+.07*sin(53.*aPhase))*(1.-stand);
+  transformed.x+=sign(position.x)*aPart.y*(1.-stand)*.084*aPhase;
+  transformed.y+=aPart.y*(1.-stand)*.17*max(0.,sin(aPhase*16.));
+  transformed.z+=aPart.y*(1.-stand)*.10;
+  transformed.y+=upper*(.078*sin(aPhase*40.));
+  vFan=vec4(position,aRhythm.y);
+  transformed/=1.4; // shared seat transforms use the sprite height scale
+  vec3 n=normalize(mat3(instanceMatrix)*mix(normal,aRaisedNormal,stand));
+  float light=(.73+.33*dot(n,vec3(.41,.81,.42)))*(.64+.36*upper);
+  vec3 colour=aPart.x<.5 ? shirtTint : aPart.x<1.5 ? aSkin :
+    aPart.x<2.5 ? vec3(.026,.019,.016)*(.5+aPhase) :
+    aPart.x<3.5 ? vec3(.032,.046,.074)*(.7+aPhase) : vec3(.023);
+  // Shade beneath the chin and around the seat.
+  light*=1.-.32*smoothstep(.91,1.06,position.y)*(1.-smoothstep(1.06,1.16,position.y));
+  shirtTint=colour*light;`);
+      sh.fragmentShader='varying vec3 shirtTint; varying vec4 vFan;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+  diffuseColor.rgb=shirtTint;
+  // Features stay in the seated mesh's coordinates when the fan stands.
+  if(vFan.y>1.08) {
+    vec2 p=vec2(abs(vFan.x),vFan.y-1.19);
+    float eyes=length((p-vec2(.043,.012))/vec2(.032,.016));
+    float mouth=length((p-vec2(0.,-.045))/vec2(.041,.013));
+    float face=smoothstep(.113,.158,vFan.z);
+    diffuseColor.rgb*=1.-.72*face*(1.-smoothstep(.22,1.12,min(eyes,mouth)));
+    float line=1.20+.054*face-.108*(1.-smoothstep(.0,.13,vFan.z));
+    line-=.04*mod(vFan.w,3.)*smoothstep(.065,.11,p.x);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.019,.016),.84*smoothstep(line-.015,line+.008,vFan.y));
+  }`);
+    };
+    mat.customProgramCacheKey=()=>'crowd-front-1';
+    return mat;
+  }
   {
     const atlas = new T.CanvasTexture(G.drawCrowdAtlas(64,128,[],true));
     atlas.encoding = T.sRGBEncoding;
     const geo = new T.PlaneGeometry(1.05,1.54);
     geo.translate(0,.71,0); // fixed foot baseline in the sprite
-    const steps = 14, density = lowEnd ? .82 : 1;
+    const steps = 14, density = mobileBudget ? .82 : 1;
     const sectors = Array.from({length:12}, () => []);
     for (let i = 0; i < steps; i++) {
       const r = lerp(STAND_IN, STAND_OUT, (i + 0.55) / steps), y = lerp(1.4, STAND_H, (i + 1) / steps);
@@ -322,39 +547,55 @@ window.Cricket3D = function (G) {
     mat.alphaToCoverage=true;
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms,crowdU);
-      sh.vertexShader = `uniform float uCheer,uTime,uSide;
-uniform vec3 uHome,uAway;
-attribute vec4 aShirt;
-attribute vec3 aRhythm;
-varying vec3 shirtTint;
-varying vec3 poseCell;
-` + sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-  float aPhase=aRhythm.x;
-  float allegiance=aShirt.w*uSide;
-  float level=uCheer*(allegiance>.01 ? 1. : allegiance<-.01 ? .28 : .64);
-  float rise=smoothstep(.04+.12*aPhase,.67+.12*aPhase,level);
-  float wave=.82+.18*sin(uTime*aRhythm.z+aPhase*27.);
+      sh.vertexShader = crowdInputs + 'uniform vec3 uCrowdEye; varying vec3 poseCell;\n' + sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  ${crowdMotion}
   float frame=rise*wave*${(G.crowdFrames-1).toFixed(1)};
   poseCell=vec3(floor(frame),fract(frame),aRhythm.y);
-  shirtTint=mix(aShirt.rgb,aShirt.w>0. ? uHome : uAway,abs(aShirt.w));
+  // At grazing angles retain a shoulder-width silhouette. Rotate about
+  // each spectator's local vertical without moving the centre of the seat.
+  vec2 eye = uCrowdEye.xz-instanceMatrix[3].xz;
+  vec2 front = normalize(instanceMatrix[2].xz);
+  float facing = dot(front,eye)/max(.01,length(eye));
+  float turn = (1.-smoothstep(.12,.76,abs(facing)))*.89;
+  float side = sign(dot(eye,instanceMatrix[0].xz)) * (facing<0. ? -1. : 1.);
+  transformed.z += (aPhase-.5)*.28-transformed.x*side*sin(turn);
+  transformed.x *= cos(turn);
   transformed.x+=.011*sin(uTime*.83+aPhase*23.)*uv.y;
   transformed.y+=.008*sin(uTime*1.02+aPhase*17.)*uv.y;`);
-      sh.fragmentShader = 'varying vec3 shirtTint,poseCell;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+      sh.fragmentShader = 'uniform float uDefocus; varying vec3 shirtTint,poseCell;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
   vec2 grid=vec2(${G.crowdFrames.toFixed(1)},${G.crowdStyles.toFixed(1)});
   vec2 cell=vec2(poseCell.x,grid.y-1.-poseCell.z);
   vec2 sampleUV=(cell+clamp(vUv,vec2(.01),vec2(.99)))/grid;
-  vec4 a=texture2D(map,sampleUV), b=texture2D(map,sampleUV+vec2(1./grid.x,0.));
+  vec4 a=texture2D(map,sampleUV,uDefocus), b=texture2D(map,sampleUV+vec2(1./grid.x,0.),uDefocus);
   // Interpolate coverage as well as colour so moving hands keep a clean outline.
   float coverage=mix(a.a,b.a,poseCell.y);
   vec3 art=mix(a.rgb*a.a,b.rgb*b.a,poseCell.y)/max(.001,coverage);
   float ink=max(0.,art.b-max(art.r,art.g));
   art.b-=ink;
-  diffuseColor*=vec4(art+ink*shirtTint,coverage);`);
+  float occlusion = mix(.44,.86,smoothstep(.02,.62,vUv.y));
+  diffuseColor*=vec4((art+ink*shirtTint)*occlusion,coverage);`);
     };
-    mat.customProgramCacheKey=()=>'crowd-sprites-1';
+    mat.customProgramCacheKey=()=>'crowd-sprites-2';
+    // Keep distant stands at one draw per sector. Front seats occupy a
+    // contiguous suffix so shortening the sprite draw never copies data.
+    const rows=renderer.capabilities.isWebGL2 ? (mobileBudget ? 2 : 3) : 0;
+    const detailGeo=rows && spectatorGeometry(), detailMat=rows && spectatorMaterial();
+    const skins=G.crowdSkins.map(hex=>new T.Color(hex));
+    const isFront=([,r])=>r<STAND_IN+rows*(STAND_OUT-STAND_IN)/steps;
+    const front = sectors.flat().filter(([,r])=>r<STAND_IN+Math.max(2,rows)*(STAND_OUT-STAND_IN)/steps);
+    const backs = new T.InstancedMesh(new T.BoxGeometry(.6,.62,.105),
+      new T.MeshLambertMaterial({color:0x34485b}),front.length);
+    const seat = new T.Object3D();
+    front.forEach(([angle,r,y],i)=>{
+      seat.position.set(Math.sin(angle)*(r+.36),y+.43,Math.cos(angle)*(r+.36));
+      seat.rotation.y = angle;
+      seat.updateMatrix(); backs.setMatrixAt(i,seat.matrix);
+    });
+    scene.add(backs);
     for (const seats of sectors) {
       if (!seats.length) continue;
-      const N = seats.length;
+      const N = seats.length, nearCount=seats.filter(isFront).length, farCount=N-nearCount;
+      const nearBounds=new T.Box3(), tones=new Float32Array(nearCount*3);
       const shirtA = new Float32Array(N * 4), rhythm = new Float32Array(N * 3);
       const c = new T.Color();
       const batch = new T.BufferGeometry();
@@ -363,7 +604,9 @@ varying vec3 poseCell;
       const bounds = new T.Box3();
       const mesh = new T.InstancedMesh(batch, mat, N), m = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
       const standShade = new T.Color('#526479');
-      seats.forEach(([a, r, y], i) => {
+      // Seats were generated in order of increasing radius.
+      seats.forEach(([a, r, y], source) => {
+        const i=(source+farCount)%N;
         const x = Math.sin(a) * r, z = Math.cos(a) * r, k = 1.25 + Math.random() * 0.3;   // drawn large, so rows overlap and the stand looks full
         m.compose(ps.set(x, y, z), q.setFromAxisAngle(Y, Math.atan2(-x,-z)+(Math.random()-.5)*.27), sc.set(k*(.92+Math.random()*.16),k,k)); mesh.setMatrixAt(i, m);
         bounds.expandByPoint(ps);
@@ -377,6 +620,10 @@ varying vec3 poseCell;
         shirtA[i*4+3] = kit*(.48+Math.random()*.27)*(1-.5*behindWickets);
         const phase=Math.random(), style=Math.floor(Math.random()*G.crowdStyles);
         rhythm.set([phase,style,G.crowdTempo(style,phase)],i*3);
+        if(i>=farCount) {
+          nearBounds.expandByPoint(ps);
+          skins[style].toArray(tones,(i-farCount)*3);
+        }
       });
       batch.setAttribute('aShirt', new T.InstancedBufferAttribute(shirtA, 4));
       batch.setAttribute('aRhythm', new T.InstancedBufferAttribute(rhythm,3));
@@ -384,12 +631,39 @@ varying vec3 poseCell;
       batch.boundingSphere = bounds.expandByScalar(2.6).getBoundingSphere(new T.Sphere());
       mesh.frustumCulled = true;
       scene.add(mesh);
+      if(nearCount) {
+        const close=new T.BufferGeometry();
+        close.setIndex(detailGeo.index);
+        for(const [name,attr] of Object.entries(detailGeo.attributes)) close.setAttribute(name,attr);
+        close.setAttribute('aShirt',new T.InstancedBufferAttribute(shirtA.subarray(farCount*4),4));
+        close.setAttribute('aRhythm',new T.InstancedBufferAttribute(rhythm.subarray(farCount*3),3));
+        close.setAttribute('aSkin',new T.InstancedBufferAttribute(tones,3));
+        nearBounds.min.addScalar(-.8);
+        nearBounds.max.add(new T.Vector3(.8,2.6,.8));
+        close.boundingSphere=nearBounds.getBoundingSphere(new T.Sphere());
+        const fans=new T.InstancedMesh(close,detailMat,nearCount);
+        fans.instanceMatrix=new T.InstancedBufferAttribute(mesh.instanceMatrix.array.subarray(farCount*16),16);
+        fans.frustumCulled=true;
+        fans.visible=false;
+        scene.add(fans);
+        crowdBatches.push({mesh,fans,farCount,N,nearBounds,centre:close.boundingSphere.center});
+      }
     }
   }
   let lastCrowdClock = 0;
   function updateCrowd() {
     const now = G.clock || 0, dt = Math.max(0, Math.min(.12,now-lastCrowdClock));
     lastCrowdClock = now;
+    camera.updateMatrixWorld();
+    crowdFrustum.setFromProjectionMatrix(crowdProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    for(const sector of crowdBatches) {
+      const {mesh,fans,farCount,N,centre}=sector;
+      // Hysteresis prevents repeated swaps at the edge of a camera pan.
+      const range=(mobileBudget ? 54 : 63)+(fans.visible ? 3 : 0);
+      fans.visible=qLevel<2 && camera.position.distanceToSquared(centre)<range*range &&
+        crowdFrustum.intersectsBox(sector.nearBounds);
+      mesh.count=fans.visible ? farCount : N;
+    }
     crowdU.uTime.value = G.crowdTime;
     const level = Math.min(1,G.cheer || 0);
     const response = level > crowdU.uCheer.value ? 13 : 7;
@@ -426,6 +700,16 @@ varying vec3 poseCell;
     new T.MeshStandardMaterial({ map: coinHeads, metalness: 0.55, roughness: 0.4 }), new T.MeshStandardMaterial({ map: coinTails, metalness: 0.55, roughness: 0.4 })]);
   coinMesh.castShadow = true; coinMesh.visible = false; scene.add(coinMesh);
   const ballMesh = new T.Mesh(new T.SphereGeometry(window.CR_PLAYER_PRODUCTION?.reference ? .036 : .045, 14, 10), new T.MeshBasicMaterial({ color: 0xffffff }));
+  // A shaded lower edge separates the white ball from chalk and pale clay.
+  if (!window.CR_PLAYER_PRODUCTION?.reference) {
+    ballMesh.material.onBeforeCompile = sh => {
+      sh.vertexShader = 'varying vec3 vBall;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n vBall=normalMatrix*normal;');
+      sh.fragmentShader = 'varying vec3 vBall;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec3 nBall = normalize(vBall);
+        diffuseColor.rgb *= mix(vec3(.065,.082,.115),vec3(1.45),smoothstep(.24,.82,nBall.z+.23*nBall.y));`);
+    };
+  }
   scene.add(ballMesh);
   // A compact highlight keeps the ball readable without washing out the
   // blade at impact. The old 55 cm halo was six times the ball's diameter.
@@ -451,7 +735,7 @@ varying vec3 poseCell;
   const M3 = {
     batShirt: mat('#3d7dff'), batPants: mat('#173f99'), bowlShirt: mat('#ffd23c'), bowlPants: mat('#0e6b40'), batTrim: mat('#ffffff'), bowlTrim: mat('#ffffff'),
     umpShirt: mat('#efece3'), umpPants: mat('#23262d'),   // the umpires: cream shirt, dark trousers, no team colours
-    helmet: new T.MeshStandardMaterial({ color: 0x173f99, roughness: LOOK_REFINED || LOOK_PLAYER ? 0.7 : 0.62, metalness: 0.05 }),
+    helmet: new T.MeshStandardMaterial({ color: 0x173f99, roughness: LOOK_REFINED || LOOK_PLAYER ? 0.7 : 0.48, metalness: 0.03 }),
     grille: new T.MeshStandardMaterial({ color: window.CR_PLAYER_PRODUCTION?.reference ? 0x434a4c : 0x9aa0aa,
       metalness: LOOK_REFINED ? .72 : .8, roughness: window.CR_PLAYER_PRODUCTION?.reference ? .48 : LOOK_REFINED ? .42 : .3 }),
     pads: mat('#f6f4ee'), gloves: mat('#f6f4ee'), shoe: mat('#f0f0f0'), sole: mat('#222222'),
@@ -564,6 +848,35 @@ varying vec3 poseCell;
     return g;
   })();
   // A batting pad, in the space placeEq uses: the knee at 0, the ankle 0.44 below, the front of the leg along +z.
+  // Wrap the same leather and binding around both shin guards. The
+  // angle runs across the canes, so the seams stay in their grooves.
+  let padLeather;
+  function padSurface() {
+    if (padLeather) return padLeather;
+    padLeather = M3.pads.clone();
+    padLeather.map = canvasTex(256,512,(g,w,h) => {
+      g.fillStyle='#fafbfc'; g.fillRect(0,0,w,h);
+      for (let k=-3.5;k<=3.5;k++) {
+        const x=128+25.6*k, shade=g.createLinearGradient(x-9,0,x+9,0);
+        shade.addColorStop(0,'#ffffff'); shade.addColorStop(.5,'#a7b4c2'); shade.addColorStop(1,'#ffffff');
+        g.fillStyle=shade; g.fillRect(x-9,186,18,304);
+        g.fillStyle='#8294a5';
+        for(let y=194;y<483;y+=8) g.fillRect(x,y,1.4,4);
+      }
+      for(const y of [101,130,158,187,486]) {
+        g.fillStyle='#a7b4c3'; g.fillRect(18,y-1,220,2);
+        g.fillStyle='#8a9daf';
+        for(let x=22;x<236;x+=7) g.fillRect(x,y+3,4,1);
+      }
+      g.fillStyle='#243c5c';
+      for(const x of [27,224]) g.fillRect(x,189,5,292);
+      g.fillRect(101,134,54,20);
+      g.transform(1,0,-.45,1,65,0);
+      g.fillStyle='#ff793d'; g.fillRect(114,137,10,14);
+      g.fillStyle='#ffffff'; g.fillRect(128,137,14,14);
+    });
+    return padLeather;
+  }
   function battingPad(fitted = false) {
     const V = (x, y, z) => new T.Vector3(x, y, z), parts = [], straps = [];
     const arc = (y, rx, rz, a0, a1, n, dz = 0) => { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push(V(Math.sin(a) * rx, y, dz + Math.cos(a) * rz - 0.012)); } return p; };
@@ -603,9 +916,15 @@ varying vec3 poseCell;
         pos.setXYZ(i, x, y - Math.max(0, y - .045) * (.23 + .29 * wing * wing)
           + ankle * (.036 + .025 * wing * wing), z + .008 * ankle);
       }
+      const uv = new Float32Array(pos.count*2);
+      for (let i=0; i<pos.count; i++) {
+        uv[2*i] = .5 + Math.atan2(pos.getX(i), pos.getZ(i)+.012)/3.6;
+        uv[2*i+1] = (pos.getY(i)+.46)/.64;
+      }
+      shellMesh.setAttribute('uv', new T.BufferAttribute(uv,2));
       shellMesh.computeVertexNormals();
     }
-    M(shellMesh, M3.pads);
+    M(shellMesh, padSurface());
     M(gMerge(straps), new T.MeshStandardMaterial({ color: fitted ? 0x596273 : 0x99a2b1, roughness: .9, side: T.DoubleSide }));
     return g;
   }
@@ -686,8 +1005,25 @@ varying vec3 poseCell;
     helmetShell.setAttribute('uv',new T.BufferAttribute(uv,2));
     M3.helmet.map=canvasTex(128,128,g=>drawCrest(g,64,64,119));
     M3.helmet.onBeforeCompile=shader=>{
-      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-        'vec4 badge=texture2D(map,vUv); diffuseColor.rgb=mix(diffuseColor.rgb,badge.rgb,badge.a);');
+      shader.vertexShader='varying vec3 vShell;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvShell=position;');
+      shader.fragmentShader='varying vec3 vShell;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        // Fine moulded finish, filtered out when it becomes subpixel.
+        vec3 grain=vShell*620.;
+        float fade=1.-smoothstep(.45,1.65,length(fwidth(grain)));
+        vec3 p=fract(floor(grain)*vec3(.1031,.1030,.0973));
+        p+=dot(p,p.yzx+33.33);
+        float speckle=fract((p.x+p.y)*p.z)-.5;
+        diffuseColor.rgb*=1.+.19*fade*speckle;
+        vec4 badge=texture2D(map,vUv);
+        diffuseColor.rgb=mix(diffuseColor.rgb,badge.rgb,badge.a);`)
+        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+          roughnessFactor+=.09*fade*speckle+.14*badge.a;`)
+        .replace('#include <output_fragment>',`
+          float rim=1.-max(0.,dot(normal,normalize(vViewPosition)));
+          outgoingLight+=vec3(.019,.026,.044)*rim*rim;
+          #include <output_fragment>`);
+
     };
     const bars = [], GX = 0.117, GZ = 0.176, bar = (y, th) => new T.Vector3(GX * Math.sin(th), y - 0.012 * (1 - Math.cos(th)) * 0, -0.004 + GZ * Math.cos(th) * (0.82 + 0.18 * Math.cos(th)));
     for (const y of [0.072, 0.04, 0.008, -0.024]) { const p = []; for (let i = 0; i <= 16; i++) p.push(bar(y, (i / 16 * 2 - 1) * 1.5)); bars.push(tube(p, 0.0034, false, 48)); }
@@ -718,7 +1054,7 @@ varying vec3 poseCell;
     const band = [];   // six panel seams, a touch darker
     for (let i = 0; i < 6; i++) { const th = i / 6 * Math.PI * 2 + Math.PI / 6, p = []; for (let k = 1; k <= 8; k++) { const ph = Math.acos((cEdge(th > Math.PI ? th - 2 * Math.PI : th) - 0.1) / 0.142) * k / 8; p.push(new T.Vector3(0.1075 * Math.sin(ph) * Math.sin(th), 0.1 + 0.1425 * Math.cos(ph), 0.002 + 0.1315 * Math.sin(ph) * Math.cos(th))); } p.unshift(new T.Vector3(0, 0.2425, 0.002)); band.push(tube(p, 0.0016, false, 16)); }
     const two = m => { m.side = T.DoubleSide; return m; };
-    const steel = new T.MeshStandardMaterial({ color: 0x3a3f47, metalness: 0.75, roughness: 0.42 }), strapM = new T.MeshStandardMaterial({ color: 0x15171c, roughness: 0.9 });
+    const steel = new T.MeshStandardMaterial({ color: 0x545b67, metalness: 0.62, roughness: 0.35 }), strapM = new T.MeshStandardMaterial({ color: 0x15171c, roughness: 0.9 });
     const seamM = new T.MeshStandardMaterial({ color: 0x000000, roughness: 0.9, transparent: true, opacity: 0.25 });
     // ---- the umpire's hat: a tapered crown that sits down over the head, a dark band and a wide brim that dips a little
     // it sits on the head just above the brow, so the face shows under the brim (Person tips it back a little too)
@@ -914,7 +1250,7 @@ varying vec3 poseCell;
   }
   // the textured player (vendor/player-rb.js): photo-textured cloth and skin. The cloth is neutral in the texture and takes the
   // team's colours here (mask: red = shirt, green = trousers, blue = bare skin); the skin takes each player's tone
-  const RB_KEY = { body: 'rb-body-4', head: 'rb-head-8' };
+  const RB_KEY = { body: 'rb-body-6', head: 'rb-head-9' };
   const BARE_ALL = /[?&]bare=1/.test(location.search);   // testing: no helmets or caps (the face pictures for Settings → My player)
   // faces: [face, shade] choices per team (the shade darkens a lighter face, for more variety); any team not listed uses them all
   // Use full hairlines throughout each XI. Texture IDs also select the
@@ -1101,7 +1437,7 @@ varying vec3 poseCell;
     const m = new T.MeshStandardMaterial({ map: src.map, roughness: body ? (LOOK_REFINED ? 0.86 : 0.82) : (LOOK_REFINED ? 0.72 : 0.7), metalness: 0 });
     const u = m.userData.u = { uMask: { value: RIG.rbMask }, uShirt: { value: new T.Color(1, 1, 1) }, uPants: { value: new T.Color(1, 1, 1) },
                                uTrim: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) },
-                               uCrown: { value: new T.Vector3() }, uBlink: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
+                               uCrown: { value: new T.Vector3() }, uBlink: { value: 0 }, uBrim: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
       if (body) {
@@ -1120,12 +1456,20 @@ varying vec3 poseCell;
         vLidCover = lid * uBlink;
         transformed.y -= 0.012 * lid * uBlink;
         transformed.z += 0.0035 * lid * uBlink;`);
-      sh.fragmentShader = (body ? '' : 'uniform vec3 uCrown; varying vec3 vScalp; varying float vLidCover;\n') + 'uniform vec3 uComplexion;\nuniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
+      sh.fragmentShader = (body ? '' : 'uniform float uBrim; uniform vec3 uCrown; varying vec3 vScalp; varying float vLidCover;\n') + 'uniform vec3 uComplexion;\nuniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
   vec4 mk = texture2D(uMask, vUv);
   float cloth = mk.r * (1.-smoothstep(.16,.23,abs(vShirt.x)));
   float seam = vShirt.y + .17*abs(vShirt.x) + .025*sin(13.*vShirt.x+7.*vShirt.z);
   float folds = sin(90.*seam) + .5*sin(144.*seam + 18.*vShirt.x);
-  diffuseColor.rgb *= 1. + .085*cloth*folds*(1.-smoothstep(.04,.17,abs(vShirt.y-1.09)));
+  // Creases fan out toward the armpit. Attenuate details smaller than a
+  // couple of pixels so distant players don't flicker when the camera pans.
+  float detail = 1.-smoothstep(.009,.032,fwidth(seam));
+  float waist = 1.-smoothstep(.04,.17,abs(vShirt.y-1.09));
+  float arm = abs(vShirt.x);
+  float tension = vShirt.y-.48*arm+.23*vShirt.z;
+  float sleeve = smoothstep(.15,.23,arm)*(1.-smoothstep(.32,.45,arm));
+  float ripple = sin(tension*96.+.65*sin(arm*44.))+.38*sin(155.*tension);
+  diffuseColor.rgb *= 1.+detail*(.115*cloth*folds*waist+.085*mk.r*sleeve*ripple);
   float tr = mk.r * mk.g;   // red and green together = the trim (collar, cuffs, side panels, trouser stripe)
   diffuseColor.rgb *= mix(vec3(1.0), uShirt, mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);
   // Shoulder panel and piping follow the shirt in bind space.
@@ -1134,6 +1478,26 @@ varying vec3 poseCell;
   float bib = smoothstep(1.301-aa,1.301+aa,chestY);
   float piping = 1.-smoothstep(.002,.003+aa,abs(chestY-1.301));
   float stripe = smoothstep(.106,.152,abs(vShirt.x))*(1.-smoothstep(1.15,1.34,vShirt.y));
+  // Boot details in bind space follow the toes through the stride.
+  // Fade the fine trim and lace pattern out at fielding distance.
+  float bootAA = max(.001, fwidth(vShirt.y)+.4*fwidth(vShirt.z));
+  if (vShirt.y < .113) {
+    float z = vShirt.z;
+    float h = vShirt.y;
+    float side = abs(abs(vShirt.x)-.129-.16*z);
+    float edge = .014+.22*max(0.,z-.127);
+    float sole = 1.-smoothstep(edge-bootAA,edge+bootAA,h);
+    float panel = smoothstep(.028,.045,side)*smoothstep(.023,.034,h)*(1.-smoothstep(.068,.085,h));
+    float slash = z-.86*h+.046;
+    float detail = clamp(.009/bootAA,0.,1.);
+    float ink = 1.-smoothstep(.01,.01+bootAA,abs(slash));
+    float accent = 1.-smoothstep(.005,.005+bootAA,abs(slash+.03));
+    float tongue = (1.-smoothstep(.019,.026,side))*smoothstep(.05,.065,h)*smoothstep(.01,.025,z)*(1.-smoothstep(.084,.106,z));
+    float laces = smoothstep(.32,.88,cos(338.*(z+.43*side)));
+    diffuseColor.rgb *= 1.-tongue*detail*(.62-.57*laces);
+    diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.024,.044,.088),max(sole*.88,panel*ink*detail));
+    diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.87,.19,.041),panel*accent*detail);
+  }
   float shirt = mk.r-tr;
   diffuseColor.rgb *= 1.-shirt*(.23*bib+.22*stripe);
   diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.82,.89,.98),shirt*.26*piping*clamp(.008/aa,0.,1.));` : `#include <map_fragment>
@@ -1179,10 +1543,28 @@ varying vec3 poseCell;
   }`)
         .replace('#include <emissivemap_fragment>', body ? '#include <emissivemap_fragment>' : `#include <emissivemap_fragment>
   totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.08, 0.05) * (1.0 - uPortraitFill);   // a faint warm glow, so the shadow side of a face isn't flat dark (light through skin)`);
+      // Derive a surface gradient from folds in bind space. The ridges
+      // catch stadium light as the player turns without moving the print.
+      if (body) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  float drape = vShirt.y+.29*abs(vShirt.x)+.028*sin(24.*vShirt.x+11.*vShirt.z);
+  float pull = smoothstep(.04,.18,abs(vShirt.x))*(1.-smoothstep(.19,.31,abs(vShirt.x)));
+  float height = detail*mk.r*(.0023*waist*folds+.0017*sleeve*ripple+
+    .0018*pull*sin(94.*drape+.63*sin(41.*vShirt.y))+.00062*sin(38.*drape));
+  vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
+  vec3 du=cross(dy,normal), dv=cross(normal,dx);
+  float det=dot(dx,du);
+  vec3 slope=(du*dFdx(height)+dv*dFdy(height))*sign(det)/max(1.e-10,abs(det));
+  normal=normalize(normal-slope*min(1.,.48/max(.001,length(slope))));`);
       // The portrait already carries diffuse shading around the eyes and nose.
       // Keep some stadium light for depth without doubling the socket shadows.
       if (!body) sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>',
         `outgoingLight = mix(outgoingLight, diffuseColor.rgb, uPortraitFill);
+        // Occlusion cast by the underside of the peak onto the forehead.
+        // The soft edge follows the head even when the stadium shadow map
+        // is disabled. Leave the highlights in the eyes and on the nose.
+        float peak = smoothstep(1.645,1.73,vScalp.y+.23*abs(vScalp.x));
+        float temple = smoothstep(.058,.10,abs(vScalp.x))*smoothstep(1.56,1.70,vScalp.y);
+        outgoingLight *= 1.-uBrim*max(.46*peak,.48*temple)*smoothstep(-.05,.045,vScalp.z);
         // Soften the floodlight hotspot on the back of a dark crown.
         outgoingLight = mix(outgoingLight, clamp(outgoingLight,diffuseColor.rgb*.83,diffuseColor.rgb*2.1 + .005),hairMask);
         #include <output_fragment>`);
@@ -1446,6 +1828,15 @@ varying vec3 poseCell;
       leather.addColorStop(0,'#a7b4c3'); leather.addColorStop(.34,'#ffffff');
       leather.addColorStop(.82,'#edf2fa'); leather.addColorStop(1,'#a3b2be');
       g.fillStyle=leather;g.fillRect(0,0,128,128);
+      // Recessed seams between padded finger segments.
+      for (let y=15;y<128;y+=30) {
+        const fold=g.createLinearGradient(0,y-7,0,y+6);
+        fold.addColorStop(0,'rgba(65,85,110,0)'); fold.addColorStop(.55,'rgba(65,85,110,.43)');
+        fold.addColorStop(.8,'rgba(255,255,255,.56)'); fold.addColorStop(1,'rgba(255,255,255,0)');
+        g.fillStyle=fold; g.fillRect(0,y-7,128,13);
+        g.fillStyle='#8796aa';
+        for(let x=57;x<119;x+=6) g.fillRect(x,y-3,3,1);
+      }
       g.transform(1,0,-.09,1,6,0);
       g.fillStyle='#203958';g.fillRect(25,0,16,128);g.fillRect(48,0,5,128);
       g.fillStyle='#f27239';g.fillRect(17,0,6,128);
@@ -1474,8 +1865,9 @@ varying vec3 poseCell;
           if (/leather/.test(o.name)) {
             o.geometry = closeGloveFingers(o.geometry,new T.Vector3().fromArray(s==='l'?window.GRIP.top:window.GRIP.bottom));
             o.material.color.set(0xb4bdc5);
+            o.material.roughness = .56;
           }
-          if (/fabric/.test(o.name)) o.material.color.set(0x99a9bb);
+          if (/fabric/.test(o.name)) { o.material.color.set(0x99a9bb); o.material.roughness = .94; }
           if (/seams/.test(o.name)) o.material.color.set(0x293e59);
           if (/padding/.test(o.name)) finishPadding(o);
           if (GLOVE_CUFF === 'tube' ? /cuff|accent/.test(o.name) : /accent/.test(o.name)) o.visible = false; } });   // the loose strap flap ('accent') floats off a bent wrist   // the model's rigid cuff can't follow the forearm; Person draws its own (cuffG)
@@ -1587,7 +1979,13 @@ varying vec3 poseCell;
         rest['upperarm_' + side].distanceTo(rest['lowerarm_' + side]),
         rest['lowerarm_' + side].distanceTo(rest['hand_' + side]));
       elbows[side] = elbow;
+      // Use the direction that the forearm actually took around the
+      // blade, before aligning the cuff. Otherwise a cleared elbow can
+      // still leave the wrist guard pointing back into the hand.
       const approach = elbow.clone().sub(centre);
+      if (lastGrip && dt >= 0 && dt < .09 && lastGrip[side].forearm) {
+        approach.lerp(lastGrip[side].forearm,.8);
+      }
       approach.addScaledVector(shaft, -approach.dot(shaft));
       const radial = new T.Vector3(cuff.x, 0, cuff.z).applyQuaternion(bladeRotation);
       cosine += radial.dot(approach);
@@ -1609,18 +2007,33 @@ varying vec3 poseCell;
       if (release) rotation.slerp(bladeRotation, release);
       const palm = palms[side].applyQuaternion(rotation);
       const toCuff = cuff.applyQuaternion(rotation).sub(palm);
-      const toElbow = elbows[side].clone().sub(origin).sub(palm).normalize();
+      const toElbow = elbows[side].clone().sub(origin).sub(palm);
+      let fingerRoll = 0;
+      if (lastGrip && dt >= 0 && dt < .09 && lastGrip[side].forearm) {
+        const arm=lastGrip[side].forearm;
+        toElbow.lerp(arm,.85);
+        // Permit the fingers to roll a little independently on the
+        // round shaft. The anchors keep the same height and radius.
+        const twist = shaft.dot(toCuff.clone().normalize().cross(arm.clone().normalize()));
+        const prior = lastGrip[side].fingerRoll || 0;
+        fingerRoll = prior + T.MathUtils.clamp(.46*twist-prior, -14*dt, 14*dt);
+        const roll = new T.Quaternion().setFromAxisAngle(shaft,fingerRoll*(1-release));
+        rotation.premultiply(roll);
+        palm.applyQuaternion(roll);
+        toCuff.applyQuaternion(roll);
+      }
+      toElbow.normalize();
       const flex = new T.Quaternion().setFromUnitVectors(toCuff.clone().normalize(), toElbow);
       const angle = 2 * Math.acos(Math.min(1, Math.abs(flex.w)));
       flex.slerp(new T.Quaternion(), 1 - (1-release) * Math.min(GRIP3.cuffBend, GRIP3.cuffMax / Math.max(angle, .0001)));
       // A near-straight arm can reverse the cuff's bend direction in one
       // sample. Limit only local glove flex, never blade or contact timing.
-      if (lastGrip && dt >= 0 && dt < .09) {
+      if (lastGrip && dt >= 0 && dt < .09 && release < 1) {
         const prior = lastGrip[side].flex;
         flex.copy(prior.clone().rotateTowards(flex, dt * 16));
       }
       cuff.applyQuaternion(flex).add(palm).applyQuaternion(inverseBlade);
-      grip[side] = {rotation, palm, flex, elbow:elbows[side]};
+      grip[side] = {rotation, palm, flex, fingerRoll, elbow:elbows[side]};
     }
     return grip;
   }
@@ -1759,14 +2172,33 @@ varying vec3 poseCell;
       const angle = Math.atan2(axis.dot(from.clone().cross(bend)),from.dot(bend));
       const limit = dt * Math.min(28, 3.6 / radius);
       if (Math.abs(angle) > limit) {
-        const next = from.applyAxisAngle(axis,Math.sign(angle)*limit);
-        const candidate = centre.clone().addScaledVector(next,radius);
-        // Never drag a previously clear forearm through the rising blade.
-        const inverse = rotation.clone().invert(), point = new T.Vector3();
-        for (const end of [shoulder,wrist]) for (let i=0; i<=10; i++) {
-          point.lerpVectors(candidate,end,i/10).sub(origin).applyQuaternion(inverse);
-          if (bladeEnvelope.distanceToPoint(point) < .065) return {axis,bend};
+        // Search from the transported bend. The first bounded step may
+        // meet the blade even when a nearby bend on the same side is clear.
+        // Jumping straight to the opposite side made the elbow pop twice.
+        const inverse = rotation.clone().invert();
+        const ends = [shoulder,wrist].map(p=>p.clone().sub(origin).applyQuaternion(inverse));
+        const local = new T.Vector3(), point = new T.Vector3(), next = new T.Vector3();
+        const candidate = new T.Vector3();
+        const safe = turn => {
+          next.copy(from).applyAxisAngle(axis,turn);
+          candidate.copy(centre).addScaledVector(next,radius);
+          local.copy(candidate).sub(origin).applyQuaternion(inverse);
+          for (const end of ends) for (let i=0; i<=12; i++) {
+            point.lerpVectors(local,end,i/12);
+            if (bladeEnvelope.distanceToPoint(point) < .073) return false;
+          }
+          return true;
+        };
+        const step = Math.sign(angle)*limit;
+        let clear = safe(step);
+        if (!clear) {
+          for (let i=1;i<=8 && !clear;i++) clear=safe(step*(1-i/4));
+          // Permit a little more movement when needed to clear a fast
+          // downswing. Keep the original collision solution as a fallback.
+          for(let i=1;i<=8 && !clear;i++) clear=safe(step+.09*i*Math.sign(angle)) ||
+            safe(-step-.09*i*Math.sign(angle));
         }
+        if (!clear) return {axis,bend};
         bend.copy(next);
         elbow.copy(candidate);
       }
@@ -1957,19 +2389,19 @@ varying vec3 poseCell;
     for (const side of ['l','r']) {
       for (const [from,to,gain] of [['upperarm','lowerarm',.23],['lowerarm','hand',.26],['thigh','calf',.15]]) {
         const origin = rest[from+'_'+side], axis = rest[to+'_'+side].clone().sub(origin);
-        segments.push({origin, axis, lengthSq:axis.lengthSq(), gain, forearm:from==='lowerarm'});
+        segments.push({origin, axis, lengthSq:axis.lengthSq(), gain, forearm:from==='lowerarm', upper:from==='upperarm'});
       }
     }
     for (let i=0; i<positions.count; i++) {
       point.fromBufferAttribute(positions,i);
-      for (const {origin,axis,lengthSq,gain,forearm} of segments) {
+      for (const {origin,axis,lengthSq,gain,forearm,upper} of segments) {
         radial.subVectors(point,origin);
         const t = radial.dot(axis)/lengthSq;
         if (t<=0 || t>=1) continue;
         radial.addScaledVector(axis,-t);
         const mask = 1-T.MathUtils.smoothstep(radial.lengthSq(),.075**2,.105**2);
         // Bias forearm volume toward the elbow and taper into the cuff.
-        const profile=forearm ? 1.4-1.25*t : 1;
+        const profile = forearm ? 1.4-1.25*t : upper ? 1.5-1.1*t : 1;
         point.addScaledVector(radial,mask*gain*profile*Math.sin(Math.PI*t));
       }
       const chest = (1-T.MathUtils.smoothstep(Math.abs(point.y-1.345),0,.21)) *
@@ -2245,24 +2677,44 @@ varying vec3 poseCell;
         if (GRIP3.twist) X.applyAxisAngle(Y, GRIP3.twist);
         const Bq = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, new T.Vector3().crossVectors(X, Y)));
         const mid = mx3(GRIP3.side.l.anchor.clone().add(GRIP3.side.r.anchor).multiplyScalar(0.5));
-        const O = bh.clone().sub(mid.applyQuaternion(Bq));                                           // the grip's middle where the game holds the bat
+        const O = bh.clone().sub(mid.clone().applyQuaternion(Bq));                                           // the grip's middle where the game holds the bat
         const authoredO=O.clone(),cuffs=gripCuffs(mir,ax);
         const palms = Object.fromEntries(['l','r'].map(s => [s, mx3(GRIP3.side[role(s)].anchor)]));
         const time = G.poseTime, previous = this.battingGrip;
         const continuous = previous && previous.sequence === G.poseSequence &&
           previous.pid === pr.pid && previous.mirrored === mir;
+        const dt = continuous ? time-previous.time : -1;
+        const follow = dt>=0 && dt<.09 && pr.bat.afterImpact>.06 && previous.blade;
+        if (follow) {
+          // Keep the finish on a continuous arc when the recorded and
+          // recovery poses pass through opposite blade orientations.
+          const rate=28-18*T.MathUtils.smoothstep(pr.bat.afterImpact,.1,.38);
+          Bq.copy(previous.blade.clone().rotateTowards(Bq,dt*rate));
+          Y.set(0,1,0).applyQuaternion(Bq);
+          O.copy(bh).sub(mid.applyQuaternion(Bq));
+        }
         // As the hands rise, follow the shot's own leading and trailing elbows.
         // The low guard pole draws both forearms across the face on a high finish.
         const shoulderY = (pos.upperarm_l.y + pos.upperarm_r.y) * .5;
         const highGrip = T.MathUtils.smoothstep(bh.y - shoulderY, -.12, .18);
         const elbowWeight = Math.max(pr.bat.elbowWeight || 0, highGrip);
         const fittedGrip = fitBattingGrip(O, Bq, Y, cuffs, palms, pos, r, fwd, side, pr.bat.release || 0,
-          continuous ? previous.rotation : null, continuous ? time-previous.time : 0, elbowWeight, continuous && pr.bat.loftArc ? previous.grip : null);
-        this.battingGrip = {rotation:fittedGrip.shared, grip:fittedGrip, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
+          continuous ? previous.rotation : null, dt, elbowWeight, continuous && pr.bat.contact ? previous.grip : null);
+        this.battingGrip = {blade:Bq.clone(), rotation:fittedGrip.shared, grip:fittedGrip, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
         clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,['l','r'],cuffs);
         // A pivot can bring the blade corners closer to the raised pad.
         if (pr.bat.contact && clearGripTorso(O,Bq,cuffs,pos,fwd,pr.bat.contact,fittedGrip))
           clearBat(O,Bq,pos,r,true,['l','r'],cuffs,.985,.18);
+        if (follow && pr.bat.afterImpact>.25) {
+          // Keep the previous side of the torso when the clearance search
+          // changes its answer during recovery. Recheck both arm reaches.
+          const limit = 5*dt;
+          if (O.distanceToSquared(previous.origin)>limit*limit) {
+            O.sub(previous.origin).clampLength(0,limit).add(previous.origin);
+            clearBat(O,Bq,pos,r,true,['l','r'],cuffs);
+          }
+        }
+        this.battingGrip.origin = O;
         this.bat3 = { O, Bq, authoredO }; gripQ = {}; this.gripResidual = {};
         for (const s of ['l', 'r']) {
           const {rotation: gloveRotation, palm, flex} = fittedGrip[s];
@@ -2292,12 +2744,12 @@ varying vec3 poseCell;
         }
         // Follow the bend that actually cleared the body in the previous
         // frame. Otherwise the clearance search can undo the rate limit.
-        if (pr.bat.loftArc) clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
+        clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
         if (pr.bat.contact) for (const s of ['l','r']) {
           this.battingGrip[s] = followElbow(pos['upperarm_'+s],pos['hand_'+s],pos['lowerarm_'+s],
-            continuous ? previous[s] : null, continuous ? time-previous.time : 0, O, Bq);
+            continuous ? previous[s] : null, dt, O, Bq);
+          fittedGrip[s].forearm = pos['lowerarm_'+s].clone().sub(pos['hand_'+s]);
         }
-        if (!pr.bat.loftArc) clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
         if (PRODUCTION?.audit) for (const s of ['l','r'])
           this.armFit[s].fittedElbow = pos['lowerarm_'+s].toArray();
         hint.poleL = pole(pos.upperarm_l, pos.lowerarm_l, pos.hand_l, fwd); hint.poleR = pole(pos.upperarm_r, pos.lowerarm_r, pos.hand_r, fwd);
@@ -2512,6 +2964,7 @@ varying vec3 poseCell;
         P.RB_Head.geometry = cut ? styleCrown(shaped,cut) : shaped;
         uh.uCrown.value.set(cut ? 1 : 0, cut ? cut.sweep*100 : 0, cut ? cut.taper*12 : 0);
         uh.uPortraitFill.value = original ? .46 : 0;
+        uh.uBrim.value = this.helmet.visible ? 1 : this.cap.visible ? .75 : 0;
         if (original) { face = original; shade = .85; }
         const pf = pl && pl.photo && pl.photo3d ? photoFace(pl, fi) : null;
         if (pf) { face = pf; shade = 1; }   // his photo on his face: its own skin colour, so no tone on top
@@ -2838,7 +3291,7 @@ varying vec3 poseCell;
   // ---------------------------------------------------------------- the TV look (pmndrs postprocessing, vendor/)
   // glow around the floodlights and the ball, filmic tone mapping, a slightly calmer colour grade and a soft vignette
   const PP = window.POSTPROCESSING;
-  let composer = null, portraitFocus = null;
+  let composer = null, portraitFocus = null, focusPass = null;
   const nearFwd = new T.Vector3(), nearRay = new T.Vector3();
   function makeComposer() {
     if (!PP || new URLSearchParams(location.search).get('postfx')==='off') return null;
@@ -2846,25 +3299,27 @@ varying vec3 poseCell;
       const gl2 = renderer.capabilities.isWebGL2;
       const c = new PP.EffectComposer(renderer, { frameBufferType: gl2 ? T.HalfFloatType : T.UnsignedByteType,
                                                   stencilBuffer: true,   // gives the pass a 24-bit depth buffer: the default is 16-bit, too coarse at match-camera distance (heads showed through helmets, trousers through pads)
-                                                  multisample: gl2 && !lowEnd ? Math.min(4, renderer.capabilities.maxSamples || 0) : 0 });
+                                                  multisample: gl2 && !mobileBudget ? Math.min(4, renderer.capabilities.maxSamples || 0) : 0 });
       c.addPass(new PP.RenderPass(scene, camera));
-      if(presentationSlice && !lowEnd) {
+      if(!mobileBudget && PP.DepthOfFieldEffect && (presentationSlice || gl2)) {
         portraitFocus = new PP.DepthOfFieldEffect(camera,{worldFocusDistance:3,worldFocusRange:1.6,bokehScale:2.5,height:480});
         portraitFocus.target=new T.Vector3();
-        c.addPass(new PP.EffectPass(camera,portraitFocus));
+        focusPass=new PP.EffectPass(camera,portraitFocus);
+        c.addPass(focusPass);
+        focusPass.enabled=false;
       }
-      const bloom = new PP.BloomEffect({ intensity: PRODUCTION?.reference ? .18 : LOOK_PLAYER ? .25 : 0.9, luminanceThreshold: 0.9, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.72 });
+      const bloom = new PP.BloomEffect({ intensity: PRODUCTION?.reference ? .18 : LOOK_PLAYER ? .25 : .21, luminanceThreshold: 0.9, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.72 });
       const tone = new PP.ToneMappingEffect({ mode: PP.ToneMappingMode.ACES_FILMIC });
-      const grade = new PP.HueSaturationEffect({ saturation: 0.16 });
-      const contrast = new PP.BrightnessContrastEffect({ brightness: 0.0, contrast: 0.1 });
+      const grade = new PP.HueSaturationEffect({ saturation: -.045 });
+      const contrast = new PP.BrightnessContrastEffect({ brightness: 0.0, contrast: .045 });
       const vignette = new PP.VignetteEffect({ offset: 0.32, darkness: 0.42 });
       c.addPass(new PP.EffectPass(camera, bloom, tone, grade, contrast, vignette));
       renderer.toneMapping = T.NoToneMapping;   // done in the effect pass instead
       return c;
-    } catch (e) { renderer.toneMapping = T.ACESFilmicToneMapping; return null; }
+    } catch (e) { focusPass = portraitFocus = null; renderer.toneMapping = T.ACESFilmicToneMapping; return null; }
   }
   composer = makeComposer();
-  function dropComposer() { if (!composer) return; composer.dispose(); composer = null; renderer.toneMapping = T.ACESFilmicToneMapping; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+
 
   // ---------------------------------------------------------------- the match's conditions (G.cond: t time, s sky, p pitch; G.rope)
   // night under a clear sky is the look the game always had; the menu shows it too
@@ -2892,45 +3347,93 @@ varying vec3 poseCell;
     const keyLight=lightDirs[0];
     keyLight.position.y = c.t===0 ? 105 : c.t===1 ? 36 : 46;
     roofLight.color.setHex(!L.lamps ? 0x929eb0 : c.t===1 ? 0xffdaab : 0xe3f1ff);
-    standMesh.material.emissive.setHex(L.lamps ? 0x0c1428 : 0x000000);
+    standMesh.material.emissive.setHex(L.lamps ? 0x030609 : 0x000000);
     towerGlows.forEach(g => { g.material.opacity = c.t===1 ? .64 : .88; });
     towerGlows.forEach(g => { g.visible = L.lamps; });
     towerBanks.forEach(b => b.material.color.setScalar(L.lamps ? 1 : 0.45));
     if (stars) { stars.material.opacity = L.stars; stars.visible = L.stars > 0; }
     // the grass carries the time of day, since the match camera hardly shows the sky; the pitch takes half of it
     const gr = L.grass || [1, 1, 1], pt = PITCH_TINT[c.p] || PITCH_TINT[0], half = i => (1 + gr[i]) / 2;
-    field.material.color.setRGB(gr[0], gr[1], gr[2]); apron.material.color.setHex(0x1a5a22).multiply(field.material.color);
+    field.material.color.setRGB(gr[0], gr[1], gr[2]);
     const exposure = c.t===0 ? (c.s ? .82 : .71) : c.t===1 ? .91 : .95;
     field.material.color.multiplyScalar(exposure);
-    apron.material.color.multiplyScalar(exposure);
     pitch.material.color.setRGB(pt[0] * half(0), pt[1] * half(1), pt[2] * half(2)).multiplyScalar(exposure*.92);
     const k = (G.rope || ROPE) / ROPE; rope.scale.set(k, k, 1);
   }
 
   // ---------------------------------------------------------------- each frame
-  let lastW = 0, lastH = 0, maxRatio = lowEnd ? 1.5 : 2;
+  // A coarse pointer sets a conservative starting resolution, not a permanent
+  // ceiling. Keep the phone/tablet colour buffers below four million pixels
+  // when boosting. Never reduce the original cap on larger screens.
+  const detailButton = $('detailToggle');
+  const canBoost = touch && (window.devicePixelRatio || 1) > 1.5 && renderer.capabilities.isWebGL2;
+  let preferHigh = false;
+  try { preferHigh = canBoost && localStorage.getItem('cricket-rush-detail') === 'high'; } catch (e) {}
+  let lastW = 0, lastH = 0;
+  const baseRatio = touch ? 1.5 : 2;
+  const boostRatio = (w,h) => Math.max(baseRatio,Math.min(2,Math.sqrt(4000000/(w*h))));
   function size() {
     const w = view.clientWidth, h = view.clientHeight;
     if (w === lastW && h === lastH) return;
     lastW = w; lastH = h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
+    const cap = qLevel >= 2 ? 1 : qLevel < 0 ? boostRatio(w,h) : baseRatio;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     renderer.setSize(w, h, false);
     if (composer) composer.setSize(w, h, false);
   }
-  // keep it smooth on slow devices: if frames take too long for a few seconds, drop the TV look, then draw fewer pixels, then drop the shadows
-  let qLevel = 0, qT = 0, qN = 0, qLast = 0;
+  const hasEffects = !!composer;
+  let qLevel = preferHigh ? -1 : 0, qT = 0, qN = 0, qLast = 0, fastWindows = 0;
+  function setQuality(level) {
+    // -1 high resolution, 0 default, 1 direct render, 2 native CSS
+    // resolution, 3 contact shadows only. Skip the effects step if unavailable.
+    if (level === 1 && !hasEffects) level = qLevel < 1 ? 2 : 0;
+    if (level >= 1 && composer) {
+      composer.dispose(); composer = portraitFocus = focusPass = null;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+    } else if (level <= 0 && hasEffects && !composer) {
+      composer = makeComposer();
+    }
+    renderer.shadowMap.enabled = level < 3;
+    // Switching tone mapping or shadow defines requires fresh shader variants.
+    if ((qLevel < 1) !== (level < 1) || (qLevel < 3) !== (level < 3)) {
+      scene.traverse(o => {
+        if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true;
+      });
+    }
+    qLevel = level;
+    lastW = qLast = qT = qN = fastWindows = 0;
+  }
   function quality(now) {
-    if (qLast) { const dt = now - qLast; if (dt < 250) { qT += dt; qN++; } }   // ignore pauses (hidden tab)
+    if (document.hidden) { qLast = 0; return; }
+    if (qLast) {
+      const dt = now-qLast;
+      if (dt > 0 && dt < 250) { qT += dt; qN++; }
+    }
     qLast = now;
-    if (qN < 150) return;
-    const avg = qT / qN; qT = 0; qN = 0;
-    if (avg > 38 && qLevel < 3) {
-      qLevel++;
-      if (qLevel === 1) { if (composer) dropComposer(); else qLevel++; }
-      if (qLevel === 2) { maxRatio = 1; lastW = 0; }
-      if (qLevel === 3) { renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+    if (qN >= 150) {
+      const avg = qT/qN;
+      qT = qN = 0;
+      if (avg > 38 && qLevel < 3) return setQuality(qLevel+1);
+      fastWindows = avg < 21 && G.M ? fastWindows+1 : 0;
+    }
+    // Require sustained headroom. Never increase GPU work during a delivery.
+    if (fastWindows >= 3 && G.qualityBreak &&
+        (qLevel > 0 || (qLevel === 0 && canBoost && boostRatio(lastW,lastH)>baseRatio))) {
+      setQuality(qLevel-1);
     }
   }
+  function detailLabel() {
+    if (!detailButton) return;
+    detailButton.hidden = !canBoost || !on;
+    detailButton.textContent = preferHigh ? 'Resolution: high' : 'Resolution: auto';
+    detailButton.setAttribute('aria-pressed',String(preferHigh));
+  }
+  if (canBoost && detailButton) detailButton.addEventListener('click', () => {
+    preferHigh = !preferHigh;
+    try { localStorage.setItem('cricket-rush-detail',preferHigh ? 'high' : 'auto'); } catch (e) {}
+    setQuality(preferHigh ? -1 : 0);
+    detailLabel();
+  });
   function teamColours() {
     const bat = G.inn ? G.inn.bat : null, bowl = G.inn ? G.inn.bowl : null;
     M3.batShirt.color.set(bat ? bat.col : '#3d7dff'); M3.batPants.color.set(bat ? bat.dark : '#173f99');
@@ -2960,6 +3463,20 @@ varying vec3 poseCell;
     quality(performance.now());
     size();
     applyCond();
+    // Concentrate texels on the crease only for the narrow broadcast lens.
+    // Restore the entire boundary on field cuts, returns and wide replays.
+    if (!PRODUCTION?.reference && renderer.shadowMap.enabled) {
+      const shadow = lightDirs[0].shadow, sc = shadow.camera;
+      const tight = (cam.fov <= 9 || (cam.fov <= 32 && Math.abs(cam.pos[2])<12)) &&
+        Math.abs(cam.tgt[0])<2 && Math.abs(cam.tgt[2]-PITCH/2)<11 && G.W/G.H<3;
+      const span = tight ? 19 : 76;
+      if (sc.right !== span) {
+        sc.left = sc.bottom = -span; sc.right = sc.top = span;
+        shadow.bias = tight ? -.00009 : -.0004;
+        shadow.normalBias = tight ? .01 : .03;
+        sc.updateProjectionMatrix();
+      }
+    }
     // the game's camera (the same maths as its 2D projection, so the guides line up)
     const aspect = G.W / Math.max(1, G.H);
     let fov = cam.fov;
@@ -2976,7 +3493,8 @@ varying vec3 poseCell;
     // A long broadcast lens needs a tighter depth range: the old 0.3 m near
     // plane quantised close garment/hair surfaces into the same depth at 80 m.
     // The near plane follows the camera's distance to what it looks at, so the depth buffer's precision goes where the players are.
-    let near = Math.max(.3, Math.min(12, Math.hypot(cam.pos[0] - cam.tgt[0], cam.pos[1] - cam.tgt[1], cam.pos[2] - cam.tgt[2]) * .22));
+    const subjectDistance=Math.hypot(cam.pos[0] - cam.tgt[0], cam.pos[1] - cam.tgt[1], cam.pos[2] - cam.tgt[2]);
+    let near = Math.max(.3, Math.min(12,subjectDistance*.22));
     // ...but never past the grass at the bottom of the picture: a replay aimed at a far catch from 8.5 m up cut the
     // nearby grass away, and the sky showed through as a coloured band along the bottom of a phone's tall screen.
     if (near > .3 && camera.position.y > 0) {
@@ -2989,12 +3507,21 @@ varying vec3 poseCell;
       }
     }
     if(camera.near !== near){camera.near=near;camera.updateProjectionMatrix();}
-    if(portraitFocus) {
-      portraitFocus.target.fromArray(cam.tgt);
-      portraitFocus.cocMaterial.copyCameraSettings(camera);
-      // Use optical separation only for a close replay; live broadcast views
-      // retain the full field and ball in focus. Mobile skips this extra pass.
-      portraitFocus.bokehScale=camera.position.distanceTo(portraitFocus.target)<12?2.5:0;
+    // Never soften a live delivery or chase. Skip the entire pass at
+    // broadcast distance.
+    const portrait=G.allowPortraitFocus ? 1-T.MathUtils.smoothstep(subjectDistance,5,11) : 0;
+    // On phones soften the distant crowd through its existing mipmaps.
+    crowdU.uDefocus.value=focusPass ? 0 : portrait*1.25;
+    if(focusPass) {
+      focusPass.enabled=portrait>0;
+      if(focusPass.enabled) {
+        portraitFocus.target.fromArray(cam.tgt);
+        portraitFocus.cocMaterial.copyCameraSettings(camera);
+        // The effect measures linear depth in clip-range units. Leave
+        // room for the entire bat and the player's forward stride.
+        portraitFocus.cocMaterial.focusRange=5.5/(camera.far-camera.near);
+        portraitFocus.bokehScale=portrait*2.25;
+      }
     }
 
     teamColours();
@@ -3034,6 +3561,10 @@ varying vec3 poseCell;
     ballMesh.visible = ballGlow.visible = ballShadow.visible = !!bp;
     if (bp) {
       ballMesh.position.set(bp[0], bp[1], bp[2]); ballGlow.position.copy(ballMesh.position);
+      if(!PRODUCTION?.reference && G.projectionFocal) {
+        const metresPerPixel = camera.position.distanceTo(ballMesh.position)/G.projectionFocal;
+        ballMesh.scale.setScalar(Math.max(1,1.85*metresPerPixel/.045));
+      }
       if(PRODUCTION?.reference && G.projectionFocal) {
         const metresPerPixel=camera.position.distanceTo(ballMesh.position)/G.projectionFocal;
         ballMesh.scale.setScalar(Math.max(1,2.2*metresPerPixel/.036));
@@ -3076,7 +3607,7 @@ varying vec3 poseCell;
   }
 
   // ---------------------------------------------------------------- switch
-  function apply() { view.style.display = on ? 'block' : 'none'; const b = $('gfxToggle'); if (b) { b.textContent = on ? 'Graphics: 3D' : 'Graphics: 2D'; b.setAttribute('aria-pressed',String(on)); } }
+  function apply() { detailLabel(); view.style.display = on ? 'block' : 'none'; const b = $('gfxToggle'); if (b) { b.textContent = on ? 'Graphics: 3D' : 'Graphics: 2D'; b.setAttribute('aria-pressed',String(on)); } }
   const btn = $('gfxToggle');
   if (btn) {
     btn.hidden = false;
