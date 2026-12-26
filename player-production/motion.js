@@ -47,14 +47,14 @@
       else if(typeof x==='number')out[k]=x+(y-x)*u;}
     return out;
   }
-  function prepare(keys){
+  function prepare(keys,{face}={}){
     const times=keys.map(k=>k[0]),properties=new Set(keys.flatMap(k=>Object.keys(k[1]))),channels={};
     for(const key of properties){
       let last=keys.find(k=>k[1][key]!==undefined)[1][key];
       channels[key]=keys.map(k=>{if(k[1][key]!==undefined)last=k[1][key];return last;});
       if(key==='bd')channels[key]=channels[key].map(unit);
     }
-    return {times,channels};
+    return face ? {times,channels,face} : {times,channels};
   }
   function sample(curve,t){
     const {times,channels}=curve;let i=0;
@@ -634,7 +634,9 @@
       const impact=curve.times.findIndex(t=>Math.abs(t-.15)<1e-8);
       const at=impact<0?Math.round(.15/dt):Math.round(curve.times[impact]/dt);
       const b=sampleBlade(curve,at*dt);
-      frames[at]={bd:b,width:cutWidth(b,b)};
+      // A follow-through can start on the exact face that struck the ball.
+      // Carry that frame down its own curve, including the return to guard.
+      frames[at]={bd:b,width:curve.face ? transport(b,b,curve.face.width) : cutWidth(b,b)};
       for(const sign of [-1,1])for(let i=at+sign;i>=0&&i<=count;i+=sign){
         const prev=frames[i-sign],bd=sampleBlade(curve,Math.min(i*dt,end));
         frames[i]={bd,width:transport(prev.bd,bd,prev.width)};
@@ -645,7 +647,7 @@
     const width=unit(add(scale(a.width,1-(index-i)),scale(b.width,index-i)));
     const authored=sampleBlade(curve,time);
     let result=transport(authored,direction,width);
-    const end=curve.times.at(-1),recovery=curve.times.at(-2);
+    const end=curve.times.at(-1),recovery=curve.face?.unwind ?? curve.times.at(-2);
     const u=clamp(time<.15?1-time/.15:(time-recovery)/(end-recovery),0,1),weight=u*u*(3-2*u);
     if(weight>0){
       // Compute the signed roll at the endpoint once. Recomputing atan2
