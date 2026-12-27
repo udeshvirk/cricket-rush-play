@@ -8,6 +8,8 @@ window.Cricket3D = function (G) {
   const T = THREE;
   const presentationSlice = !!window.CR_PLAYER_PRODUCTION?.slice;
   const renderQuery = new URLSearchParams(location.search);
+  const portraits = renderQuery.get('groom') === 'old' ? null : window.PortraitStudy;
+  const study=renderQuery.get('kit')!=='old' && window.BatterFit;
   // Opt-in detailed player presentation; reference presentation variants retain their own settings.
   const LOOK_PLAYER = !!window.CR_PLAYER_PRODUCTION?.enabled && renderQuery.get('look') === 'player' && !window.CR_PLAYER_PRODUCTION?.reference;
   const PLAYER_FIT = LOOK_PLAYER && renderQuery.get('fit') !== 'old';
@@ -1745,8 +1747,8 @@ varying vec4 vFan;
   // what is written on the shirts: one small canvas per player for the back, one per team for the chest
   const inkFor = c => (0.3 * c.r + 0.6 * c.g + 0.1 * c.b) > 0.42 ? '#141a2c' : '#ffffff';
   const CHEST = {};
-  function chestTex(team, shirt) {
-    const key = team ? team.id : '-';
+  function chestTex(team, shirt, fitted) {
+    const key = (team ? team.id : '-') + (fitted ? '-tailored' : '');
     if (CHEST[key]) return CHEST[key];
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.flipY = false;
@@ -1755,10 +1757,14 @@ varying vec4 vFan;
     let px = 46; g.font = '900 ' + px + 'px "Rush Display", Impact, sans-serif';
     while (px > 16 && g.measureText(name).width > 150) { px -= 2; g.font = '900 ' + px + 'px "Rush Display", Impact, sans-serif'; }
     if (name) {
-      drawCrest(g,178,48,28);
-      for (let i=0;i<3;i++) g.fillRect(65+i*8,51-i*4,5,6+i*4);
+      drawCrest(g,178,fitted?38:48,fitted?32:28);
+      for (let i=0;i<3;i++) g.fillRect(65+i*8,(fitted?38:51)-i*4,5,6+i*4);
     }
-    g.fillText(name, 128, 124);
+    if (fitted) {
+      g.translate(128,124); g.scale(1.09,1.09); g.translate(-128,-124);
+      g.shadowColor='rgba(0,0,0,.45)';g.shadowOffsetY=1.3;g.shadowBlur=1;
+    }
+    g.fillText(name,128,124);
     return (CHEST[key] = t);
   }
   // Facial hair, painted in the head's shader so every player can have his own without extra textures (all ten faces share
@@ -1815,16 +1821,16 @@ varying vec4 vFan;
   }
   function rbMaterial(src, body) {
     const m = new T.MeshStandardMaterial({ map: src.map, roughness: body ? (LOOK_REFINED ? 0.86 : 0.82) : (LOOK_REFINED ? 0.72 : 0.7), metalness: 0 });
-    const u = m.userData.u = { uMask: { value: RIG.rbMask }, uShirt: { value: new T.Color(1, 1, 1) }, uPants: { value: new T.Color(1, 1, 1) },
+    const u = m.userData.u = { uTailored: { value: 0 }, uDrive: { value: new T.Vector3() }, uMask: { value: RIG.rbMask }, uShirt: { value: new T.Color(1, 1, 1) }, uPants: { value: new T.Color(1, 1, 1) },
                                uTrim: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) },
-                               uCrown: { value: new T.Vector3() }, uBlink: { value: 0 }, uBrim: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
+                               uCrown: { value: new T.Vector3() }, uBlink: { value: 0 }, uBrim: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uStyle: { value: new T.Vector4() }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
       if (body) {
         // Creases under the chest stay in fabric coordinates as the spine turns.
         sh.vertexShader = 'varying vec3 vShirt;\n' + sh.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nvShirt = position;');
-        sh.fragmentShader = 'varying vec3 vShirt;\n' + sh.fragmentShader;
+        sh.fragmentShader = 'uniform float uTailored; uniform vec3 uDrive; varying vec3 vShirt;\n' + sh.fragmentShader;
       }
       if (!body) sh.vertexShader = 'uniform float uBlink; varying float vLidCover; varying vec3 vScalp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vScalp = position;
@@ -1839,14 +1845,14 @@ varying vec4 vFan;
       sh.fragmentShader = (body ? '' : 'uniform float uBrim; uniform vec3 uCrown; varying vec3 vScalp; varying float vLidCover;\n') + 'uniform vec3 uComplexion;\nuniform float uPortraitFill;\nuniform sampler2D uMask;\nuniform vec3 uShirt, uPants, uTrim, uSkin, uHair;\nuniform vec4 uBeard;\n' + FACIAL_HAIR + sh.fragmentShader.replace('#include <map_fragment>', body ? `#include <map_fragment>
   vec4 mk = texture2D(uMask, vUv);
   float cloth = mk.r * (1.-smoothstep(.16,.23,abs(vShirt.x)));
-  float seam = vShirt.y + .17*abs(vShirt.x) + .025*sin(13.*vShirt.x+7.*vShirt.z);
+  float seam = vShirt.y + .22*uDrive.x*vShirt.x + .045*uDrive.z + .17*abs(vShirt.x) + .025*sin(13.*vShirt.x+7.*vShirt.z);
   float folds = sin(90.*seam) + .5*sin(144.*seam + 18.*vShirt.x);
   // Creases fan out toward the armpit. Attenuate details smaller than a
   // couple of pixels so distant players don't flicker when the camera pans.
   float detail = 1.-smoothstep(.009,.032,fwidth(seam));
   float waist = 1.-smoothstep(.04,.17,abs(vShirt.y-1.09));
   float arm = abs(vShirt.x);
-  float tension = vShirt.y-.48*arm+.23*vShirt.z;
+  float tension = vShirt.y-.026*uDrive.y-.48*arm+.23*vShirt.z;
   float sleeve = smoothstep(.15,.23,arm)*(1.-smoothstep(.32,.45,arm));
   float ripple = sin(tension*96.+.65*sin(arm*44.))+.38*sin(155.*tension);
   diffuseColor.rgb *= 1.+detail*(.115*cloth*folds*waist+.085*mk.r*sleeve*ripple);
@@ -1880,7 +1886,33 @@ varying vec4 vFan;
   }
   float shirt = mk.r-tr;
   diffuseColor.rgb *= 1.-shirt*(.23*bib+.22*stripe);
-  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.82,.89,.98),shirt*.26*piping*clamp(.008/aa,0.,1.));` : `#include <map_fragment>
+  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.82,.89,.98),shirt*(1.-uTailored)*.26*piping*clamp(.008/aa,0.,1.));
+  if(uTailored>.5) {
+  // Contrast yoke and raglan binding, tapered side gussets and sleeve tape.
+  float x = abs(vShirt.x);
+  float y = vShirt.y;
+  float yoke = y-.34*min(x,.214)+.045*abs(vShirt.z);
+  float edge = max(.001,fwidth(yoke));
+  float shoulder = smoothstep(1.316-edge,1.316+edge,yoke);
+  float wing = smoothstep(.19,.245,x);
+  float gusset = smoothstep(.118,.177,x)*(1.-smoothstep(1.16,1.33,y));
+  vec3 marking = uShirt.b > uShirt.r*1.8 ? vec3(1.,.22,.031) : vec3(.89,.94,.98);
+  float sleeveLine = x-.91*y+ .89;
+  float stripeAA = max(.002,fwidth(sleeveLine));
+  float tape = (1.-smoothstep(.010,.011+stripeAA,abs(sleeveLine)))*wing;
+  float ribbon = 1.-smoothstep(.008,.009+edge,abs(yoke-1.316));
+  float pin = 1.-smoothstep(.0015,.0025+edge,abs(yoke-1.329));
+  float sideBand = vShirt.z > 0. ? 1. : smoothstep(.098,.139,x);
+  float pipingMask = ribbon*(1.-wing)*sideBand;
+  float diagonal = (y + .41*x)*122.;
+  float textureWeight = 1.-smoothstep(.35,2.6,fwidth(diagonal));
+  vec3 kit = diffuseColor.rgb;
+  kit *= 1.-.36*shoulder-.36*gusset;
+  kit *= 1.+.077*textureWeight*sin(diagonal);
+  kit = mix(kit,marking,.87*max(pipingMask,tape));
+  kit = mix(kit,vec3(.9),.63*pin*sideBand*(1.-wing)*clamp(.008/edge,0.,1.));
+  diffuseColor.rgb = mix(diffuseColor.rgb,kit,mk.r);
+  }` : `#include <map_fragment>
   float hairMask = 0.0;
   vec3 texel = diffuseColor.rgb;
   if (!(vUv.x < 0.36 && vUv.y > 0.6)) {
@@ -1949,6 +1981,7 @@ varying vec4 vFan;
         outgoingLight = mix(outgoingLight, clamp(outgoingLight,diffuseColor.rgb*.83,diffuseColor.rgb*2.1 + .005),hairMask);
         #include <output_fragment>`);
     };
+    if(!body && portraits) portraits.material(m);
     m.customProgramCacheKey = () => RB_KEY[body ? 'body' : 'head'];
     return m;
   }
@@ -3352,6 +3385,7 @@ varying vec4 vFan;
           placeEq(this.armGuard, elbow, down, outer, down.length() / .27);
         }
       }
+      if(this.fitActive)study.wear(this,pr,pos,fwd,placeEq);
       const gloved3 = !!(G3 && pr.team === 'bat' && pr.gloves);
       if (this.gripG) {
         for (const s of ['l', 'r']) {
@@ -3442,6 +3476,11 @@ varying vec4 vFan;
       if (P.KIT_Trim) P.KIT_Trim.material.color.copy(pants.color).multiplyScalar(0.8);
       if (P.RB_Body) {
         const team = G.inn && !pr.umpire ? G.inn[pr.team === 'bat' ? 'bat' : 'bowl'] : null, ub = P.RB_Body.material.userData.u, uh = P.RB_Head.material.userData.u;
+        ub.uTailored.value=this.fitActive?1:0;
+        if (pr.bat?.jersey) {
+          ub.uDrive.value.fromArray(pr.bat.jersey);
+          if (pr.mirrored) ub.uDrive.value.x *= -1;
+        } else ub.uDrive.value.set(0,0,0);
         ub.uShirt.value.copy(shirt.color); ub.uPants.value.copy(pants.color); ub.uTrim.value.copy(shirt === M3.batShirt ? M3.batTrim.color : shirt === M3.umpShirt ? M3.umpPants.color : M3.bowlTrim.color);
         const pool = pr.umpire ? UMP : (team && FACE_POOL[team.id]) || MIX, at = team ? team.players.findIndex(p => (p.key || p.name) === pr.pid) : -1;
         const pl = pr.own || (at >= 0 && team.players[at].mine ? team.players[at] : null), own = pl ? pl.face : at >= 0 && team.players[at].face;   // your own player (Settings → My player) picked his face and skin tone
@@ -3479,10 +3518,14 @@ varying vec4 vFan;
           uh.uBeard.value.set(stubble, 0, 0, 0);
         } else uh.uBeard.value.copy(look.beard);
         uh.uHair.value.copy(look.hair);
+        if(portraits) {
+          const size = camera.position.distanceTo(pos.head) * Math.tan(camera.fov * Math.PI / 360);
+          portraits.apply(P.RB_Head, original && !pf && !pl?.photo ? original.geometry : null, bare, size);
+        }
         if (face && RIG.bodySkin) ub.uSkin.value.setRGB(face.skin.r / RIG.bodySkin.r, face.skin.g / RIG.bodySkin.g, face.skin.b / RIG.bodySkin.b).multiply(uh.uSkin.value);
         const ink = inkFor(shirt.color);
         drawBack(this.back, pr.umpire ? '' : pr.own ? pr.own.name : at >= 0 ? team.players[at].name : pr.pid || '', ink, pr.pid, pr.own ? pr.own.num : at >= 0 ? team.players[at].num : 0);   // the name shown (a names file may change it)
-        const ct = chestTex(team, shirt.color);
+        const ct = chestTex(team, shirt.color, this.fitActive);
         if (P.RB_Chest.material.map !== ct) { P.RB_Chest.material.map = ct; P.RB_Chest.material.needsUpdate = true; }
       }
       if (this.isProduction) PRODUCTION.setAppearance(P, shirt.color, pants.color, SKIN_TONES[skinIdx % SKIN_TONES.length], pr.umpire ? undefined : G.inn?.[pr.team==='bat'?'bat':'bowl']?.id);
@@ -3522,12 +3565,15 @@ varying vec4 vFan;
     set(pr) {
       const j = pr.j, bat = pr.team === 'bat', keeper = !!pr.keeper;
       if (this.model) this.model.visible = true;
-      if (!openerFit && this.parts?.RB_Body && this.battingKit !== bat) {
+      const fitted=!!(study?.ready && bat && !openerFit && this.parts?.RB_Body && this.eqPadL);
+      if (!openerFit && this.parts?.RB_Body && (this.battingKit !== bat || !!this.fitActive !== fitted)) {
+        if (!!this.fitActive !== fitted) study.change(this,fitted);
         for (const key of ['RB_Body','RB_Back','RB_Chest']) {
           const part = this.parts[key];
           part.userData.baseGeometry ??= part.geometry;
           const base = part.userData.baseGeometry;
-          part.geometry = bat ? battingShape(base, this.rig.rest) : base;
+          const body=bat ? battingShape(base, this.rig.rest) : base;
+          part.geometry=fitted ? study.tailor(body,this.rig.rest,key==='RB_Body') : body;
         }
         this.battingKit = bat;
       }
@@ -3734,14 +3780,20 @@ varying vec4 vFan;
         if(stumpBoxes.some(box=>box.intersectsTriangle(tri)))result.bladeWicket++;
       }
     });
-    for(const key of ['eqPadL','eqPadR','helmet','eqHelmet','cap','eqCap']) {
+    for(const key of ['eqPadL','eqPadR','newGuard','helmet','eqHelmet','cap','eqCap']) {
       const root=p[key];if(!root || !root.visible)continue;
       let hits=0;
       root.traverse(o=>{
         if(!o.isMesh || !o.visible)return;
         const g=o.geometry,idx=g.index,count=idx?idx.count:g.attributes.position.count;
         for(let i=0;i<count;i+=3) {
-          for(const [v,k] of [[a,0],[b,1],[c,2]])v.fromBufferAttribute(g.attributes.position,idx?idx.getX(i+k):i+k).applyMatrix4(o.matrixWorld);
+          for(const [v,k] of [[a,0],[b,1],[c,2]]){
+            const vertex=idx?idx.getX(i+k):i+k;
+            v.fromBufferAttribute(g.attributes.position,vertex);
+            if(o.morphTargetInfluences?.[0] && g.morphAttributes.position && g.morphTargetsRelative)
+              v.addScaledVector(new T.Vector3().fromBufferAttribute(g.morphAttributes.position[0],vertex),o.morphTargetInfluences[0]);
+            v.applyMatrix4(o.matrixWorld);
+          }
           if(stumpBoxes.some(box=>box.intersectsTriangle(tri)))result.equipmentWicket++;
           if(batInverse){a.applyMatrix4(batInverse);b.applyMatrix4(batInverse);c.applyMatrix4(batInverse);if(bladeBox.intersectsTriangle(tri))hits++;}
         }
@@ -3932,6 +3984,7 @@ varying vec4 vFan;
     M3.batShirt.color.set(bat ? bat.col : '#3d7dff'); M3.batPants.color.set(bat ? bat.dark : '#173f99');
     M3.helmet.color.set(bat ? (bat.helmet || bat.dark) : '#173f99').multiplyScalar(.60);
     if(PRODUCTION?.reference)M3.helmet.color.multiplyScalar(.30);
+    if(study?.ready){M3.helmet.color.multiplyScalar(.41); M3.helmet.roughness=.61;}
     M3.bowlShirt.color.set(bowl ? bowl.col : '#ffd23c'); M3.bowlPants.color.set(bowl ? bowl.dark : '#0e6b40');
     M3.cap.color.set(bowl ? bowl.dark : '#0e6b40');
     if (!M3.keepHelmet) {
