@@ -80,8 +80,6 @@ window.Cricket3D = function (G) {
   const sky = new T.Mesh(new T.SphereGeometry(600, 32, 16), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new T.Color(0x0b1838) }, mid: { value: new T.Color(0x24407a) }, bot: { value: new T.Color(0x6f6f9e) } },   // late dusk: deep blue above, a pale band on the horizon
-    vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying float h; void main(){ vec3 c = h > 0.12 ? mix(mid, top, smoothstep(0.12, 0.6, h)) : mix(bot, mid, smoothstep(-0.05, 0.12, h)); gl_FragColor = vec4(c, 1.0);\n #include <tonemapping_fragment>\n #include <encodings_fragment>\n }',
   }));
   scene.add(sky);
   if(presentationSlice) {
@@ -147,19 +145,19 @@ window.Cricket3D = function (G) {
   outside.rotation.x = -Math.PI / 2; outside.position.y = -0.06; scene.add(outside);
 
   const grassTex = canvasTex(1024, 1024, (g, w, h) => {
-    g.fillStyle = '#295f3b'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#235f40'; g.fillRect(0, 0, w, h);
     const k = w / ((STAND_IN + .5) * 2), band = 7 * k;
-    // Centre the cross cut on the wicket. Feather the edges of each mower pass.
+    // Emphasise the passes along the pitch and keep the cross-cut subtle.
     for (let x = w/2 - 17.5*band; x < w; x += band * 2) {
       const cut = g.createLinearGradient(x,0,x+band,0);
-      cut.addColorStop(0,'rgba(15,49,25,0)'); cut.addColorStop(.08,'rgba(15,49,25,.115)');
-      cut.addColorStop(.92,'rgba(15,49,25,.115)'); cut.addColorStop(1,'rgba(15,49,25,0)');
+      cut.addColorStop(0,'rgba(15,49,25,0)'); cut.addColorStop(.08,'rgba(8,36,23,.275)');
+      cut.addColorStop(.92,'rgba(8,36,23,.275)'); cut.addColorStop(1,'rgba(15,49,25,0)');
       g.fillStyle=cut; g.fillRect(x,0,band,h);
     }
     // mowing stripes across the field (light, dark, light ...), with soft edges
     for (let y = 0; y < h; y += band * 2) {
       const gr = g.createLinearGradient(0, y, 0, y + band);
-      gr.addColorStop(0, 'rgba(8,34,12,0)'); gr.addColorStop(0.12, 'rgba(8,34,12,0.17)'); gr.addColorStop(0.88, 'rgba(8,34,12,0.17)'); gr.addColorStop(1, 'rgba(8,34,12,0)');
+      gr.addColorStop(0, 'rgba(8,34,12,0)'); gr.addColorStop(0.12, 'rgba(8,34,12,0.093)'); gr.addColorStop(0.88, 'rgba(8,34,12,0.093)'); gr.addColorStop(1, 'rgba(8,34,12,0)');
       g.fillStyle = gr; g.fillRect(0, y, w, band);
     }
     noise(g, w, h, 26000, ['rgba(255,255,255,0.035)', 'rgba(0,0,0,0.05)', 'rgba(20,60,20,0.08)'], 2);
@@ -272,18 +270,17 @@ window.Cricket3D = function (G) {
         ${clay ? `
           // Soften only the clay edge. The painted lines cross onto the grass.
           float chalk = smoothstep(.42,.62,texture2D(map,vUv).b);
-          float edge = smoothstep(1.24,1.54,abs(xy.x)+fine*.19+patchTone*.18);
-          diffuseColor.rgb *= mix(vec3(.72,.70,.66)*(1.+fine*.7+patchTone*.5-edge*.18),vec3(.95),chalk);
+          float edge = smoothstep(1.426,1.53,abs(xy.x)+fine*.067+patchTone*.075);
+          diffuseColor.rgb *= mix(vec3(.828,.771,.675)*(1.+fine*.48+patchTone*.37-edge*.1),vec3(.95),chalk);
           diffuseColor.a *= 1.-edge*.65*(1.-chalk);
         ` : `
           vec2 q = abs(xy+vec2(0.,${(PITCH/2).toFixed(3)}));
           float square = (1.-smoothstep(7.8,9.2,q.x+patchTone))*(1.-smoothstep(11.4,13.,q.y+patchTone));
           float strip = 1.-smoothstep(1.22,1.8,abs(q.x-3.55)+fine*.21+patchTone*.3);
-          float wear = square*(.12+strip*(xy.x>0. ? .25 : .14)+patchTone*.32+fine*.12);
-          // Keep the uncut colour through the mowing bands. Only the worn
-          // strips beside the wicket should pick up a strong straw tint.
-          diffuseColor.rgb = mix(diffuseColor.rgb*vec3(1.08,1.08,.68),vec3(.19,.17,.071),clamp(wear,0.,1.));
-          diffuseColor.rgb *= (1.+fine*.84+patchTone*.59)*(1.-.4*smoothstep(67.,73.,length(xy)));
+          // Keep the adjacent strips green so the clay stands out without washing out the white ball.
+          float wear = square*(.018+strip*(xy.x>0. ? .063 : .047)+patchTone*.108+fine*.051);
+          diffuseColor.rgb = mix(diffuseColor.rgb*vec3(.925,.898,.73),vec3(.147,.147,.052),clamp(wear,0.,1.));
+          diffuseColor.rgb *= (1.+fine*.49+patchTone*.32)*(1.-.4*smoothstep(67.,73.,length(xy)));
         `}
       `);
     };
@@ -318,7 +315,7 @@ window.Cricket3D = function (G) {
   }
 
   // ---------------------------------------------------------------- stands and crowd
-  let standMesh, roofLight;
+  let standMesh;
   {
     const pts = [new T.Vector2(STAND_IN, 0), new T.Vector2(STAND_IN, 1.4)];
     const steps = 14;
@@ -333,7 +330,7 @@ window.Cricket3D = function (G) {
     // five short steps. Only the exposed tread and riser faces are needed.
     const vertices=[], colours=[], indices=[];
     const rise=(STAND_H-1.4)/steps, run=(STAND_OUT-STAND_IN)/steps;
-    const base=1.4+rise, concrete=new T.Color(0x6c7786), metal=new T.Color(0x728193);
+    const base=1.4+rise, concrete=new T.Color(0x465267), metal=new T.Color(0x58667a);
     function quad(a,b,c,d,colour) {
       const i=vertices.length/3;
       vertices.push(...a,...b,...c,...d);
@@ -372,25 +369,398 @@ window.Cricket3D = function (G) {
     const stairs=new T.InstancedMesh(bayGeo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),24);
     for(let bay=0;bay<24;bay++) stairs.setMatrixAt(bay,new T.Matrix4().makeRotationY(bay*Math.PI/12));
     scene.add(stairs);
-    // a lit strip along the front of the upper deck
-    const strip = new T.Mesh(new T.CylinderGeometry(STAND_OUT + 0.6, STAND_OUT + 0.6, 0.5, 96, 1, true), new T.MeshBasicMaterial({ color: 0x2ed3c6, side: T.BackSide }));
-    strip.position.y = STAND_H + 0.8; scene.add(strip);
-    // the roof: a wide canopy leaning out over the seats, pale underneath, with a line of lights along its front edge
-    const roof = new T.Mesh(new T.LatheGeometry(STAND_ROOF.slice().reverse().map(([radius, height]) => new T.Vector2(radius, height)), 96),
-                            new T.MeshLambertMaterial({ color: 0xaab4d0, emissive: 0x2a3350, side: T.DoubleSide }));
-    scene.add(roof);
-    const lip = new T.Mesh(new T.TorusGeometry(STAND_OUT - 13, 0.22, 5, 160), new T.MeshBasicMaterial({ color: 0xfff6dc }));
-    lip.rotation.x = Math.PI / 2; lip.position.y = STAND_H + 12.4; scene.add(lip);
-    roofLight = lip.material;
-    for (let i = 0; i < 48; i++) {   // the columns holding it up, at the back
-      const a = i / 48 * Math.PI * 2, c = new T.Mesh(new T.BoxGeometry(0.7, 9, 0.7), stand.material);
-      c.position.set(Math.sin(a) * (STAND_OUT + 7.5), STAND_H + 4.5, Math.cos(a) * (STAND_OUT + 7.5)); c.rotation.y = a; scene.add(c);
-    }
   }
+  const updateStadium = createStadium();
+
+  // Build once and repaint the stands only when time or weather changes.
+  function createStadium() {
+    // One periodic density map, shared by the high and low cloud decks. This
+    // generator has its own random stream, independent of the match and crowd.
+    function randomStream(seed) {
+      return () => (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+    }
+    function weatherMap() {
+      const random=randomStream(9307), size=512, sum=new Float32Array(size*size);
+      let weight=1;
+      for(let width=8;width<=size;width*=2) {
+        const samples=Float32Array.from({length:width*width},()=>random()-.5);
+        const idx=new Uint32Array(size), blend=new Float32Array(size);
+        for(let i=0;i<size;i++){
+          const n=i*width/size, f=n%1;
+          idx[i]=Math.floor(n); blend[i]=f*f*(3-2*f);
+        }
+        for(let y=0;y<size;y++){
+          const row=idx[y]*width, below=((idx[y]+1)%width)*width;
+          for(let x=0;x<size;x++){
+            const a=idx[x], b=(a+1)%width;
+            sum[y*size+x]+=weight*lerp(lerp(samples[row+a],samples[row+b],blend[x]),
+              lerp(samples[below+a],samples[below+b],blend[x]),blend[y]);
+          }
+        }
+        weight*=.59;
+      }
+      const rgba=new Uint8ClampedArray(4*size*size);
+      for(let i=0;i<sum.length;i++) {
+        rgba[4*i]=128+sum[i]*164;
+        rgba[4*i+1]=128+sum[(i+71367)%sum.length]*164;
+        rgba[4*i+2]=128+sum[(i+22130)%sum.length]*164;
+        rgba[4*i+3]=255;
+      }
+      const tex=new T.DataTexture(new Uint8Array(rgba.buffer),size,size);
+      tex.wrapS=tex.wrapT=T.RepeatWrapping;
+      tex.magFilter=T.LinearFilter;
+      tex.minFilter=T.LinearMipmapLinearFilter;
+      tex.generateMipmaps=true; tex.needsUpdate=true;
+      return tex;
+    }
+    // Opaque seats and terrain reject covered sky fragments before shading.
+    sky.renderOrder=1000;
+    const u=sky.material.uniforms;
+    Object.assign(u,{
+      weather:{value:weatherMap()}, overcast:{value:0}, night:{value:0}, dusk:{value:0},
+      sunDir:{value:new T.Vector3()}, cloudTop:{value:new T.Color()}, cloudBase:{value:new T.Color()}
+    });
+    sky.material.vertexShader=`
+      varying vec3 vRay;
+      void main(){
+        vRay=position-cameraPosition;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`;
+    sky.material.fragmentShader=`
+      varying vec3 vRay;
+      uniform sampler2D weather;
+      uniform float overcast,night,dusk;
+      uniform vec3 top,mid,bot,sunDir,cloudTop,cloudBase;
+      float clouds(vec2 p){
+        vec3 q=texture2D(weather,p).rgb;
+        vec2 curl=.044*(q.gb-.5);
+        return .78*q.r+.39*texture2D(weather,p*2.38+curl).g+
+               .17*texture2D(weather,p*5.7+curl).b-.17;
+      }
+      void main(){
+        vec3 d=normalize(vRay);
+        float h=clamp(d.y,0.,1.);
+        float light=max(0.,dot(sunDir,d));
+        float a=light*light;
+        float sun=(1.-overcast)*(1.-night)*(1.-.60*dusk);
+        vec3 c=mix(bot,mid,smoothstep(.03,.52,h));
+        c=mix(c,top,smoothstep(.34,.93,h));
+        c+=sun*vec3(1.,.78,.53)*(.085*a+.3*pow(light,14.));
+        vec2 p=.207*d.xz/(.15+h)+vec2(.068,.19);
+        float high=texture2D(weather,p*vec2(1.3,3.5)).b;
+        c=mix(c,cloudTop,.21*smoothstep(.43,.90,high));
+        float n=clouds(p);
+        float edge=clouds(p+sunDir.xz*.021);
+        float clearDay=(1.-night)*(1.-dusk)*(1.-overcast);
+        float cover=smoothstep(.456+.078*clearDay-.25*overcast,.59+.064*clearDay-.23*overcast,n);
+        cover*=smoothstep(.015,.17,h)*mix(.98,.62,night);
+        float rim=clamp(.50+(n-edge)*3.1,0.,1.);
+        float shadow=smoothstep(.51,.83,n);
+        vec3 vapour=mix(cloudBase,cloudTop,clamp(.55+.57*rim-.6*shadow-.2*overcast,0.,1.));
+        vapour+=sun*(1.-shadow)*vec3(1.,.68,.38)*(.13+.35*dusk)*a;
+        c=mix(c,vapour,cover);
+        c+=sun*vec3(1.,.82,.59)*(1.-.88*cover)*(.51*pow(light,72.)+1.7*pow(light,1500.));
+        gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }`;
+    const skyPalette=[
+      ['#11499e','#327ed0','#bad8e2','#e9f6ff','#759abf'],
+      ['#495e78','#788fa5','#ccd3d4','#c8d7df','#637990'],
+      ['#1d2555','#845278','#f68649','#ff9564','#583b5b'],
+      ['#383c59','#7e6373','#e8a569','#dd9978','#4e425d'],
+      ['#060c22','#112047','#525b84','#475580','#142041'],
+      ['#0c1427','#202c46','#555e78','#44516c','#1c2940']
+    ];
+
+    // Use the same radial profile as the match's roof clearance calculation.
+    // The ribs and purlins share one instanced mesh across the 48 roof bays.
+    const roof=new T.Mesh(new T.LatheGeometry(STAND_ROOF.slice().reverse().map(([r,h])=>new T.Vector2(r,h)),192),
+      new T.MeshBasicMaterial({color:0x8899ab,vertexColors:true,side:T.DoubleSide}));
+    const roofPoints=roof.geometry.attributes.position, light=[];
+    for(let i=0;i<roofPoints.count;i++){
+      const r=Math.hypot(roofPoints.getX(i),roofPoints.getZ(i));
+      const distance=(r-STAND_ROOF[0][0])/(STAND_ROOF[2][0]-STAND_ROOF[0][0]);
+      const theta=Math.atan2(roofPoints.getX(i),roofPoints.getZ(i));
+      const pool=.5+.5*Math.cos(4*theta+Math.PI);
+      const shade=(1.02-.64*distance)*(.85+.34*pool);
+      light.push(shade,shade,shade);
+    }
+    roof.geometry.setAttribute('color',new T.Float32BufferAttribute(light,3));
+    scene.add(roof);
+    const span=Math.PI/24;
+    const point=(r,y,t=0)=>new T.Vector3(r*Math.sin(t*span),y,r*Math.cos(t*span));
+    const vertices=[],colors=[],indices=[];
+    function girder(a,b,width,tone=0x718095){
+      const along=b.clone().sub(a).normalize();
+      const n=along.clone().cross(Math.abs(along.y)>.96?new T.Vector3(0,0,1):new T.Vector3(0,1,0)).normalize().multiplyScalar(width*.5);
+      const up=along.clone().cross(n);
+      const corners=[n.clone().add(up),n.clone().sub(up),n.clone().add(up).negate(),up.clone().sub(n)];
+      const colour=new T.Color(tone);
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4, ix=vertices.length/3;
+        for(const p of [a.clone().add(corners[i]),b.clone().add(corners[i]),b.clone().add(corners[j]),a.clone().add(corners[j])]){
+          vertices.push(p.x,p.y,p.z);colors.push(colour.r,colour.g,colour.b);
+        }
+        indices.push(ix,ix+1,ix+2,ix,ix+2,ix+3);
+      }
+    }
+    const [inner,hinge,outer]=STAND_ROOF;
+    const anchor=(i,lower=false)=>{
+      const r=lerp(inner[0],outer[0],i/8);
+      const y=i<=4 ? lerp(inner[1],hinge[1],i/4):lerp(hinge[1],outer[1],(i-4)/4);
+      return point(r,y-(lower?(.47+1.45*Math.sin(i*Math.PI/8)):.12));
+    };
+    for(let i=0;i<8;i++){
+      girder(anchor(i,true),anchor(i+1,true),.21,0xcbd7e1);
+      girder(anchor(i,!!(i%2)),anchor(i+1,!(i%2)),.13,0x9aa9c0);
+      const p=anchor(i);
+      girder(p,point(p.z,p.y,1),.15,0x465773);
+    }
+    const pier=point(STAND_OUT+6,STAND_H+4.95);
+    girder(pier,anchor(6,true),.42);
+    girder(pier,anchor(8,true),.41);
+    for(const y of [inner[1]-.1,inner[1]-.96]){
+      girder(point(inner[0],y),point(inner[0],y,1),.24,0xb8c7d6);
+    }
+    for(let i=0;i<6;i++){
+      girder(point(inner[0],inner[1]-(i%2 ? .91 : .15),i/6),point(inner[0],inner[1]-(i%2 ? .15 : .91),(i+1)/6),.105);
+    }
+    const ribs=new T.BufferGeometry();
+    ribs.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    ribs.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    ribs.setIndex(indices);ribs.computeVertexNormals();
+    const structure=new T.InstancedMesh(ribs,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),48);
+    for(let i=0;i<48;i++)structure.setMatrixAt(i,new T.Matrix4().makeRotationY(span*i));
+    scene.add(structure);
+    // A few curved surfaces carry the detail that would otherwise require
+    // hundreds of individual glass panes, fittings, balusters and lights.
+    function fascia(radius,base,height,repeats,w,h) {
+      const map=canvasTex(w,h,()=>{});
+      map.wrapS=T.RepeatWrapping;map.repeat.x=-repeats;
+      const band=new T.Mesh(new T.CylinderGeometry(radius,radius,height,192,1,true),
+        new T.MeshBasicMaterial({map,side:T.BackSide}));
+      band.position.y=base+height/2;
+      scene.add(band);
+      return draw=>{
+        const g=map.image.getContext('2d',SOFT2D);
+        g.save();draw(g,w,h);g.restore();map.needsUpdate=true;
+      };
+    }
+    function gradient(g,h,stops) {
+      const fill=g.createLinearGradient(0,0,0,h);
+      stops.forEach(([t,c])=>fill.addColorStop(t,c));
+      return fill;
+    }
+    const suites=fascia(STAND_OUT-.24,STAND_H+1.25,4.08,6,2048,96);
+    const rim=fascia(inner[0]-.19,inner[1]-1.55,.63,24,512,24);
+    const wall=fascia(STAND_IN-.21,.02,2.41,4,2048,48);
+    function paintDeck(time,lamps) {
+      const day=time===0, sunset=time===1;
+      const random=randomStream(147);
+      suites((g,w,h)=>{
+        g.fillStyle='#152337';g.fillRect(0,0,w,h);
+        for(let i=0;i<8;i++){
+          const x=i*256;
+          const warm=lamps && random()<.63;
+          const pane=gradient(g,h,[
+            [0,'#101a29'],[.21,warm?'#af8257':day?'#7296b7':'#314264'],
+            [.46,warm?'#5b4041':day?'#344e6b':'#18304d'],
+            [.78,warm?'#dbab67':day?'#8297a2':'#7899b3'],[1,'#1c2b3f']]);
+          g.fillStyle=pane;g.fillRect(x+5,12,246,57);
+          for(let j=0;j<10;j++){
+            const u=x+7+24*j;
+            g.fillStyle='rgba(0,8,28,'+random()*.45+')';g.fillRect(u,13,24,53);
+            g.fillStyle='#172639';g.fillRect(u,11,2,58);
+            if(lamps&&random()>.14){
+              g.fillStyle=warm?'#ffdda2':'#c5edff';g.fillRect(u+5,19,14,3);
+              g.fillStyle=warm?'#c59166':'#8498b3';g.fillRect(u+6,30,10,1.5);
+            }
+          }
+          // Slanted reflections and irregular groups of spectators behind glass.
+          g.fillStyle='rgba(204,232,255,.11)';
+          g.beginPath();g.moveTo(x+115,12);g.lineTo(x+199,12);g.lineTo(x+141,67);g.lineTo(x+55,67);g.fill();
+          for(let j=0;j<32;j++){
+            const px=x+random()*241+6, y=45+random()*12;
+            g.fillStyle='#162133';g.fillRect(px,y,6,7);g.fillRect(px-2,y+7,10,14);
+          }
+          g.fillStyle='#19263d';g.fillRect(x,66,256,30);
+          g.fillStyle=day?'#72829b':'#465373';g.fillRect(x,67,256,3);
+          g.fillStyle='#0a1424';g.fillRect(x+1,4,5,90);
+          for(let j=0;j<15;j++){
+            g.fillStyle=lamps?'#f9d699':'#c8cbbe';g.fillRect(x+9+j*16,78,10,1.8);
+          }
+        }
+        g.fillStyle=lamps?'#ffc982':'#c5d2d0';g.fillRect(0,5,w,2);
+        g.fillStyle=sunset?'#b4521b':lamps?'#2378ab':'#567c95';g.fillRect(0,90,w,4);
+      });
+      rim((g,w,h)=>{
+        g.fillStyle='#233148';g.fillRect(0,0,w,h);
+        g.fillStyle=lamps?'#9bc6ee':'#8392a0';g.fillRect(0,0,w,2);
+        for(let i=0;i<12;i++){
+          const x=i*42+9;
+          g.fillStyle=lamps?'#768baa':'#2b3547';g.fillRect(x,3,31,18);
+          g.fillStyle=lamps?(sunset?'#ffe7bd':'#e0f3ff'):'#abb4ba';
+          for(let j=0;j<7;j++)g.fillRect(x+2+j*4,6,3,11);
+        }
+      });
+      wall((g,w,h)=>{
+        g.fillStyle=gradient(g,h,[[0,'#122131'],[.6,'#273951'],[1,'#0f1e2f']]);
+        g.fillRect(0,0,w,h);
+        for(let i=0;i<6;i++){
+          const x=i*w/6, shade=i%2?'#126198':'#a8512c';
+          g.fillStyle='#0a1624'; g.fillRect(x+3,3,2,h);
+          g.fillStyle='#506279'; g.fillRect(x+21,12,48,36);
+          g.fillStyle='#060d1b'; g.fillRect(x+24,15,42,33);
+          g.fillStyle=lamps?'#ffc883':'#758693';g.fillRect(x+28,16,34,2);
+          if(i===2||i===5)continue;
+          g.fillStyle=shade;g.fillRect(x+108,4,181,32);
+          g.fillStyle='#f1dfbb';g.fillRect(x+108,4,181,2);
+          g.fillRect(x+108,34,181,2);
+          g.font='900 16px system-ui,sans-serif';g.textAlign='center';
+          if(i===0 || i===3)g.fillText('STUMPFLARE',x+198,26);
+          else {
+            g.fillStyle='#cfb690';
+            for(let k=0;k<5;k++){
+              const q=x+122+31*k;
+              g.beginPath();g.moveTo(q,31);g.lineTo(q+11,9);g.lineTo(q+24,9);g.lineTo(q+13,31);g.fill();
+            }
+          }
+          for(let j=0;j<181;j++){
+            g.fillStyle='rgba(11,17,36,'+(.08+.06*Math.sin(.31*j)+.04*Math.cos(.8*j))+')';
+            g.fillRect(x+108+j,4,1,32);
+          }
+        }
+        g.fillStyle='#708198';g.fillRect(0,0,w,2);
+      });
+    }
+    // Each flag and its pole share the same root. All sections use a single
+    // instanced draw with a phase offset and the two live kit colours.
+    function supporterFlags() {
+      const cloth=new T.PlaneGeometry(2.06,1.20,10,4);
+      cloth.translate(1.03,2.0,0);
+      const pos=Array.from(cloth.attributes.position.array);
+      const uv=Array.from(cloth.attributes.uv.array);
+      const ix=Array.from(cloth.index.array);
+      const start=pos.length/3;
+      pos.push(-.043,0,0,.043,0,0,.043,2.66,0,-.043,2.66,0);
+      uv.push(-1,0,-1,0,-1,1,-1,1);
+      ix.push(start,start+1,start+2,start,start+2,start+3);
+      const geom=new T.BufferGeometry();
+      geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      geom.setIndex(ix);
+      const palette={time:{value:0},level:{value:0},side:{value:1},
+        home:{value:new T.Color()},away:{value:new T.Color()}};
+      const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:palette,
+        vertexShader:`
+          attribute vec2 offsetTeam;
+          uniform float time,level,side;
+          uniform vec3 home,away;
+          varying vec2 texCoord;
+          varying vec3 colour;
+          void main(){
+            float phase=offsetTeam.x;
+            float support=offsetTeam.y;
+            float cheer=level*(support*side>.0 ? 1. : .18);
+            float amp=max(0.,uv.x);
+            float wave=amp*7.+position.y*.65-time*4.5+phase;
+            vec3 p=position;
+            p.z+=amp*(.26*sin(wave)+.1*sin(wave*1.9));
+            p.y+=amp*(.1*cos(wave)-.21);
+            float lean=.19*sin(phase)+(.07+cheer*.30)*sin((2.+.04*phase)*time+phase);
+            p.xy=mat2(cos(lean),sin(lean),-sin(lean),cos(lean))*p.xy;
+            texCoord=uv;
+            colour=(support>0. ? home : away)*(.44+.21*cos(wave));
+            gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);
+          }`,
+        fragmentShader:`
+          varying vec2 texCoord;
+          varying vec3 colour;
+          void main(){
+            float band=abs(texCoord.x-.27-.24*texCoord.y);
+            vec3 c=mix(colour,vec3(.38,.43,.48),1.-smoothstep(.042,.066,band));
+            if(texCoord.y<.075||texCoord.y>.925)c*=.54;
+            if(texCoord.x<0.)c=vec3(.16);
+            gl_FragColor=vec4(c,1.);
+            #include <tonemapping_fragment>
+            #include <encodings_fragment>
+          }`
+      });
+      const positions=[],phases=[],rng=randomStream(662);
+      for(let section=0;section<24;section++){
+        if(section%3===2)continue;
+        const count=1+Math.floor(3*rng());
+        for(let i=0;i<count;i++){
+          const angle=(section+.18+(.51*(i+rng()*.72)/count))*Math.PI/12;
+          if(Math.abs(Math.sin(angle))<.17)continue;
+          const row=3+Math.floor(8*rng());
+          const r=lerp(STAND_IN,STAND_OUT,(row+.27)/14);
+          const obj=new T.Object3D();
+          obj.position.set(Math.sin(angle)*r,lerp(1.4,STAND_H,(row+1)/14)+.88,Math.cos(angle)*r);
+          obj.rotation.y=angle+(rng()-.5)*.65;
+          obj.scale.setScalar(.72+.34*rng());
+          obj.updateMatrix();
+          positions.push(obj.matrix);phases.push(6.28*rng(),section%3===0?1:-1);
+        }
+      }
+      const flags=new T.InstancedMesh(geom,mat,positions.length);
+      positions.forEach((pose,i)=>flags.setMatrixAt(i,pose));
+      geom.setAttribute('offsetTeam',new T.InstancedBufferAttribute(new Float32Array(phases),2));
+      scene.add(flags);
+      return palette;
+    }
+    const fanUniforms=supporterFlags();
+    const halo=canvasTex(256,256,(g,w)=>{
+      const grad=g.createRadialGradient(128,128,0,128,128,128);
+      for(const [pos,alpha] of [[0,1],[.09,.84],[.2,.44],[.36,.17],[.52,.061],[.74,.018],[1,0]])
+        grad.addColorStop(pos,'rgba(255,255,255,'+alpha+')');
+      g.fillStyle=grad;g.fillRect(0,0,w,w);
+    });
+    for(const glow of towerGlows){
+      glow.material.map=halo; glow.scale.set(49,37,1);
+    }
+    // Only stadium surfaces change with the sky. The pitch, players and
+    // shadow casting lights use the approved ground build's settings.
+    const seats={value:new T.Vector3(1,.5,0)};
+    let lastSky=-1;
+    function change(c,L) {
+      const time=c.t===0 || c.t===1 ? c.t : 2;
+      const dusk=time===1, night=time===2, cloudy=!!c.s;
+      const key=time*2+Number(cloudy);
+      if(lastSky===key)return;
+      lastSky=key;
+      const tones=skyPalette[key];
+      [u.top,u.mid,u.bot,u.cloudTop,u.cloudBase].forEach((p,i)=>p.value.set(tones[i]));
+      u.night.value=+night;u.dusk.value=+dusk;u.overcast.value=+cloudy;
+      u.sunDir.value.set(.555,dusk ? .358 : 1.05,.832).normalize();
+      paintDeck(time,L.lamps);
+
+      roof.material.color.setHex(night?0x344463:dusk?0x615366:0x667990);
+      seats.value.set(night ? .74 : .89, night ? .37 : .265, cloudy ? .04 : night ? .09 : dusk ? .32 : .22);
+      for(const glow of towerGlows){
+        glow.material.color.setHex(dusk?0xffe2bb:0xd7eaff);
+        glow.material.opacity=dusk ? .52 : .83;
+        glow.visible=L.lamps;
+      }
+      for(const bank of towerBanks)bank.material.color.setScalar(L.lamps?2.2:.30);
+      if(stars){stars.visible=night&&!cloudy;stars.material.opacity=.32;}
+    }
+    change.connect=crowd=>{
+      fanUniforms.time=crowd.uTime;
+      fanUniforms.level=crowd.uCheer;
+      fanUniforms.side=crowd.uSide;
+      fanUniforms.home=crowd.uHome;
+      fanUniforms.away=crowd.uAway;
+    };
+    change.seats=seats;
+    return change;
+  }
+
   // Batch adjacent bays together so the camera can cull the stands behind it.
   // Basic materials without environment maps do not receive the built-in
   // cameraPosition on all versions of Three. Share the live camera vector.
-  const crowdU = { uCrowdEye: { value: camera.position }, uDefocus: { value: 0 }, uCheer: { value: 0 }, uTime: { value: 0 }, uSide: { value: 1 },
+  const crowdU = { uSeats: updateStadium.seats, uCrowdEye: { value: camera.position }, uDefocus: { value: 0 }, uCheer: { value: 0 }, uTime: { value: 0 }, uSide: { value: 1 },
     uHome: { value: new T.Color() }, uAway: { value: new T.Color() } };
   // Front rows share one articulated silhouette. Each cross-section gives
   // the centre and radii in metres for sitting and standing. The last
@@ -461,9 +831,10 @@ window.Cricket3D = function (G) {
     return geo;
   }
 
+  updateStadium.connect(crowdU);
   const crowdBatches=[];
   const crowdFrustum=new T.Frustum(), crowdProjection=new T.Matrix4();
-  const crowdInputs=`uniform float uCheer,uTime,uSide;
+  const crowdInputs=`varying float vRow; uniform vec3 uSeats; uniform float uCheer,uTime,uSide;
 uniform vec3 uHome,uAway;
 attribute vec4 aShirt;
 attribute vec3 aRhythm;
@@ -475,7 +846,14 @@ varying vec3 shirtTint;
   float level=uCheer*(allegiance>.01 ? 1. : allegiance<-.01 ? .28 : .64);
   float rise=smoothstep(.04+.12*aPhase,.67+.12*aPhase,level);
   float wave=.82+.18*sin(uTime*aRhythm.z+aPhase*27.);
-  float shade = 1.-.56*smoothstep(4.,18.,instanceMatrix[3].y);
+
+  vec3 seat = instanceMatrix[3].xyz;
+  float upperSeat = smoothstep(5.,16.,seat.y);
+  float facingSun = (seat.x+seat.z)*.0085;
+  float pool = .5 + .5*cos(.27*seat.x+.19*seat.z);
+  float shade = mix(uSeats.x,uSeats.y,upperSeat) *
+    (1.-uSeats.z*facingSun + .17*(pool-.5)) * (.79+.39*aPhase);
+  vRow=shade;
   shirtTint=mix(aShirt.rgb,aShirt.w>0. ? uHome : uAway,abs(aShirt.w))*shade;`;
 
   function spectatorMaterial() {
@@ -564,7 +942,7 @@ varying vec4 vFan;
   transformed.x *= cos(turn);
   transformed.x+=.011*sin(uTime*.83+aPhase*23.)*uv.y;
   transformed.y+=.008*sin(uTime*1.02+aPhase*17.)*uv.y;`);
-      sh.fragmentShader = 'uniform float uDefocus; varying vec3 shirtTint,poseCell;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+      sh.fragmentShader = 'varying float vRow; uniform float uDefocus; varying vec3 shirtTint,poseCell;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
   vec2 grid=vec2(${G.crowdFrames.toFixed(1)},${G.crowdStyles.toFixed(1)});
   vec2 cell=vec2(poseCell.x,grid.y-1.-poseCell.z);
   vec2 sampleUV=(cell+clamp(vUv,vec2(.01),vec2(.99)))/grid;
@@ -575,7 +953,7 @@ varying vec4 vFan;
   float ink=max(0.,art.b-max(art.r,art.g));
   art.b-=ink;
   float occlusion = mix(.44,.86,smoothstep(.02,.62,vUv.y));
-  diffuseColor*=vec4((art+ink*shirtTint)*occlusion,coverage);`);
+  diffuseColor*=vec4((art*vRow+ink*shirtTint)*occlusion,coverage);`);
     };
     mat.customProgramCacheKey=()=>'crowd-sprites-2';
     // Keep distant stands at one draw per sector. Front seats occupy a
@@ -3455,20 +3833,16 @@ varying vec4 vFan;
     const c = G.cond || { t: 2, s: 0, p: 0 }, key = c.t + '-' + c.s + '-' + c.p + '-' + G.rope;
     if (key === condKey || presentationSlice || PRODUCTION?.reference) return;
     condKey = key;
-    const L = COND_LOOKS[c.t + "-" + c.s] || COND_LOOKS["2-0"], u = sky.material.uniforms;
-    u.top.value.set(L.sky[0]); u.mid.value.set(L.sky[1]); u.bot.value.set(L.sky[2]);
+    const L = COND_LOOKS[c.t + "-" + c.s] || COND_LOOKS["2-0"];
     scene.fog.color.set(L.sky[3]); scene.background.set(L.sky[1]);
     hemi.color.setHex(L.hemi[0]); hemi.groundColor.setHex(L.hemi[1]); hemi.intensity = L.hemi[2];
     lightDirs.forEach((d, i) => { if (i === 0) { d.color.setHex(L.key[0]); d.intensity = L.key[1]; } else d.intensity = L.fill; });
     // Higher sun by day, grazing light at dusk, actual tower position at night.
     const keyLight=lightDirs[0];
     keyLight.position.y = c.t===0 ? 105 : c.t===1 ? 36 : 46;
-    roofLight.color.setHex(!L.lamps ? 0x929eb0 : c.t===1 ? 0xffdaab : 0xe3f1ff);
+    updateStadium(c, L);
     standMesh.material.emissive.setHex(L.lamps ? 0x030609 : 0x000000);
-    towerGlows.forEach(g => { g.material.opacity = c.t===1 ? .64 : .88; });
-    towerGlows.forEach(g => { g.visible = L.lamps; });
-    towerBanks.forEach(b => b.material.color.setScalar(L.lamps ? 1 : 0.45));
-    if (stars) { stars.material.opacity = L.stars; stars.visible = L.stars > 0; }
+
     // the grass carries the time of day, since the match camera hardly shows the sky; the pitch takes half of it
     const gr = L.grass || [1, 1, 1], pt = PITCH_TINT[c.p] || PITCH_TINT[0], half = i => (1 + gr[i]) / 2;
     const exposure = c.t===0 ? (c.s ? .82 : .71) : c.t===1 ? .91 : .95;
@@ -3630,7 +4004,7 @@ varying vec4 vFan;
     // broadcast distance.
     const portrait=G.allowPortraitFocus ? 1-T.MathUtils.smoothstep(subjectDistance,5,11) : 0;
     // On phones soften the distant crowd through its existing mipmaps.
-    crowdU.uDefocus.value=focusPass ? 0 : portrait*1.25;
+    crowdU.uDefocus.value=.48+(focusPass ? 0 : portrait*1.25);
     if(focusPass) {
       focusPass.enabled=portrait>0;
       if(focusPass.enabled) {
