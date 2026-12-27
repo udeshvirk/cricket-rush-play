@@ -2020,7 +2020,7 @@ varying vec4 vFan;
   }
   // Keep the cuffs and handle in front of the shirt. A clear blade can
   // still leave the top wrist buried in the ribs on a low drive.
-  function clearGripTorso(origin, rotation, cuffs, pos, front, target, grip) {
+  function clearGripTorso(origin, rotation, cuffs, pos, front, target, grip, amount = 1) {
     const up = pos.neck_01.clone().sub(pos.pelvis).normalize();
     const across = new T.Vector3().crossVectors(up, front);
     const height = pos.neck_01.distanceTo(pos.pelvis);
@@ -2051,10 +2051,10 @@ varying vec4 vFan;
     if (push <= 0 && !centre) return false;
     // Pivot the whole grip about the impact point while the blade is near
     // the ball. Fade to translation once the ball has left the blade.
-    const pivot = A(target), before = origin.clone().sub(pivot);
-    const local = before.clone().negate().applyQuaternion(rotation.clone().invert());
-    const weight = 1 - T.MathUtils.smoothstep(bladeEnvelope.distanceToPoint(local), .05, .32);
-    origin.addScaledVector(front, push).addScaledVector(across, centre);
+    const pivot = target && A(target), before = pivot && origin.clone().sub(pivot);
+    const local = before && before.clone().negate().applyQuaternion(rotation.clone().invert());
+    const weight = local ? 1 - T.MathUtils.smoothstep(bladeEnvelope.distanceToPoint(local), .05, .32) : 0;
+    origin.addScaledVector(front, push * amount).addScaledVector(across, centre * amount);
     if (weight > 0) {
       const turn = new T.Quaternion().setFromUnitVectors(before.clone().normalize(), origin.clone().sub(pivot).normalize());
       turn.slerp(new T.Quaternion(), 1 - weight);
@@ -2154,8 +2154,9 @@ varying vec4 vFan;
   }
   // Check the thickness of the sleeve and the forearm after the glove fit.
   // Use the smallest bend about the fixed shoulder-to-wrist axis.
-  function clearSleeves(pos, origin, rotation) {
+  function clearSleeves(pos, origin, rotation, history) {
     const inv = rotation.clone().invert();
+    const backlift = T.MathUtils.smoothstep(new T.Vector3(0,1,0).applyQuaternion(rotation).z, .82, .90);
     const local = key => pos[key].clone().sub(origin).applyQuaternion(inv);
     const point = new T.Vector3(), candidate = new T.Vector3();
     for (const s of ['l','r']) {
@@ -2166,12 +2167,20 @@ varying vec4 vFan;
       radial.addScaledVector(axis,-radial.dot(axis));
       const centre = elbow.clone().sub(radial);
       const bend = angle => candidate.copy(radial).applyAxisAngle(axis,angle).add(centre);
+      // The blade passes under the raised sleeve on a back-foot pickup.
+      // Allow for the outer fabric while the cuff is at chest height.
+      const drop = pos['upperarm_'+s].y - pos['hand_'+s].y;
+      const chest = T.MathUtils.smoothstep(drop, .05, .15) * (1 - T.MathUtils.smoothstep(drop, .27, .33));
+      const sleeve = .045 + .004 * chest * backlift;
       function overlap(p) {
         let depth = 0;
         for (let i=0;i<=12;i++) {
           const t = i/12;
-          depth = Math.max(depth, .063-.007*t - bladeEnvelope.distanceToPoint(point.lerpVectors(p,wrist,t)),
-            .059 + .045*Math.sin(Math.PI*t) - bladeEnvelope.distanceToPoint(point.lerpVectors(p,shoulder,t)));
+          // The skinned forearm is thickest a quarter of the way from
+          // elbow to cuff. Keep the original taper near the glove.
+          const forearm = .063 - .007*t + .014*Math.max(0, 1 - (4*t - 1)**2);
+          depth = Math.max(depth, forearm - bladeEnvelope.distanceToPoint(point.lerpVectors(p,wrist,t)),
+            .059 + sleeve*Math.sin(Math.PI*t) - bladeEnvelope.distanceToPoint(point.lerpVectors(p,shoulder,t)));
         }
         return depth;
       }
@@ -2194,10 +2203,13 @@ varying vec4 vFan;
         angle=hi;
       }
       pos['lowerarm_'+s].copy(bend(angle)).applyQuaternion(rotation).add(origin);
+      // Next frame starts at the bend that was actually displayed.
+      const state = history?.[s];
+      if (state) state.bend.applyAxisAngle(state.axis, angle);
     }
   }
   // Search on the elbow circle so neither wrist leaves its cuff.
-  function clearGripElbows(pos, origin, rotation, highGrip, swinging) {
+  function clearGripElbows(pos, origin, rotation, highGrip, swinging, history, dt) {
     const inverse = rotation.clone().invert();
     const local = name => pos[name].clone().sub(origin).applyQuaternion(inverse);
     const arms = ['l','r'].map(side => {
@@ -2229,7 +2241,8 @@ varying vec4 vFan;
           depth = Math.max(depth, highGrip * (.19 - point.distanceTo(near)));
         }
         otherLine.closestPointToPoint(point,true,near);
-        depth = Math.max(depth, .073-point.distanceTo(near), (swinging ? .072 : .048)-bladeEnvelope.distanceToPoint(point));
+        // These are centre lines. Allow room for both forearms.
+        depth = Math.max(depth, .135-point.distanceTo(near), (swinging ? .072 : .048)-bladeEnvelope.distanceToPoint(point));
         if (swinging) {
           point.lerpVectors(elbow, arm.shoulder, i/12);
           depth = Math.max(depth, .073 - bladeEnvelope.distanceToPoint(point));
@@ -2246,9 +2259,15 @@ varying vec4 vFan;
       const other = arms[1-i], at = angle => candidate.copy(arm.radial).applyAxisAngle(arm.axis,angle).add(arm.centre);
       let best = overlap(arm.elbow,arm,other), bestAngle = 0;
       if (best < .0001) continue;
-      for (let step=1;step<=12 && best>.0001;step++) {
+      // Limit the total turn from the last displayed frame. The elbow
+      // has already turned by state.change towards the new wrist goal.
+      const state = history?.[arm.side], change = state?.change || 0;
+      const limit = dt >= 0 && dt < .09 ? dt * Math.min(34, 5 / arm.radial.length()) : 1.68;
+      for (let step=1; step<=12 && (step-1)*.14 < limit+Math.abs(change) && best>.0001; step++) {
         for (const sign of [-1,1]) {
-          const angle = sign*step*.14, depth = overlap(at(angle),arm,other);
+          const available = limit - sign*change;
+          if ((step-1)*.14 >= available) continue;
+          const angle = sign*Math.min(available,step*.14), depth = overlap(at(angle),arm,other);
           if (depth < best) { best = depth; bestAngle = angle; }
         }
       }
@@ -2264,6 +2283,7 @@ varying vec4 vFan;
           bestAngle=sign*hi;
         }
         arm.elbow.copy(at(bestAngle));
+        if (state) state.bend.applyAxisAngle(state.axis,bestAngle);
         pos['lowerarm_'+arm.side].copy(arm.elbow).applyQuaternion(rotation).add(origin);
       }
     }
@@ -2271,30 +2291,32 @@ varying vec4 vFan;
   // A clearance search can switch sides of the elbow circle between two
   // nearly identical poses. Transport the previous bend onto the current
   // circle and bound only its rotation. The bat, cuffs and arm lengths stay fixed.
-  function followElbow(shoulder, wrist, elbow, previous, dt, origin, rotation) {
+  function followElbow(shoulder, wrist, elbow, previous, dt, front, pickup = 0) {
     const axis = wrist.clone().sub(shoulder).normalize();
     const centre = shoulder.clone().addScaledVector(axis, elbow.clone().sub(shoulder).dot(axis));
     const bend = elbow.clone().sub(centre), radius = bend.length();
     if (radius < 1e-5) return null;
     bend.divideScalar(radius);
+    // When the bat is lifted behind the batter, keep the bottom elbow
+    // in front of the ribs. The cuff alone can favour either side of the
+    // raised blade. Relax this guide as the bat comes down.
+    if (pickup) {
+      const guide = front.clone();
+      guide.y -= .7;
+      guide.addScaledVector(axis,-guide.dot(axis));
+      const turn = Math.atan2(axis.dot(bend.clone().cross(guide)),bend.dot(guide));
+      bend.applyAxisAngle(axis,turn*pickup);
+    }
+    let change = 0;
     if (previous && dt >= 0 && dt < .09) {
       const from = previous.bend.clone().applyQuaternion(new T.Quaternion().setFromUnitVectors(previous.axis,axis));
       const angle = Math.atan2(axis.dot(from.clone().cross(bend)),from.dot(bend));
       const limit = dt * Math.min(28, 3.6 / radius);
-      if (Math.abs(angle) > limit) {
-        const next = from.applyAxisAngle(axis,Math.sign(angle)*limit);
-        const candidate = centre.clone().addScaledVector(next,radius);
-        // Never drag a previously clear forearm through the rising blade.
-        const inverse = rotation.clone().invert(), point = new T.Vector3();
-        for (const end of [shoulder,wrist]) for (let i=0; i<=10; i++) {
-          point.lerpVectors(candidate,end,i/10).sub(origin).applyQuaternion(inverse);
-          if (bladeEnvelope.distanceToPoint(point) < .065) return {axis,bend};
-        }
-        bend.copy(next);
-        elbow.copy(candidate);
-      }
+      change = T.MathUtils.clamp(angle,-limit,limit);
+      bend.copy(from).applyAxisAngle(axis,change);
     }
-    return {axis,bend};
+    elbow.copy(centre).addScaledVector(bend,radius);
+    return {axis,bend,change};
   }
   // Rendering constraints only: gameplay contact/scoring still use people().
   // Project the blade outside body/equipment capsules, then the two cuffs into
@@ -2778,13 +2800,19 @@ varying vec4 vFan;
         // The low guard pole draws both forearms across the face on a high finish.
         const shoulderY = (pos.upperarm_l.y + pos.upperarm_r.y) * .5;
         const highGrip = T.MathUtils.smoothstep(bh.y - shoulderY, -.12, .18);
+        // A waiting batter can already have the blade raised. Only steer
+        // the rear elbow and move the cuffs once the pickup actually starts.
+        const pickup = (1 - (pr.bat.guardWeight || 0)) * (1-highGrip) * T.MathUtils.smoothstep((mir ? -1 : 1)*Y.dot(side), .5, .8)
+          * T.MathUtils.smoothstep(-Y.y, -.65, -.05);
         const elbowWeight = Math.max(pr.bat.elbowWeight || 0, highGrip);
         const fittedGrip = fitBattingGrip(O, Bq, Y, cuffs, palms, pos, r, fwd, side, pr.bat.release || 0,
           continuous ? previous.rotation : null, continuous ? time-previous.time : 0, elbowWeight, continuous && pr.bat.loftArc ? previous.grip : null);
         this.battingGrip = {rotation:fittedGrip.shared, grip:fittedGrip, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
         clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,['l','r'],cuffs);
-        // A pivot can bring the blade corners closer to the raised pad.
-        if (pr.bat.contact && clearGripTorso(O,Bq,cuffs,pos,fwd,pr.bat.contact,fittedGrip))
+        // Make room for the wrists during the pickup. Waiting for a
+        // contact target moved both wrists out of the shirt in one frame.
+        const clearance = pr.bat.contact ? 1 : pickup;
+        if (clearance && clearGripTorso(O,Bq,cuffs,pos,fwd,pr.bat.contact,fittedGrip,clearance))
           clearBat(O,Bq,pos,r,true,['l','r'],cuffs,.985,.18);
         this.bat3 = { O, Bq, authoredO }; gripQ = {}; this.gripResidual = {};
         for (const s of ['l', 'r']) {
@@ -2813,17 +2841,7 @@ varying vec4 vFan;
           pos['handTip_' + s] = pos['hand_' + s].clone().add(v1.subVectors(palm, pos['hand_' + s]).multiplyScalar(2));
           this['glovePose_' + s] = { p: palm, q: gloveRotation, flex };
         }
-        // Follow the bend that actually cleared the body in the previous
-        // frame. Otherwise the clearance search can undo the rate limit.
-        if (pr.bat.loftArc) clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
-        if (pr.bat.contact) for (const s of ['l','r']) {
-          this.battingGrip[s] = followElbow(pos['upperarm_'+s],pos['hand_'+s],pos['lowerarm_'+s],
-            continuous ? previous[s] : null, continuous ? time-previous.time : 0, O, Bq);
-        }
-        if (!pr.bat.loftArc) clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
         if (pr.team === 'bat') {
-          // Preserve the fitted bend and history. Applying a kit adjustment
-          // before the elbow search can select the opposite elbow pole.
           const shift = clearKit(O,Bq,cuffs,pos,rig,hint,pr);
           if (shift) for (const s of ['l','r']) {
             const pose = this['glovePose_'+s], wrist = pos['hand_'+s], elbow = pos['lowerarm_'+s];
@@ -2839,8 +2857,16 @@ varying vec4 vFan;
               wrist:wrist.toArray(), palm:pose.p.toArray(), O:O.toArray(), Bq:Bq.toArray()
             });
           }
-          clearSleeves(pos,O,Bq);
-        }
+          // Fit both arms to the final cuffs before testing them against
+          // each other. Both clearance passes update the displayed bend.
+          const dt = continuous ? time-previous.time : -1;
+          for (const s of ['l','r']) {
+            this.battingGrip[s] = followElbow(pos['upperarm_'+s],pos['hand_'+s],pos['lowerarm_'+s],
+              continuous ? previous[s] : null, dt, fwd, role(s)==='r' ? pickup : 0);
+          }
+          clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact, this.battingGrip, dt);
+          clearSleeves(pos,O,Bq,this.battingGrip);
+        } else clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
         if (PRODUCTION?.audit) for (const s of ['l','r'])
           this.armFit[s].fittedElbow = pos['lowerarm_'+s].toArray();
         hint.poleL = pole(pos.upperarm_l, pos.lowerarm_l, pos.hand_l, fwd); hint.poleR = pole(pos.upperarm_r, pos.lowerarm_r, pos.hand_r, fwd);
