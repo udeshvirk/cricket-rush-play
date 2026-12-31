@@ -214,10 +214,6 @@
   .screen { position: absolute; inset: 0; display: grid; place-items: center; overflow-y: auto;
             background: linear-gradient(180deg, rgba(10,16,36,0.6), rgba(10,16,36,0.94) 60%);
             padding: 24px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px)); }
-  #menu .title { font-size: clamp(46px, 9vw, 72px); }
-  #menu .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #menu .level .n { font-size: 24px; }
-  #menu .level .s, #menu .best:empty { display: none; }
   #setup .card { gap: 12px; width: min(760px, 100%); }
   #setup .title { font-size: 38px; }
   .setup-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
@@ -449,11 +445,7 @@
     .title.sm { font-size: clamp(30px, 11vh, 44px); }
     .tag { font-size: 15px; margin-top: -4px; }
     .level { padding: 8px 12px; }
-    .level .n { font-size: 24px; }
-    .levels:has(#goSeries) { grid-template-columns: repeat(3, 1fr); }   /* the three main-menu choices side by side */
-    .levels:has(#goSeries) .level .s { display: none; }
-    .levels:has(#goResume:not([hidden])) { grid-template-columns: repeat(4, 1fr); }   /* four when a match can be continued */
-    .levels:has(#goResume:not([hidden])) .level .n { font-size: 18px; }
+    .level .n { font-size: 24px; }   /* the three main-menu choices side by side */   /* four when a match can be continued */
     .btn { padding: 9px 18px; font-size: 16px; }
   }
 
@@ -795,30 +787,15 @@
   #game:has(> .screen:not([hidden])) :is(#comm, #fxLayer, #flash) { visibility: hidden; }
   #game:has(> #batcard.show) #comm { opacity: 0; }   /* the batter's card has the same place on phones: the commentary line steps aside */
   /* the menu: one big PLAY button, tiles that slide in, a shine on the title */
-  #menu .menu-primary { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer;
-             background: linear-gradient(100deg, #ffb02e, #ff8a2e); color: #1a1205; border: 0; border-radius: 6px; padding: 14px 18px;
-             font-family: var(--ui); box-shadow: 0 8px 28px rgba(255,150,40,0.35); position: relative; overflow: hidden; }
-  #menu .menu-primary .n { font-family: var(--display); font-weight: 900; font-size: 34px; letter-spacing: 0.04em; line-height: 1; }
-  #menu .menu-primary .d { font-size: 15px; font-weight: 600; opacity: 0.85; }
-  #menu .menu-primary .go { font-family: var(--display); font-weight: 900; font-size: 30px; }
-  #menu .menu-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat;
-                    animation: sweep 3.2s ease-in-out 1s infinite; }
-  #menu .menu-primary:hover { filter: brightness(1.07); }
   @keyframes sweep { 0% { background-position: 150% 0; } 40%, 100% { background-position: -150% 0; } }
-  #menu:not([hidden]) .levels > * { animation: tileIn 0.45s cubic-bezier(.2,1.2,.4,1) both; }
-  #menu .levels > :nth-child(2) { animation-delay: 0.06s; } #menu .levels > :nth-child(3) { animation-delay: 0.12s; }
-  #menu .levels > :nth-child(4) { animation-delay: 0.18s; } #menu .levels > :nth-child(5) { animation-delay: 0.24s; } #menu .levels > :nth-child(6) { animation-delay: 0.3s; }
   @keyframes tileIn { from { opacity: 0; transform: translateY(14px); } }
-  #menu .title span { background: linear-gradient(100deg, var(--amber) 40%, #fff3c4 50%, var(--amber) 60%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text;
-                      color: transparent; animation: shine 2.4s ease-in-out 0.6s infinite alternate; }
-  @media (max-height: 460px) { #menu .menu-primary { padding: 8px 12px; } #menu .menu-primary .n { font-size: 24px; } #menu .menu-primary .go { font-size: 22px; } }
-  /* the pause menu: Resume stands out, the rest are smaller */
+    /* the pause menu: Resume stands out, the rest are smaller */
   #pause .row .btn.ghost { font-size: 14px; padding: 8px 12px; }
   #pause #resume { min-width: 180px; }
-  @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #menu .menu-primary::after, #menu .levels > *, #needText.hot, #fireTag { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-ee5bb72">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-a380934">
 </head>
 <body>
 
@@ -902,27 +879,29 @@
   </div>
 
   <div id="menu" class="screen">
-    <div class="card">
-      <div class="menu-hero">
-        <div class="title" aria-label="Stumpflare">STUMP<span>FLARE</span></div>
-        <div class="tag">Light up every innings.</div>
-        <div class="hero-art" aria-hidden="true"><img src="brand/stumpflare-mark.svg" width="256" height="256" alt=""></div>
+    <div class="home">
+      <header class="htop">
+        <img src="brand/stumpflare-mark.svg" width="64" height="64" alt=""><div class="title" aria-label="Stumpflare">STUMP<span>FLARE</span></div>
+        <button type="button" id="goXp" aria-label="XP and cards"></button><button type="button" id="goStore"></button>
+      </header>
+      <div class="hplay">
+        <button class="ht big" type="button" id="goResume" hidden><span class="n">Continue match</span><span class="d" id="resumeLine"></span><span class="go" aria-hidden="true">▶</span></button>
+        <button class="ht big" type="button" id="goQuick"><span class="n">Play now</span><span class="d" id="quickLine">Quick match</span><span class="go" aria-hidden="true">▶</span></button>
+        <button class="ht evt" type="button" id="goEvent"><small>This week</small><span class="n"></span><span class="d"></span><span class="tk"></span></button>
       </div>
-      <div class="menu-play">
-      <div class="levels">
-        <button type="button" id="goQuick" class="menu-primary"><span><span class="n">PLAY NOW</span><br><span class="d" id="quickLine">Quick match</span></span><span class="go">▶</span></button>
-        <button class="level jtile" type="button" id="goJourney"><span class="n">Journey</span><span class="d" id="journeyLine">Start on the street. Play for your country.</span></button>
-        <button class="level" type="button" id="goMatch"><span class="n">Custom match</span><span class="d">Teams, overs &amp; conditions</span></button>
-        <button class="menu-primary" type="button" id="goResume" hidden><span><span class="n">Continue match</span><br><span class="d" id="resumeLine"></span></span><span class="go" aria-hidden="true">▶</span></button>
-        <button class="level" type="button" id="goSeries"><span class="n">Mini series</span><span class="d">Best of 3 or 5 matches</span>
-          <span class="s">One opponent · series trophy · player of the series</span><span class="best" id="seriesLine"></span></button>
-        <button class="level" type="button" id="goTournament"><span class="n">Tournaments</span><span class="d">Nations Cup · Club League</span><span class="best" id="tournamentLine"></span></button>
-        <button class="level" type="button" id="goNets"><span class="n">Nets</span><span class="d">Practise against a chosen bowler</span></button>
-        <button class="level" type="button" id="goChase"><span class="n">Challenges</span><span class="d">Daily · challenge a friend</span>
-          <span class="s">Quick chases: Gully · Club · Super Over</span><span class="best"></span></button>
+      <div class="hduo">
+        <button class="ht duo clubt" type="button" id="goClub"><span class="art" id="homeXI"></span><span class="n">My Club</span><span class="d" id="clubLine"></span></button>
+        <button class="ht duo jrnt" type="button" id="goJourney"><span class="art" id="homeMe"></span><span class="n">Journey</span><span class="d" id="journeyLine"></span></button>
       </div>
-      <div class="row"><button class="btn ghost" id="goHowto" type="button">How to play</button><button class="btn ghost" id="goStats" type="button">Stats &amp; records</button><button class="btn ghost" id="goMyp" type="button">My players</button><button class="btn ghost" id="goSettings" type="button">Settings</button><button class="btn ghost" id="fsMenu" type="button" hidden>Play full screen</button></div>
+      <div class="hmore">
+        <button class="ht" type="button" id="goMatch"><span class="n">Custom match</span><span class="d">Teams and overs</span></button>
+        <button class="ht" type="button" id="goSeries"><span class="n">Mini series</span><span class="d">Best of 3 or 5</span><span class="best" id="seriesLine"></span></button>
+        <button class="ht" type="button" id="goTournament"><span class="n">Tournaments</span><span class="d">Two cups</span><span class="best" id="tournamentLine"></span></button>
+        <button class="ht" type="button" id="goChase"><span class="n">Challenges</span><span class="d">Daily and friends</span><span class="best"></span></button>
+        <button class="ht" type="button" id="goNets"><span class="n">Nets</span><span class="d">Practise</span></button>
+        <button class="ht" type="button" id="goMyp"><span class="n">My players</span><span class="d">Add your face</span></button>
       </div>
+      <nav class="hfoot"><button id="goHowto" type="button">How to play</button><button id="goStats" type="button">Stats</button><button id="goSettings" type="button">Settings</button><button id="fsMenu" type="button" hidden>Full screen</button></nav>
     </div>
   </div>
   <div id="stats" class="screen" hidden>
@@ -1190,6 +1169,9 @@
         <li><b>Bowling</b>The computer bowls for you. To bowl yourself, tap <b class="hi">I'LL BOWL</b> (or <b class="hi">Let me bowl</b> in the pause menu).
           <span class="touchonly">Tap the pitch to aim, tap <b class="hi">BOWL</b>, then tap it again</span><span class="keysonly">Click the pitch to aim, press <b class="hi">Space</b>, then press it again</span>
           to stop the needle in the <b class="ok">green</b>: the closer to the middle, the closer the ball lands to your aim.</li>
+        <li><b>Rewards</b><b class="hi">XP</b> comes from normal matches and My Club. Each new level gives a mystery card.
+          <b class="hi">Coins</b> come from Journey, your daily streak and challenges, for training and the store.
+          <b class="hi">Tokens</b> come from this week's event, for its own shop.</li>
       </ol>
       <div class="row"><button class="btn" id="howtoDone" type="button">Got it</button><button class="btn ghost" id="howtoTry" type="button">Try it: 3 balls</button></div>
     </div>
@@ -1230,11 +1212,38 @@
       <div class="jfoot"><button class="btn ghost" id="journeyBack" type="button" hidden>Main menu</button><button class="btn ghost" id="jSave" type="button">Save a copy</button><button class="btn ghost" id="jLoad" type="button">Load a copy</button><input type="file" id="jFile" accept=".json,application/json" hidden></div>
       <p class="gsub jsmall" id="jMsg" role="status">Your Journey is kept only on this device. Save a copy before you change phones.</p>
   </div></div>
+  <div id="club" class="screen gscreen" hidden><div class="gwrap">
+      <div class="gtop"><h2 id="cName">My Club</h2><button type="button" class="btn ghost" id="cEdit">Edit</button></div>
+      <form id="cForm" class="jcard" hidden><p class="gsub" id="cWelcome">Build a team, climb three divisions. You start with eleven basic players and three free mystery cards. Better players come from cards.</p>
+        <label class="lbl2" for="cInput">Club name</label><input id="cInput" maxlength="16" autocomplete="off" placeholder="Riverside Kings"><div class="lbl2">Colour</div><div id="cCols" role="radiogroup" aria-label="Colour"></div><p class="gsub" id="cErr" role="alert"></p><button class="gbtn" id="cGo" type="submit">Start</button></form>
+      <div id="cMain"><section class="jcard cplay"><div><div class="jhead"><h3 id="cDiv"></h3><span id="cPts"></span></div><div class="jbar"><i></i></div><p class="gsub" id="cNote"></p><p class="cvs" id="cVs"></p></div><div class="cbtns"><button type="button" class="gbtn" id="cPlay">Play</button><button type="button" class="btn" id="cCards"></button></div></section>
+        <div class="jhead ctop"><h3>Your team <small id="cStr"></small></h3><button type="button" class="btn ghost" id="cBest">Pick best team</button></div><p class="gsub" id="cMsg" role="status"></p><div class="cset" id="cXI"></div>
+        <div class="jhead ctop"><h3>Other players <small id="cHave"></small></h3></div><div class="cset" id="cBench"></div></div>
+  </div></div>
+  <div id="event" class="screen gscreen" hidden><div class="gwrap">
+      <div class="gtop"><h2 id="evName"></h2><div class="tpurse"><i></i><b id="evTokens">0</b></div></div>
+      <section class="jcard cplay evhead"><div><p class="cvs" id="evRule"></p><p class="gsub" id="evNote"></p><p class="gsub" id="evMsg" role="status"></p></div><button type="button" class="gbtn" id="evPlay">Play</button></section>
+      <h3>Event shop</h3><p class="gsub">In form: the same player, a little better.</p><div class="cset shop" id="evShop"></div><p class="gsub" id="evNext"></p>
+  </div></div>
+  <div id="store" class="screen gscreen" hidden><div class="gwrap">
+      <div class="gtop"><h2>Store</h2><div class="gpurse"><i></i><b id="stCoins">0</b></div></div>
+      <p class="gsub" id="stMsg" role="status"></p><div class="cset shop" id="stShop"></div>
+      <p class="gsub">New players and looks every day. Coins come from Journey, your daily streak and challenges.</p>
+  </div></div>
+  <div id="xp" class="screen gscreen" hidden><div class="gwrap">
+      <div class="gtop"><h2>XP &amp; cards</h2><b id="xpTotal"></b></div>
+      <div class="jbar"><i></i></div><p class="gsub" id="xpNext"></p>
+      <div id="xpStage"><button type="button" id="xpCard"><span class="fback"><b>?</b></span><span class="ffront"></span></button><div><h3 id="xpHead"></h3><p class="gsub" id="xpSay" role="status"></p><button type="button" class="gbtn" id="xpOpen"></button></div></div>
+      <button type="button" class="btn ghost" id="xpClub" hidden></button>
+      <div id="xpSets"></div>
+      <details class="xphow"><summary>How it works</summary><p class="gsub">You get XP for matches, series and tournaments, even when you lose. Longer matches, wins, goals and Hard give more. After five matches in a day you get half. Matches the computer bats for you give none.</p>
+        <p class="gsub">You get a mystery card for each new level, each Journey stage, every 7th day of your streak, and all goals in one normal match (once a day). You only get a repeat of a look or team-mate, worth 10 to 40 coins, when you own all of that kind.</p><p class="gsub" id="xpOdds"></p></details>
+  </div></div>
   <div id="goals" class="screen gscreen" hidden>
     <div class="gwrap">
       <div class="gtop"><h2>Match goals</h2><div class="gpurse"><i></i><b id="goalsCoins">0</b></div></div>
       <p class="gvs" id="goalsVs" hidden></p>
-      <p class="gsub">Do these while you bat.<span id="goalsAll"> Do them all: <b id="goalsBonus">+150</b> bonus.</span></p>
+      <p class="gsub">Do these while you bat.<span id="goalsPay"></span><span id="goalsAll"> Do them all: <b id="goalsBonus">+150</b> bonus.</span></p>
       <div class="gcards" id="goalsCards"></div>
       <button class="gbtn" id="goalsGo" type="button"><span>Let's play</span></button>
     </div>
@@ -1272,6 +1281,7 @@
     </div>
   </div>
 
+  <div id="pack" hidden role="dialog" aria-modal="true" aria-labelledby="packHead"><canvas id="packFx" aria-hidden="true"></canvas><div id="packMain"></div><h3 id="packHead"></h3><p id="packSay" role="status"></p><div id="packBtns"><button type="button" class="gbtn" id="packNext"></button><button type="button" class="btn ghost" id="packDone">Done</button></div></div>
   <div id="ask" hidden><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="askQ">
     <div class="q" id="askQ"></div><div class="why" id="askWhy"></div>
     <div class="row"><button class="btn" id="askYes" type="button"></button><button class="btn ghost" id="askNo" type="button">Cancel</button></div>
@@ -1316,6 +1326,7 @@
       <div class="tag" id="endSub"></div>
       <div class="glist" id="endJourney" hidden></div>
       <div class="dayline" id="endDay" hidden></div>
+      <div id="endXp" hidden></div>
       <div class="glist" id="endGoal" hidden></div>
       <div id="chaseBar" hidden><div class="track"><i></i><em hidden></em></div><p></p></div>
       <p class="how" id="seriesChoice" hidden></p>
@@ -1340,47 +1351,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-ee5bb72"></script>
-<script src="franchise-teams.js?v=cricket-rush-ee5bb72"></script>
-<script src="vendor/three.min.js?v=cricket-rush-ee5bb72"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-ee5bb72"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-ee5bb72"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-ee5bb72"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-ee5bb72" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-ee5bb72"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-ee5bb72"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-ee5bb72"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/config.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/motion.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-ee5bb72"></script>
-<script src="commentary.js?v=cricket-rush-ee5bb72"></script>
-<script src="identity-migration.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/groom.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/surface.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/profiles.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/fit.js?v=cricket-rush-ee5bb72"></script>
-<script src="player-production/drive.js?v=cricket-rush-ee5bb72"></script>
-<script src="render3d.js?v=cricket-rush-ee5bb72"></script>
+<script src="tournament.js?v=cricket-rush-a380934"></script>
+<script src="franchise-teams.js?v=cricket-rush-a380934"></script>
+<script src="vendor/three.min.js?v=cricket-rush-a380934"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-a380934"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-a380934"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-a380934"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-a380934" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-a380934"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-a380934"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-a380934"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-a380934"></script>
+<script src="player-production/config.js?v=cricket-rush-a380934"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-a380934"></script>
+<script src="player-production/motion.js?v=cricket-rush-a380934"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-a380934"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-a380934"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-a380934"></script>
+<script src="commentary.js?v=cricket-rush-a380934"></script>
+<script src="identity-migration.js?v=cricket-rush-a380934"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-a380934"></script>
+<script src="player-production/groom.js?v=cricket-rush-a380934"></script>
+<script src="player-production/surface.js?v=cricket-rush-a380934"></script>
+<script src="player-production/profiles.js?v=cricket-rush-a380934"></script>
+<script src="player-production/fit.js?v=cricket-rush-a380934"></script>
+<script src="player-production/drive.js?v=cricket-rush-a380934"></script>
+<script src="render3d.js?v=cricket-rush-a380934"></script>
 <script>
 (() => {
 'use strict';
@@ -1619,9 +1630,10 @@ const JMATES = ['', 'Theo Lark', 'Ivo Penrose', 'Beno Castle', 'Karan Yule', 'Mi
 const JTYPES = ['', '', 'M', '', '', 'O', 'M', 'L', 'F', 'F', 'M'];
 const jSide = (id, name, short, col, dark, st, k, names) => ({ id, name, short, col, dark, wk: 4, league: 'journey', players: JTYPES.map((type, i) => {
   const n = (id.startsWith('jr-you') ? names[i] || 'Your Player' : names[(i * 3 + k * 5) % names.length]).split(' '), jit = (i * 7 + k * 3) % 7 - 3;
-  return { key: id + ':' + i, name: n[0][0] + '. ' + n[1], bat: Math.max(14, st + 6 - Math.round(i * 2.4) + jit), type, bowl: type ? st + jit : 0, left: (i + k) % 5 === 3 }; }) });
+  return { key: id + ':' + i, name: n[0][0] + '. ' + n[1], bat: Math.min(96, Math.max(14, st + 6 - Math.round(i * 2.4) + jit)), type, bowl: type ? Math.min(96, st + jit) : 0, left: (i + k) % 5 === 3 }; }) });
 const JTEAMS = JSTAGES.flatMap((S, st) => [jSide('jr-you' + (st || ''), ...S.you, 5, st ? JMATES : JOURS), ...S.sides.map((x, k) => jSide('jr-' + (st ? st + '-' : '') + k, ...x.slice(0, 5), k, st ? JCLUB : JNAMES))]);
-const teamAt = i => i >= J0 ? JTEAMS[i - J0] : TEAMS[i], teamIdx = t => { const j = JTEAMS.indexOf(t); return j >= 0 ? J0 + j : TEAMS.indexOf(t); };
+const spinSides = new Map(), spinSide = t => { if (!spinSides.has(t)) spinSides.set(t, { ...t, spinOf: t, players: t.players.map((p, i) => p.type ? { ...p, type: i % 2 ? 'O' : 'L' } : p) }); return spinSides.get(t); };   // Spin Week: the same side with only spinners
+const teamAt = i => i >= E0 ? spinSide(teamAt(i - E0)) : i >= C0 ? (club ? CSIDES[i - C0] : undefined) : i >= J0 ? JTEAMS[i - J0] : TEAMS[i], teamIdx = t => { if (t.spinOf) return E0 + teamIdx(t.spinOf); const c = CSIDES.indexOf(t); if (c >= 0) return C0 + c; const j = JTEAMS.indexOf(t); return j >= 0 ? J0 + j : TEAMS.indexOf(t); };
 function jClean(d) {   // a saved or loaded career, every field checked
   if (!d || typeof d !== 'object') return null;
   const name = String(d.name || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18); if (!name) return null;
@@ -1630,14 +1642,50 @@ function jClean(d) {   // a saved or loaded career, every field checked
   const skill = v => Math.round(mypClamp(+v || 45, 30, JSTAGES[more.length].cap));
   const { team, slot, ...look } = mypClean({ ...d, name, team: 'ind', slot: 0, num: d.num || 1 });   // face, photo, tone, hand and number: as My players
   return { ...look, v: 1, name, type: look.type || 'M',
-    bat: skill(d.bat), pow: skill(d.pow), bowl: skill(d.bowl), ...street, more, played: Math.max(0, d.played | 0), won: Math.max(0, d.won | 0), best: mypClamp(d.best | 0, 0, 999) };
+    bat: skill(d.bat), pow: skill(d.pow), bowl: skill(d.bowl), ...street, more, played: Math.max(0, d.played | 0), won: Math.max(0, d.won | 0), best: mypClamp(d.best | 0, 0, 999), rday: /^\d{4}-\d\d-\d\d$/.test(d.rday) ? d.rday : '', rn: Math.max(0, d.rn | 0) };
 }
+// XP and mystery cards (owner, 31 December 2026): normal matches, series and tournaments pay XP, Journey pays coins. XP is never
+// spent: each level gives a mystery card, and so do a finished Journey stage, every seventh streak day and all goals in a normal match
+// (once a day). Cards hold looks (your batters wear them in 3D everywhere) and team-mates (Journey only, so normal matches stay fair).
+// Never sold for money. id: kind letter + number; add new ones, never reuse an id. r: 0 common, 1 rare, 2 star.
+const XP_KEY = 'cricket-rush-xp', CARD_ODDS = [60, 30, 10], CARD_DUP = [10, 20, 40], RARITY = ['Bronze', 'Silver', 'Gold', 'Elite'], MATES_MAX = 3;
+const KINDS = { bat: 'Bat stickers', glove: 'Gloves', fire: 'Fireworks', mate: 'Team-mates' };
+const CARDS = [
+  { id: 'b1', k: 'bat', r: 0, name: 'Ocean', c: ['#7fd4ff', '#0b63c9'] }, { id: 'b2', k: 'bat', r: 0, name: 'Forest', c: ['#a5ee7f', '#0c7a3d'] },
+  { id: 'b3', k: 'bat', r: 0, name: 'Sunset', c: ['#ffc46b', '#e0402a'] }, { id: 'b4', k: 'bat', r: 1, name: 'Purple storm', c: ['#e3a6ff', '#5a1fb8'] },
+  { id: 'b5', k: 'bat', r: 1, name: 'Midnight', c: ['#4c5f8f', '#0a0f1f'] }, { id: 'b6', k: 'bat', r: 2, name: 'Rainbow', c: ['#ff4d4d', '#ffd23c', '#37c871', '#2f7bff', '#a04dff'] },
+  { id: 'e1', k: 'bat', r: 2, ev: 'six', name: 'Firework', c: ['#ffe27a', '#ff4d6d', '#6a1fb8'] }, { id: 'e2', k: 'bat', r: 2, ev: 'spin', name: 'Whirlwind', c: ['#c8fff0', '#12a08a', '#0b3b4a'] },
+  { id: 'e3', k: 'bat', r: 2, ev: 'quick', name: 'Lightning', c: ['#ffffff', '#ffe14d', '#1b1f3a'] }, { id: 'e4', k: 'bat', r: 2, ev: 'toty', name: 'Star of the Year', c: ['#dff1ff', '#4f8dff', '#101a5a'] },
+  { id: 'g1', k: 'glove', r: 0, name: 'Sky', c: ['#62b6ff', '#1d6fd1'] }, { id: 'g2', k: 'glove', r: 0, name: 'Cherry', c: ['#ff6a6a', '#c01f32'] },
+  { id: 'g3', k: 'glove', r: 1, name: 'Lime', c: ['#b6f04a', '#5fa012'] }, { id: 'g4', k: 'glove', r: 1, name: 'Blackout', c: ['#4a5060', '#1d212b'] },
+  { id: 'g5', k: 'glove', r: 2, name: 'Champion gold', c: ['#ffdf6b', '#d99a10'] },
+  { id: 'f1', k: 'fire', r: 0, name: 'Ice', c: ['#9be7ff', '#ffffff', '#3aa0ff'] }, { id: 'f2', k: 'fire', r: 0, name: 'Emerald', c: ['#7dffb0', '#eafff2', '#12c46a'] },
+  { id: 'f3', k: 'fire', r: 1, name: 'Candy', c: ['#ff8ad8', '#ffffff', '#ff4fa3'] }, { id: 'f4', k: 'fire', r: 2, name: 'Rainbow', c: ['#ff5a4f', '#ffd23c', '#4be08a', '#4c8dff', '#c06bff'] },
+  { id: 'm1', k: 'mate', r: 0, name: 'Pip Hollis', plus: 5, slot: 3, type: '', face: [2, 1], what: 'Batter' }, { id: 'm2', k: 'mate', r: 0, name: 'Dilan Mott', plus: 5, slot: 10, type: 'F', face: [7, 2], what: 'Fast bowler' },
+  { id: 'm3', k: 'mate', r: 0, name: 'Asha Crewe', plus: 5, slot: 7, type: 'L', face: [4, 2], what: 'Leg spinner' }, { id: 'm4', k: 'mate', r: 1, name: 'Tex Marlow', plus: 9, slot: 1, type: '', face: [11, 0], what: 'Big hitter' },
+  { id: 'm5', k: 'mate', r: 1, name: 'Zubin Hale', plus: 9, slot: 8, type: 'F', face: [6, 3], what: 'Fast bowler' }, { id: 'm6', k: 'mate', r: 2, name: 'Leo Stormont', plus: 14, slot: 2, type: 'M', face: [12, 1], what: 'All-rounder' },
+];
+const cardOf = id => CARDS.find(c => c.id === id), XP_PAY = { 2: 40, 5: 100, 10: 180, 20: 300, 50: 500 }, XP_FULL = 5;
+const levelCost = n => Math.min(800, 200 + 100 * (n - 1));   // XP from level n to the next
+function xpLevel(total) { let n = 1, left = total; while (left >= levelCost(n)) left -= levelCost(n++); return { n, left, need: levelCost(n) }; }
+function xpClean(d) {   // a saved or loaded copy, every field checked. side: the team-mates in the Journey side now (kept through an unfinished match)
+  d = d && typeof d === 'object' ? d : {}; const num = (v, hi) => mypClamp(Math.round(+v || 0), 0, hi), day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+  const has = [...new Set(Array.isArray(d.has) ? d.has : [])].filter(cardOf), mates = a => (Array.isArray(a) ? a : []).filter((id, i, l) => has.includes(id) && cardOf(id).k === 'mate' && l.indexOf(id) === i).slice(0, MATES_MAX);
+  const on = {}; for (const k of ['bat', 'glove', 'fire']) if (has.includes(d.on?.[k]) && cardOf(d.on[k]).k === k) on[k] = d.on[k];
+  return { total: num(d.total, 1e7), cards: num(d.cards, 999), has, on, mates: mates(d.mates), side: mates(d.side), stages: num(d.stages, JSTAGES.length), day: day(d.day), games: num(d.games, 999), goalDay: day(d.goalDay) };
+}
+let xp = xpClean(); try { xp = xpClean(JSON.parse(localStorage.getItem(XP_KEY) || '{}')); } catch (e) {}
+function saveXp() { try { localStorage.setItem(XP_KEY, JSON.stringify(xp)); } catch (e) {} }
+let newCards = 0;   // earned since the last end screen
+function addCard(n = 1) { xp.cards += n; newCards += n; saveXp(); }
+function stageCards() { const n = journey ? [journey, ...journey.more].filter(x => x.done).length : 0; if (n > xp.stages) { const k = n - xp.stages; xp.stages = n; addCard(k); } }   // one for each stage ever finished
 let journey = null; try { journey = jClean(JSON.parse(localStorage.getItem(JOURNEY_KEY) || 'null')); } catch (e) {}
 function photoReady(url) { const all = window.CR_PHOTO_IMGS || (window.CR_PHOTO_IMGS = new Map()); if (!all.has(url)) { const im = new Image(); im.src = url; all.set(url, im); } }   // decoded before his first frame
 function jPlace() {   // he opens the batting, and takes the ball if anyone does
   if (!journey) return; const j = journey;
   const me = { key: 'jr:' + j.name, name: j.name, bat: j.bat, pow: j.pow, bowl: j.bowl, type: j.type, left: j.left, mine: true, portraitId: j.portraitId, face: [j.face, MYP_TONES[j.tone].v], num: j.num, ...(j.photo ? { photo: j.photo, photo3d: j.photo3d, lm: j.lm, hair: j.hair, shape: j.shape } : {}), goldBat: loadStreak().gold };
-  JSTAGES.forEach((_, st) => { jYou(st).players[0] = me; });
+  JSTAGES.forEach((S, st) => { const T = jYou(st), own = T.ownXI || (T.ownXI = T.players.slice()); T.players = own.slice(); T.players[0] = me;
+    for (const id of xp.side) { const c = cardOf(id), v = S.you[4] + c.plus; T.players[c.slot] = { key: 'mate:' + id, name: c.name.replace(/^(\S)\S*/, '$1.'), bat: c.type && c.type !== 'M' ? own[c.slot].bat : v, type: c.type, bowl: c.type ? v : 0, left: false, face: [c.face[0], MYP_TONES[c.face[1]].v] }; } });
   if (j.photo && j.photo3d) photoReady(j.photo);
 }
 function saveJourney() { let ok = true; try { localStorage.setItem(JOURNEY_KEY, JSON.stringify(journey)); } catch (e) { ok = false; } jPlace(); return ok; }
@@ -1650,12 +1698,112 @@ function streakNow(s, today) {   // the streak as it stands: 0 once broken; `mis
   return gap <= 1 ? { n: s.n } : gap === 2 && (!s.miss || daysApart(s.miss, today) >= 7) ? { n: s.n, miss: true } : { n: 0 };
 }
 function playedToday(today = dayKey()) {   // after a match or a challenge; what it paid, or null if today is already counted
-  const s = loadStreak(); if (s.last && daysApart(s.last, today) <= 0) return null;
+  const s = loadStreak(); if (s.last > today) { s.last = today; if (s.miss > today) s.miss = ''; try { localStorage.setItem(STREAK_KEY, JSON.stringify(s)); } catch (e) {} return null; }   // the phone's date had been ahead: carry on from today
+  if (s.last && daysApart(s.last, today) <= 0) return null;
   const c = streakNow(s, today); s.n = c.n + 1; if (c.miss) s.miss = today; s.last = today;
   const pay = DAY_COINS[(s.n - 1) % 7], gold = s.n >= 7 && !s.gold; if (gold) s.gold = true;
-  try { localStorage.setItem(STREAK_KEY, JSON.stringify(s)); } catch (e) {} coins(pay); jPlace(); return { n: s.n, pay, gold };
+  try { localStorage.setItem(STREAK_KEY, JSON.stringify(s)); } catch (e) {} coins(pay); if (s.n % 7 === 0) addCard(); jPlace(); return { n: s.n, pay, gold };
 }
-jPlace();
+jPlace(); stageCards(); newCards = 0;
+// My Club (owner, 31 December 2026: "create a team and compete, players from mystery cards"). You start with eleven basic players, your Journey
+// player and three free cards; mystery cards then bring players of the ten countries (game spellings) and made-up legends. A repeat makes him
+// 1 better, up to CLUB_UP. Three divisions of made-up clubs, 5 overs: CLUB_NEED points (more in each division) go up. Card players play only here, so country matches stay
+// fair. Never sell cards of real players' lookalikes, and no photos on them (clubArt draws a shirt). Ids: 's:n' starter, 'p:key' country player,
+// 'l:n' legend, 'me' the Journey player. A match is M.club = division * 10 + opponent; saved matches number club sides from C0.
+const CLUB_KEY = 'cricket-rush-club', C0 = 2000, E0 = 5000, CLUB_UP = 5, CLUB_NEED = [12, 18, 24], CLUB_SHARE = .7, CLUB_COLS = ['#2f8fe0', '#e0453a', '#2fae66', '#f0a321', '#8d5be0', '#17b5b0', '#e25a9c', '#5d6b82'];
+const CLUB_START = ['Danny Holt', 'Ravi Moss', 'Ewan Pryce', 'Sunil Hart', 'Joey Banner', 'Karim Stroud', 'Lee Tanner', 'Manoj Wick', 'Pete Sorrel', 'Ajay Flint', 'Rob Quarry'];
+const LEGENDS = [['Arjun Thorne', 96, '', 0, 6, 2], ['Cass Harlow', 94, '', 0, 4, 0, 1], ['Rowan Steele', 88, 'F', 91, 10, 0], ['Marcus Vale', 40, 'F', 96, 6, 3], ['Idris Kane', 45, 'L', 96, 5, 2], ['Samir Duke', 72, 'O', 94, 12, 1]];
+const TOTY = [['Nate Corvin', 94, '', 0, 0, 0], ['Rehan Dastor', 95, '', 0, 6, 2], ['Theo Marsh', 93, '', 0, 11, 0], ['Kofi Brandt', 93, '', 0, 5, 3, 1], ['Jalen Frost', 92, 'O', 60, 3, 1], ['Arav Selwyn', 86, 'F', 90, 14, 2], ['Mika Tane', 82, 'L', 91, 16, 2], ['Dale Hurst', 35, 'F', 94, 1, 0], ['Yusuf Kade', 30, 'F', 95, 12, 2], ['Omar Sill', 28, 'O', 93, 8, 2], ['Finn Ackroyd', 20, 'F', 93, 15, 0]];   // made-up stars of the yearly event
+// Bronze and lower silver cards: made-up club players, 47-70 (owner, 31 December 2026: "too many cards, I have a proper team after a few matches"). When the
+// commonest card was a country player of 76, three of them out-played the whole division
+const BRONZE = ['Asher Pell', 'Binu Karr', 'Callum Frye', 'Dinesh Oak', 'Emil Sands', 'Farid Noon', 'Gavin Moor', 'Harsh Tilak', 'Ivo Crane', 'Jatin Reeve', 'Kane Willet', 'Lalit Boone', 'Mason Dure', 'Nikhil Ash', 'Olly Vance', 'Pranav Lowe', 'Quinn Harte', 'Rishi Dale', 'Seth Barlow', 'Tejas Croft', 'Umar Finch', 'Varun Slate', 'Will Hobbs', 'Yuvan Cole', 'Zak Merrin', 'Adil Thorpe', 'Bram Keswick', 'Chetan Rowe', 'Dex Holloway', 'Eshan Birch', 'Felix Garth', 'Gopal Wren', 'Hugo Stamm', 'Irfan Lyle', 'Jonty Marsh', 'Kunal Peak']
+  .map((name, i) => { const v = 47 + (i * 13) % 24, k = i % 4; return [name, k === 1 ? 18 + i % 14 : k === 3 ? v - 4 : v, k === 1 ? 'FMOL'[(i >> 2) % 4] : k === 3 ? 'MOLF'[(i >> 2) % 4] : '', k === 1 ? v : k === 3 ? v - 2 : 0, i % 9 === 4]; });   // batter, bowler, batter, all-rounder
+const CLUB_DIVS = [
+  { name: 'Division 3', diff: 1, sides: [['Pebble Bay', 'PEB', '#3fb0c9', '#17303a', 32], ['Thornfield', 'THO', '#7fae3a', '#24351a', 36], ['Copper Hill', 'COP', '#c9783a', '#3a2316', 40], ['Lantern Row', 'LAN', '#d9b23f', '#33291a', 44], ['Saltmarsh', 'SAL', '#8fa3b5', '#222c36', 48]] },
+  { name: 'Division 2', diff: 1, sides: [['Redwater', 'RED', '#c43c4e', '#321620', 46], ['Granite Park', 'GRA', '#7c8798', '#20252e', 48], ['Moonstone', 'MOO', '#7a6bd6', '#1f1b3d', 51], ['Eagle Rock', 'EAG', '#c98a2d', '#2f2413', 53], ['Silverdale', 'SIL', '#a9bccb', '#1f3040', 55]] },
+  { name: 'Division 1', diff: 1, sides: [['Stormhaven', 'STO', '#3f6fd8', '#141f42', 55], ['Ironbridge', 'IRO', '#5b6675', '#191d24', 59], ['Phoenix Vale', 'PHO', '#e8622e', '#381a10', 63], ['Emerald Cross', 'EME', '#22a56b', '#0f3324', 67], ['Crown City', 'CRO', '#b98a1f', '#2a1f3f', 71]] },
+];
+const clubTeam = { id: 'club', name: 'My Club', short: 'CLB', col: CLUB_COLS[0], dark: '#1b2350', wk: 4, league: 'club', players: [] };
+const CSIDES = [clubTeam, ...CLUB_DIVS.flatMap((D, d) => D.sides.map((x, k) => jSide('cl-' + d + k, ...x, k + d * 2, d % 2 ? JNAMES : JCLUB)))];
+const clubOpp = m => CSIDES[1 + Math.floor(m / 10) * 5 + m % 10], cardRate = p => Math.min(99, Math.round(Math.max(p.bat, p.bowl) + Math.max(0, Math.min(p.bat, p.bowl) - 50) / 6));
+const tierOf = p => { const v = cardRate(p); return v >= 90 ? 3 : v >= 80 ? 2 : v >= 60 ? 1 : 0; };   // owner: bronze under 60, silver 60-79, gold 80-89, elite 90 and up. A player who gets better can change kind (kindOf)
+const CLUBBERS = new Map();   // every player card: id -> { r, from, kp keeper, p }
+{ const card1 = (id, r, from, kp, p, special) => CLUBBERS.set(id, { id, k: 'player', r, from, kp: !!kp, p, name: p.name, special });
+  jSide('x', '', '', '', '', 48, 5, JOURS).players.forEach((p, i) => card1('s:' + i, 0, null, i === 4, { ...p, key: 'cb:' + i, name: CLUB_START[i].replace(/^(\S)\S*/, '$1.') }));
+  for (const t of TEAMS.filter(t => t.league !== 'ipl')) t.players.forEach((q, i) => { const p = t.mypOrig?.[i] || q, v = cardRate(p); card1('p:' + p.key, tierOf(p), t, i === t.wk, { ...p, home: [t.id, i] }); });
+  for (const c of [...CLUBBERS.values()].filter(c => c.from)) { const p = { ...c.p, bat: Math.min(98, c.p.bat + (c.p.bat >= 50 ? 4 : 0)), bowl: c.p.type ? Math.min(98, c.p.bowl + 4) : 0 }; card1('f:' + c.p.key, tierOf(p), c.from, c.kp, p, 'In form'); }   // the same man in better form: one of him in a team
+  BRONZE.forEach(([name, bat, type, bowl, kp], i) => { const p = { key: 'cz:' + name, name: name.replace(/^(\S)\S*/, '$1.'), bat, type, bowl, left: i % 5 === 2, face: [i % 10, MYP_TONES[i % 4].v] }; card1('b:' + i, tierOf(p), null, kp, p); });
+  TOTY.forEach(([name, bat, type, bowl, face, tone, kp], i) => card1('t:' + i, 3, null, kp, { key: 'ty:' + name, name: name.replace(/^(\S)\S*/, '$1.'), bat, type, bowl, left: i % 4 === 2, face: [face, MYP_TONES[tone].v] }, 'Team of the Year'));
+  LEGENDS.forEach(([name, bat, type, bowl, face, tone, kp], i) => card1('l:' + i, 3, null, kp, { key: 'cl:' + name, name: name.replace(/^(\S)\S*/, '$1.'), bat, type, bowl, left: i % 3 === 1, face: [face, MYP_TONES[tone].v] })); }
+const clubHas = id => id === 'me' ? !!journey : !!club?.own[id];
+function clubP(id) {   // a player as he plays now: repeats make him better
+  if (id === 'me') return jYou(0).players[0]; const { p } = CLUBBERS.get(id), up = Math.min(CLUB_UP, (club.own[id] || 1) - 1); return up ? { ...p, bat: Math.min(99, p.bat + up), bowl: p.type ? Math.min(99, p.bowl + up) : 0 } : p;
+}
+const kindOf = id => { const c = CLUBBERS.get(id); return c?.id.startsWith('l:') || c?.id.startsWith('t:') ? 3 : tierOf(club ? clubP(id) : c.p); }, cardKind = c => c.k === 'player' ? kindOf(c.id) : c.r, cardCls = c => 'r' + cardKind(c) + (c.special ? ' special' + (c.id.startsWith('t:') ? ' toty' : '') : '');
+const clubAll = () => [...(journey ? ['me'] : []), ...Object.keys(club.own)], clubXIok = xi => Array.isArray(xi) && xi.length === 11 && xi.every(clubHas) && new Set(xi.map(id => clubP(id).key)).size === 11 && xi.filter(id => clubP(id).type).length >= 5;
+function clubBest(keep) {   // five bowlers, a keeper, then the best batters. keep: he stays in whatever his rating
+  const all = clubAll().map(id => ({ id, p: clubP(id), kp: CLUBBERS.get(id)?.kp })), xi = [], used = () => new Set(xi.map(id => clubP(id).key)), take = l => { const u = used(); for (const x of l) if (!u.has(x.p.key)) { xi.push(x.id); return true; } return false; };
+  if (keep && clubHas(keep)) xi.push(keep);
+  take(all.filter(x => x.kp).sort((a, b) => b.p.bat - a.p.bat));
+  const bowl = all.filter(x => x.p.type && !x.kp).sort((a, b) => b.p.bowl + b.p.bat / 8 - a.p.bowl - a.p.bat / 8); while (xi.filter(id => clubP(id).type).length < 5 && take(bowl));
+  const bat = all.slice().sort((a, b) => b.p.bat - a.p.bat); while (xi.length < 11 && take(bat));
+  return xi;
+}
+function clubClean(d) {   // a saved or loaded club, every field checked
+  if (!d || typeof d !== 'object') return null; const name = String(d.name || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); if (!name) return null;
+  const num = (v, hi) => mypClamp(Math.round(+v || 0), 0, hi), own = {}; for (const [id, n] of Object.entries(d.own && typeof d.own === 'object' ? d.own : {})) if (CLUBBERS.has(id)) own[id] = mypClamp(n | 0, 1, 99);
+  CLUB_START.forEach((_, i) => { own['s:' + i] ||= 1; });
+  return { name, col: num(d.col, CLUB_COLS.length - 1), own, xi: d.xi, side: d.side, div: num(d.div, CLUB_DIVS.length - 1), pts: num(d.pts, CLUB_NEED[num(d.div, CLUB_DIVS.length - 1)] - 1), next: num(d.next, 4), played: num(d.played, 1e5), won: num(d.won, 1e5), champ: num(d.champ, 999), gift: num(d.gift, 3) };
+}
+let club = null;
+function clubSet(d) { club = clubClean(d); if (!club) return; if (!clubXIok(club.xi)) club.xi = clubBest('me'); if (!clubXIok(club.side)) club.side = clubOrder(club.xi); clubPlace(); }
+const clubOrder = xi => xi.slice().sort((a, b) => clubP(b).bat - clubP(a).bat);
+function clubPlace() {   // the side for a match (club.side, fixed at its start so an unfinished one keeps it), in the order set by clubOrder() (never sorted here: a player who got better would swap places with another's score)
+  if (!club) return; const xi = club.side.map(id => ({ p: clubP(id), kp: CLUBBERS.get(id)?.kp }));
+  const w = xi.findIndex(x => x.kp), dry = xi.findIndex(x => !x.p.type);
+  Object.assign(clubTeam, { name: club.name, short: club.name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase() || 'CLB', col: CLUB_COLS[club.col], players: xi.map(x => x.p), wk: w >= 0 ? w : dry >= 0 ? dry : 4 });
+}
+function saveClub() { try { localStorage.setItem(CLUB_KEY, JSON.stringify(club)); } catch (e) {} }
+try { clubSet(JSON.parse(localStorage.getItem(CLUB_KEY) || 'null')); } catch (e) {}
+const offBook = () => M?.journey != null || M?.club != null || !!M?.event;   // Journey, My Club and event matches stay out of records
+// Weekly events (owner, 31 December 2026: "events like FIFA ... specific money that works in the event only"). A new one every Monday, from the
+// date alone, so no server: three take turns, and Team of the Year runs in the first two whole weeks of January. Event matches pay tokens
+// (EV_PAY) for the first EV_FULL a day; tokens buy from that week's shop only and turn into a few coins when it ends. Everything comes back later.
+const EVENTS = {
+  six: { name: 'Six Festival', col: '#d3362c', col2: '#7a1fa0', overs: 5, rule: 'Small ground. 3 extra tokens for every six.', bonus: i => i.sixes * 3 },
+  spin: { name: 'Spin Week', col: '#0b7a66', col2: '#0b3f6b', overs: 5, rule: 'Dry pitch, against teams of spinners. 2 extra tokens for every boundary.', bonus: i => (i.fours + i.sixes) * 2 },
+  quick: { name: 'Lightning Week', col: '#a85f00', col2: '#8a2f0f', overs: 2, rule: 'Two overs each. 2 extra tokens for every boundary.', bonus: i => (i.fours + i.sixes) * 2 },
+  toty: { name: 'Team of the Year', col: '#2f62d9', col2: '#141a5e', overs: 5, rule: 'Bring the year\'s best players to your club. 10 extra tokens for a win.', bonus: (i, won) => won ? 10 : 0 },
+};
+const EV_KEY = 'cricket-rush-event', STORE_KEY = 'cricket-rush-store', EV_PAY = { 1: 30, .75: 22, .5: 15 }, EV_FULL = 3, EV_BONUS = 20, EV_BACK = 2;   // EV_BACK tokens = 1 coin at the end
+const EV_DAY = (() => { const q = new URLSearchParams(location.search).get('eventday'); return /^\d{4}-\d\d-\d\d$/.test(q || '') ? q : null; })();   // ?eventday=2027-01-06 to look at another week
+const evToday = () => EV_DAY || dayKey(), addDays = (k, n) => new Date(Date.parse(k + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const weekOf = k => addDays(k, -((new Date(k + 'T12:00:00Z').getUTCDay() + 6) % 7));   // its Monday
+function eventOf(week) { const [, m, d] = week.split('-').map(Number); return m === 1 && d <= 14 ? 'toty' : ['six', 'spin', 'quick'][((daysApart('2026-12-28', week) / 7) % 3 + 3) % 3]; }
+const seeded = str => { let x = 7; for (const ch of str) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { x = Math.imul(x ^ x >>> 15, 2246822519) + 0x9e3779b9 >>> 0; return ((x ^ x >>> 13) >>> 0) / 4294967296; }; };
+const pickN = (list, n, rnd) => { const l = list.slice(), out = []; while (out.length < n && l.length) out.push(l.splice(rnd() * l.length | 0, 1)[0]); return out; };
+function evClean(d) { d = d && typeof d === 'object' ? d : {}; const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '', bought = {}; for (const [k, n] of Object.entries(d.bought && typeof d.bought === 'object' ? d.bought : {})) if (n > 0) bought[k] = Math.min(99, n | 0);
+  return { week: day(d.week), tokens: mypClamp(Math.round(+d.tokens || 0), 0, 1e5), day: day(d.day), games: Math.max(0, d.games | 0), bought }; }
+let ev = evClean(); try { ev = evClean(JSON.parse(localStorage.getItem(EV_KEY) || '{}')); } catch (e) {}
+function saveEv() { try { localStorage.setItem(EV_KEY, JSON.stringify(ev)); } catch (e) {} }
+let evBack = 0;   // coins just given for last week's tokens
+function evNow() {   // this week's event; a new week turns old tokens into coins. If the phone's date had been ahead, everything is kept and counts from today
+  const today = evToday(), week = weekOf(today); if (ev.week > week) { ev.week = week; saveEv(); } if (ev.day > today) { ev.day = today; saveEv(); } if (week > ev.week) { if (ev.tokens) { evBack = Math.floor(ev.tokens / EV_BACK); coins(evBack); } ev = { ...evClean(), week }; saveEv(); }
+  if (today > ev.day) { ev.day = today; ev.games = 0; } const w = ev.week; return { id: eventOf(w), ...EVENTS[eventOf(w)], week: w, left: Math.max(1, 7 - daysApart(w, today)), next: EVENTS[eventOf(addDays(w, 7))].name };
+}
+const evCache = {};
+function evShop(E) {   // the same for everyone that week. n: how many of it each
+  return evCache[E.week] ||= (() => { const rnd = seeded('event' + E.week), of = r => [...CLUBBERS.values()].filter(c => c.special === 'In form' && c.r === r), look = CARDS.find(c => c.ev === E.id);
+    const best = E.id === 'toty' ? pickN([...CLUBBERS.values()].filter(c => c.special === 'Team of the Year'), 4, seeded('toty' + E.week)) : pickN(of(3), 1, rnd);
+    return [{ id: 'card', price: 80, n: 2 }, { id: look.id, price: 120, n: 1 }, ...(E.id === 'toty' ? [] : pickN(of(2), 2, rnd).map(c => ({ id: c.id, price: 180, n: 1 }))), ...best.map(c => ({ id: c.id, price: 400, n: 1 }))]; })();
+}
+// The coin store: a mystery card, three players and a look, new every day (from the date). Prices by rarity.
+let store = { day: '', bought: {} }; try { const d = evClean(JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); store = { day: d.day, bought: d.bought }; } catch (e) {}
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+function storeNow() { const today = evToday(); if (store.day > today) { store.day = today; saveStore(); } if (today > store.day) { store = { day: today, bought: {} }; saveStore(); }
+  const rnd = seeded('store' + store.day), ps = [0, 1, 2].map(r => pickN([...CLUBBERS.values()].filter(c => (r ? c.id.startsWith('p:') : c.id.startsWith('b:')) && c.r === r), 1, rnd)[0]), look = pickN(CARDS.filter(c => !c.ev && c.k !== 'mate'), 1, rnd)[0];
+  return [{ id: 'card', price: 200, n: 1 }, { id: look.id, price: [80, 200, 500][look.r], n: 1 }, ...ps.map((c, r) => ({ id: c.id, price: [80, 300, 800][r], n: 1 }))];
+}
 
 // match conditions (M.cond: g ground, t time, s sky, p pitch), picked at random for each match and changeable in the setup.
 // They change the look (3D: sky, lights, pitch colour, rope) and a little of the play: buildDelivery() (swing, seam, bounce,
@@ -3970,7 +4118,7 @@ $('mypFaces').addEventListener('click', e => { const b = e.target.closest('.myp-
 $('mypNum').addEventListener('input', () => { mypForm.num = +$('mypNum').value; });
 $('mypSave').addEventListener('click', () => {
   const m = mypClean({ ...mypForm, name: $('mypName').value, num: +$('mypNum').value || 0 });
-  if (!m) { $('mypMsg').textContent = mypForm.slot < 0 ? 'Your players already fill that team. Pick another team.' : 'Give him a name first.'; $('mypName').focus(); return; }
+  if (!m) { $('mypMsg').textContent = mypForm.slot < 0 ? 'Your players already fill that team. Pick another team.' : 'Give him a name first.'; if (mypForm.slot >= 0) { $('mypName').placeholder = 'Type his name first'; $('mypName').classList.add('need'); } $('mypName').focus(); return; }
   if (!(+$('mypNum').value >= 1 && +$('mypNum').value <= 99)) { $('mypMsg').textContent = 'Pick a shirt number from 1 to 99.'; $('mypNum').focus(); return; }
   if (mypForm.journey) return journeyMade(m);
   if (mypTakenBy(m.team, m.slot) >= 0) { $('mypMsg').textContent = 'One of your players is already in that place. Pick another.'; return; }
@@ -4324,10 +4472,10 @@ function fxConfetti(n = 120, x = null, y = null, d0 = 0, cols0 = null) {   // fr
 }
 // fireworks over the stands: rockets go up from the crowd and burst at the top of the picture
 function fxFireworks(count = 5, teamCol, k = 1, d0 = 0) {   // k: size and brightness; d0: seconds before the first
-  const w = FX.w || W, h = FX.h || H;
+  const w = FX.w || W, h = FX.h || H, mine = teamCol && M?.teams && teamCol === M.teams[0].col && cardOf(xp.on.fire)?.c;   // (your own fireworks card)
   for (let i = 0; i < count; i++) {
     const x = w * rand(0.12, 0.88), y0 = h * rand(0.32, 0.45), y1 = h * rand(0.07, 0.24), T = rand(0.45, 0.6), delay = d0 + i * rand(0.22, 0.4);
-    const cols = i % 2 && teamCol ? [teamCol, '#ffffff', '#ffd36a'] : (i % 3 === 0 ? FX_COLS.gold : i % 3 === 1 ? FX_COLS.teal : FX_COLS.party);
+    const cols = mine ? [mine[i % mine.length], '#ffffff', mine[(i + 1) % mine.length]] : i % 2 && teamCol ? [teamCol, '#ffffff', '#ffd36a'] : (i % 3 === 0 ? FX_COLS.gold : i % 3 === 1 ? FX_COLS.teal : FX_COLS.party);
     fxAdd({ kind: 'rocket', x, y: y0, vx: rand(-20, 20), vy: (y1 - y0) / T, life: T, size: 2.5, col: '#fff3c4', delay,
             onEnd: p => { fxGlow(p.x, p.y, cols[0], 90 * k); fxSparks(p.x, p.y, cols, Math.round(46 * k), rand(260, 360) * k, 120); } });
     sndFirework(delay, 0.8 * k);
@@ -5024,6 +5172,7 @@ function showTiming(dtT, kind, shot, w) {
   else if (kind === 'miss') { txt = 'Missed'; col = 'var(--red)'; }
   else if (kind === 'edge') { txt = dtT < 0 ? 'Early edge' : 'Late edge'; col = 'var(--amber)'; }
   else if (a < 0.03 * w) { txt = 'Perfect'; col = 'var(--teal)'; }
+  else if (a <= 0.1 * w) { txt = 'Good'; col = 'var(--teal)'; }   // inside the green on the bar
   else if (dtT < 0) { txt = 'Early'; col = 'var(--amber)'; }
   else { txt = 'Late'; col = 'var(--amber)'; }
   // the bar spans 2.5 timing windows each way; the green part is the window for a clean hit
@@ -5763,7 +5912,7 @@ function saveMatch(cur = M?.cur) {   // cur: at a break, the innings about to st
   if (!M || M.mode !== 'match' || quiet) return;
   try {
     const t = teamIdx;
-    localStorage.setItem(MATCH_KEY, JSON.stringify({ a: t(M.teams[0]), b: t(M.teams[1]), overs: M.overs, diff: DIFFS.indexOf(M.diff), cur, series: !!M.series, tournamentId: M.tournamentId, fixtureId: M.fixtureId, noBall: nbRule(), cond: M.cond, slowers: M.slowers || 0, slowAt: M.slowAt || [], chal: M.chal || undefined, goals: M.goals || undefined, journey: M.journey ?? undefined, simBat: M.simBat || undefined, lastAsk: M.lastAsk || undefined, handBack: M.handBack || undefined,
+    localStorage.setItem(MATCH_KEY, JSON.stringify({ a: t(M.teams[0]), b: t(M.teams[1]), overs: M.overs, diff: DIFFS.indexOf(M.diff), cur, series: !!M.series, tournamentId: M.tournamentId, fixtureId: M.fixtureId, noBall: nbRule(), cond: M.cond, slowers: M.slowers || 0, slowAt: M.slowAt || [], chal: M.chal || undefined, goals: M.goals || undefined, journey: M.journey ?? undefined, club: M.club ?? undefined, event: M.event, simBat: M.simBat || undefined, lastAsk: M.lastAsk || undefined, handBack: M.handBack || undefined,
       innings: allInnings().map(i => ({ ...i, bat: t(i.bat), bowl: t(i.bowl) })) }));
   } catch (e) {}
   renderMatchLine();
@@ -5781,12 +5930,9 @@ function renderMatchLine() {
   const el = $('goResume'); if (!el) return;
   const d = loadMatch(), quick = $('goQuick');
   el.hidden = !d;
-  quick.className = d ? 'level' : 'menu-primary';
-  quick.querySelector('.go').hidden = !!d;
-  const primary = d ? el : quick;
-  if (primary.parentElement.firstElementChild !== primary) primary.parentElement.prepend(primary);
+  quick.classList.toggle('big', !d);
   if (d) { const i = d.innings[d.cur];
-    $('resumeLine').textContent = (d.journey != null ? 'Journey · ' : '') + teamAt(d.a).short + ' v ' + teamAt(d.b).short + ' · ' + (d.overs === 20 ? 'T20' : d.overs === 50 ? 'ODI' : d.overs + ' overs') +
+    $('resumeLine').textContent = (d.journey != null ? 'Journey · ' : d.club != null ? 'My Club · ' : EVENTS[d.event] ? EVENTS[d.event].name + ' · ' : '') + teamAt(d.a).short + ' v ' + teamAt(d.b).short + ' · ' + (d.overs === 20 ? 'T20' : d.overs === 50 ? 'ODI' : d.overs + ' overs') +
       ' · ' + teamAt(i.bat).short + ' ' + i.runs + '/' + i.wkts + (i.superOver ? ' in the Super Over' : ' after ' + ovWords(i.balls)) + (i.target ? ', chasing ' + i.target : ''); }
 }
 function resumeMatch() {
@@ -5795,7 +5941,8 @@ function resumeMatch() {
   M = { mode: 'match', overs: d.overs, diff: DIFFS[d.diff] || DIFFS[1], teams: [teamAt(d.a), teamAt(d.b)], cur: d.cur, autoplay: null,
         autoBowl: setup.autoBowl !== false, watchFast: false, series: d.series && series && !seriesState(series).done ? series : null,
         innings: all.slice(0, 2), so: all.slice(2),
-        tournamentId: d.tournamentId===tournament?.id?d.tournamentId:undefined, fixtureId:d.fixtureId, noBall: d.noBall || 0, cond: d.cond || null, slowers: d.slowers || 0, slowAt: d.slowAt || [], goals: goalsOk(d.goals), journey: JSTAGES[jStageOf(d.journey)]?.sides[d.journey % 10] ? d.journey : undefined, simBat: !!d.simBat };
+        tournamentId: d.tournamentId===tournament?.id?d.tournamentId:undefined, fixtureId:d.fixtureId, noBall: d.noBall || 0, cond: d.cond || null, slowers: d.slowers || 0, slowAt: d.slowAt || [], goals: goalsOk(d.goals), journey: JSTAGES[jStageOf(d.journey)]?.sides[d.journey % 10] ? d.journey : undefined, club: d.a === C0 && clubOpp(d.club) ? d.club : undefined, event: EVENTS[d.event] ? d.event : undefined, simBat: !!d.simBat };
+  if (M.journey != null) M.noPay = jNoPay(M.journey);
   if (d.handBack) { M.handBack = M.lastOver = true; M.autoBowl = false; }   // closed while bowling the last over himself
   if (d.chal) { M.chal = d.chal; if (d.chal.role === 'chase') { const T0 = chalTeam(d.chal.d.a, d.chal.d.na); M.teams[1] = T0; for (const i of M.innings) { if (i.bat === TEAMS[d.chal.d.a]) i.bat = T0; if (i.bowl === TEAMS[d.chal.d.a]) i.bowl = T0; } } }
   if (d.lastAsk) { commentary.reset(); inn = allInnings()[M.cur]; setPace(); paused = false; return lastOverAsk(); }   // closed on the LAST OVER screen: ask again
@@ -6457,11 +6604,11 @@ function endMatch() {
   $('trophy').hidden = true; $('trophy').classList.remove('cup'); $('endTitle').classList.remove('champ-title');
   recordTournamentMatch(winner);
   renderEndOptions();
-  goalClear(); journeyEnd(winner === you); endDay(); goalList('endGoal', 'end');   // (again: the purse has changed)
-  const news = M.journey != null ? [] : recordStats(winner);   // (street sides stay out of the records)
+  goalClear(); journeyEnd(winner === you); clubEnd(!winner ? 1 : winner === you ? 3 : 0); evEnd(!winner ? .75 : winner === you ? 1 : .5); endDay(); xpEnd(!winner ? .75 : winner === you ? 1 : .5); goalList('endGoal', 'end');   // (again: the purse has changed)
+  const news = offBook() ? [] : recordStats(winner);   // (street sides stay out of the records)
   const fmt = M.overs === 20 ? 'T20' : M.overs === 50 ? 'ODI' : M.overs + '-over';   // records are kept per match length
   if (news.length) $('endSub').textContent += ' ' + (news.length > 1 ? 'New ' + fmt + ' records' : 'New ' + fmt + ' record') + ': ' + news.join(', ') + '.';
-  if (M.journey == null) saveRecord(winner === you);
+  if (!offBook()) saveRecord(winner === you);
   clearMatch();
   showScreen('end');
 }
@@ -6838,7 +6985,7 @@ function endChase() {
   if (res === 'won' && !quiet) buzz('win');
   renderLevels();
   $('dailyShare').hidden = !level.daily; $('dailyShare').textContent = 'Share result'; $('dailyShare').classList.toggle('ghost', res !== 'won');
-  $('endJourney').hidden = true; $('endGoal').hidden = true; endDay();
+  $('endJourney').hidden = true; $('endGoal').hidden = true; endDay(); xpEnd(0);
   $('chaseBar').hidden = res === 'won'; $('end').classList.toggle('retry', res !== 'won');
   if (res !== 'won') {
     const pct = r => Math.min(99, Math.floor(r / i.target * 100)), mark = $('chaseBar').querySelector('em'), beat = i.runs > before.runs;
@@ -7128,7 +7275,7 @@ function renderTabs(tabsId, cardId, sel) {
 }
 
 // ----------------------------------------------------------------------- screens
-const SCREENS = ['journey', 'goals', 'lastover', 'howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
+const SCREENS = ['xp', 'event', 'store', 'club', 'journey', 'goals', 'lastover', 'howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
 function showScreen(id) { if (id !== 'end') { $('winningBall').hidden = true; $('chaseBar').hidden = true; $('dailyShare').hidden = true; $('end').classList.remove('retry'); }
   // a screen opens at its top (it kept the old scroll: Resume and Back were off screen; breaker playtest, 22 December 2026)
   if (id && $(id)?.hidden) $(id).scrollTop = 0;
@@ -7152,7 +7299,7 @@ function toMenu() {
   hideBanner(); $('delivery').classList.remove('show'); $('timing').classList.remove('show');
   $('batpad').hidden = false; $('bowlpad').hidden = true;
   newFielders();
-  renderRecord(); renderSeriesLine(); renderTournamentLine(); renderJourneyLine();
+  renderRecord(); renderSeriesLine(); renderTournamentLine(); renderJourneyLine(); renderXpLine(); renderClubLine(); renderHome();
   showScreen('menu');
 }
 
@@ -7516,6 +7663,8 @@ function renderEndOptions() {
   if(M?.tournamentId)$('again').textContent='Tournament table';
   $('endRematch').textContent = 'Rematch (standalone)';
   if (M?.journey != null) { $('again').textContent = 'Back to Journey'; $('endRematch').hidden = false; $('endRematch').textContent = 'Play again'; }
+  if (M?.club != null) { $('again').textContent = 'Back to My Club'; $('endRematch').hidden = false; $('endRematch').textContent = 'Next match'; }
+  if (M?.event) { $('again').textContent = 'Back to the event'; $('endRematch').hidden = false; $('endRematch').textContent = 'Play again'; }
 }
 // Three goals a match, met with your own bat (owner, 31 December 2026): bronze, silver, gold, worth coins in Journey (goalPay()). Shown on a board before the
 // match (goalsBoard()), ticked off as they happen (goalToast(), the three pips by the over), and paid at once into COIN_KEY, for the
@@ -7567,9 +7716,9 @@ function pickGoals() {   // three from 10 overs up, one of each tier; two in 2 a
   });
   s.last = used; s.deal = { k, g: M.goals }; saveGoals(s);
 }
-const goalPay = () => M?.journey != null;   // coins for goals in Journey only (owner, same day: normal matches gave far too many); elsewhere they are for the fun of it
+const goalPay = () => M?.journey != null && !M.noPay;   // coins for goals in Journey only (owner, same day: normal matches gave far too many); elsewhere they are for the fun of it
 const goalCoins = gs => !goalPay() ? 0 : gs.reduce((t, g) => t + (g.done && !g.paid ? TIERS[g.tier].coins : 0), 0) + (gs.every(g => g.done) && !gs.every(g => g.paid) ? goalBonus(gs) : 0);
-const sameGoals = m => m && m.goals && phase !== 'over' ? m.goals.map(g => ({ ...g, c: 0, done: false, paid: g.done || g.paid || undefined })) : undefined;   // a match started again: the same goals, each paid once
+const sameGoals = m => m && m.goals && phase !== 'over' ? m.goals.map(g => ({ ...g, c: 0, done: false })) : undefined;   // a match started again: the same goals, from the start
 function goalCards(gs, mode) {   // mode: 'new' before the match, 'live' during it, 'end' after
   return gs.map((g, k) => '<div class="gcard t' + g.tier + (g.done ? ' done' : mode === 'end' ? ' missed' : '') + '" style="--k:' + k + '"><div class="gbadge"><b>' + (g.done ? '✓' : GOALS[g.id].ic(g.n)) + '</b></div>' +
     '<div class="gtext"><small>' + TIERS[g.tier].name + '</small><p>' + esc(goalText(g)) + '</p>' +
@@ -7588,18 +7737,19 @@ function goalPips() {
 function goalsBoard(then, sub = '') {   // before the match
   pickGoals(); if (!M.goals) return then();
   $('goalsCards').innerHTML = goalCards(M.goals, 'new'); $('goalsCoins').textContent = coins(); $('goalsCoins').parentElement.hidden = $('goalsAll').hidden = !goalPay(); $('goalsBonus').textContent = '+' + goalBonus(M.goals); $('goalsGo').onclick = () => { audio(); then(); };
+  $('goalsPay').textContent = goalPay() ? '' : M.noPay ? ' You already have today\'s coins from replays.' : M.event ? ' 5 tokens for each.' : ' Each one gives extra XP.';
   $('goalsVs').textContent = sub; $('goalsVs').hidden = !sub; showScreen('goals'); sndWhoosh(.6);
 }
 let goalQ = [], goalUntil = 0;
 function goalBall(o) {   // after recordBall: did it count?
   const gs = M.goals; if (!gs || !inn.userBats || inn.superOver || o.out || o.wide || !ball?.play || !ball.decision?.you) return;
-  const before = goalCoins(gs), fresh = [];
+  const fresh = [];
   for (const g of gs) { if (g.done) continue;
     const G1 = GOALS[g.id], hit = G1.hit(o, ball, inn, inn.cards[ball.goalBat]);
     if (G1.sum) g.c = Math.max(g.c, hit); else if (hit) g.c++;
     if (g.c >= g.n) { g.done = true; fresh.push(g); } }
   if (!fresh.length || quiet) return;
-  const s = loadGoals(); s.done += fresh.length; saveGoals(s); coins(goalCoins(gs) - before);
+  const s = loadGoals(); s.done += fresh.length; saveGoals(s);
   if (!M.autoplay) { goalQ.push(...fresh.map(g => ({ g, all: false }))); if (gs.every(g => g.done)) goalQ.push({ all: true }); }
 }
 function goalStep() {   // one at a time, once the shot's own banner and the batter's card have had their moment
@@ -7623,7 +7773,7 @@ const jOpen = (st, k) => !k || jPart(st).done || (k === JSTAGES[st].final ? jRea
 const JSKILLS = [['bat', 'Timing', 'more time to hit'], ['pow', 'Power', 'hits go further'], ['bowl', 'Bowling', 'harder to hit']];
 const trainCost = v => v < 60 ? 40 + 20 * Math.max(0, Math.floor((v - 45) / 3)) : 140 + 20 * Math.floor((v - 60) / 2);
 const skillStart = 45, trainStep = v => Math.min(v < 60 ? 3 : 2, jCap() - v);
-function renderJourneyLine() { const el = $('journeyLine'); if (el) el.textContent = !journey ? 'Start on the street. Play for your country.' : journey.name + ' · ' + (jPart(jLast()).done ? JSTAGES[jLast()].cup + ' winner' : JSTAGES[jLast()].name + ' · ' + jTotal(jLast()) + ' ★'); }
+function renderJourneyLine() { const el = $('journeyLine'); if (el) el.textContent = !journey ? 'From the street to your country' : journey.name + ' · ' + (jPart(jLast()).done ? JSTAGES[jLast()].cup + ' winner' : JSTAGES[jLast()].name + ' · ' + jTotal(jLast()) + ' ★'); }
 function showJourney() {
   if (!journey) return journeyNew();
   if (M) { hl = null; toMenu(); }
@@ -7632,7 +7782,7 @@ function showJourney() {
   $('jTabs').innerHTML = JSTAGES.map((x, i) => '<button type="button" data-st="' + i + '"' + (i > jLast() ? ' disabled' : '') + ' aria-pressed="' + (i === st) + '">' + esc(x.name) + (i > jLast() ? ' <em aria-hidden="true">🔒</em>' : jPart(i).done ? ' ✓' : '') + '</button>').join('');
   $('jCoins').textContent = purse; $('jStage').textContent = jYou(st).name; $('jStars').innerHTML = '<b>' + n + '</b> / ' + S.stars + ' ★';
   $('journey').querySelector('.jbar i').style.width = Math.min(100, 100 * n / S.stars) + '%';
-  $('jNote').textContent = part.done ? (st < jLast() ? 'Stage complete! You can still play here for stars and coins.' : S.cup + ' won! ' + JSOON + ' is next, and it is still being built. You can keep playing here for stars and coins.')
+  $('jNote').textContent = part.done ? (st < jLast() ? 'Stage complete! You can still play here: the first ' + J_AGAIN + ' matches a day pay coins.' : S.cup + ' won! ' + JSOON + ' is next, and it is still being built. You can keep playing: the first ' + J_AGAIN + ' matches a day here pay coins.')
     : final ? 'You play for a club now: ' + S.overs + ' overs a side. Get ' + S.stars + ' stars, with at least one off every club, then win the ' + S.cup + ' final.'
     : 'Start on the street, end up playing for your country. A star for a win and one for each goal: get ' + S.stars + ', with at least one off every team, to move up.';
   const at = jStageOf(going) === st ? going % 10 : S.sides.findIndex((x, k) => jOpen(st, k) && (k === final ? !part.done : !part.stars[k]));
@@ -7647,7 +7797,7 @@ function showJourney() {
       '<button type="button" class="jtrain" data-s="' + id + '"' + (full || !can ? ' disabled' : '') + ' aria-label="' + (full ? name + ' is at the most for this stage' : 'Train ' + name + ', ' + cost + ' coins') + '">' + (full ? 'MAX' : '+' + trainStep(v) + '<span class="gcoin"><i></i>' + cost + '</span>') + '</button></div>'; }).join('');
   const sk = loadStreak(), today = dayKey(), c = streakNow(sk, today), played = sk.last === today, done = c.n ? (c.n - 1) % 7 + 1 : 0, shown = played || done < 7 ? done : 0;
   $('jDays').innerHTML = DAY_COINS.map((v, k) => '<div class="jday' + (k < shown ? ' on' : k === shown && !played ? ' now' : '') + '"><small>Day ' + (k + 1) + '</small><b>' + (k < shown ? '✓' : v) + '</b></div>').join('');
-  $('jDayNote').textContent = (played ? 'Today is done. Come back tomorrow.' : 'Finish any match or challenge today for ' + DAY_COINS[shown] + ' coins.') + (sk.gold ? ' You have the gold bat sticker.' : ' Day 7 also gives a gold bat sticker.') + (sk.miss && daysApart(sk.miss, today) < 7 && c.n ? ' You have used this week\'s missed day.' : ' You can miss one day a week.');
+  $('jDayNote').textContent = (played ? 'Today is done. Come back tomorrow.' : 'Finish any match or challenge today for ' + DAY_COINS[shown] + ' coins.') + (sk.gold ? ' Day 7 also gives a mystery card.' : ' Day 7 also gives a mystery card and a gold bat sticker.') + (sk.miss && daysApart(sk.miss, today) < 7 && c.n ? ' You have used this week\'s missed day.' : ' You can miss one day a week.');
   showScreen('journey');
 }
 // The same editor as My players (photo, 3D look, every face), without the team and rating parts.
@@ -7663,30 +7813,34 @@ function journeyMade(m) {   // from the editor: the look is new, his progress st
   renderJourneyLine(); showJourney();
 }
 const jFace = () => { $('jFace').innerHTML = mypThumb(journey); };
+// Replaying a side you have three stars off, or a finished stage, pays coins for the first J_AGAIN matches a day (tester, 31 December 2026: the
+// easiest street side paid 172 coins a match, for ever). New stars always pay.
+const J_AGAIN = 3, jAgain = m => { const p = jPart(jStageOf(m)); return p.done || p.stars[m % 10] >= 3; }, jNoPay = m => jAgain(m) && journey.rday === dayKey() && journey.rn >= J_AGAIN;
 function journeyPlay(m, gs) {   // m: stage * 10 + side. Straight to the match: no toss
   const st = jStageOf(m), k = m % 10, S = JSTAGES[st], fin = k === S.final;
   keepSaved(() => {
-    clearMatch(); jPlace(); commentary.reset();
+    clearMatch(); xp.side = xp.mates.slice(); saveXp(); jPlace(); commentary.reset();
     M = { mode: 'match', overs: S.overs, diff: DIFFS[S.sides[k][5]], teams: [jYou(st), jOpp(m)], innings: [], cur: 0, autoplay: null, autoBowl: setup.autoBowl !== false, watchFast: false, series: null, noBall: setup.noBall,
           cond: st ? { g: fin ? 1 : [1, 0, 2][k % 3], t: fin ? 2 : k % 2, s: k === 2 ? 1 : 0, p: fin ? 0 : (k + 1) % 3 } : { g: 0, t: k % 2 ? 1 : 0, s: 0, p: k % 3 }, journey: m, goals: gs };
-    jView = st;
+    M.noPay = jNoPay(m); jView = st;
     ball = null; RP = null; MIR = 1; resetCoin(); const batFirst = Math.random() < .5;
     goalsBoard(() => beginMatch(batFirst), (fin ? S.cup + ' final · ' : '') + jOpp(m).name + ' · ' + (batFirst ? 'you bat first' : 'you bowl first'));
   });
 }
 function journeyEnd(won) {   // stars and pay for a finished match
   const el = $('endJourney'); el.hidden = M.journey == null; if (M.journey == null || !journey) return;
+  const purse = goalCoins(M.goals || []); if (purse) coins(purse);   // goals pay here, not when met: quitting and starting again dealt new paying goals
   if (M.simBat) { el.innerHTML = '<div class="jend"><div><b>No stars</b><small>The computer batted for you. Play it yourself to earn them.</small></div></div>'; return; }
   const j = journey, st = jStageOf(M.journey), k = M.journey % 10, S = JSTAGES[st], part = jPart(st), cup = k === S.final, stars = (won ? 1 : 0) + (M.goals || []).filter(g => g.done).length, old = part.stars[k] || 0, me = M.innings.find(i => i.userBats)?.cards[0];
-  j.played++; if (won) { j.won++; coins(S.win); } if (me) j.best = Math.max(j.best, me.runs);
+  j.played++; const pay = won && !M.noPay ? S.win : 0; if (won) j.won++; if (pay) coins(pay); if (jAgain(M.journey)) { const d = dayKey(); if (j.rday !== d) { j.rday = d; j.rn = 0; } j.rn++; } if (me) j.best = Math.max(j.best, me.runs);
   const was = jReady(st); if (!cup && stars > old) part.stars[k] = stars;
   const canTrain = JSKILLS.some(([id]) => j[id] < jCap() && coins() >= trainCost(j[id]));
   const fin = !part.done && (S.final ? cup && won : jReady(st)), ready = S.final && !part.done && !was && jReady(st);
   if (fin) { part.done = true; coins(S.prize); if (JSTAGES[st + 1] && j.more.length === st) { j.more.push({ stars: {}, done: false }); jView = st + 1; } }
-  saveJourney(); renderJourneyLine();
+  saveJourney(); stageCards(); renderJourneyLine();
   const up = fin && JSTAGES[st + 1], head = fin ? (cup ? S.cup + ' winners!' : S.name + ' complete!') : cup ? (won ? 'Won the final again' : 'Not this time. Play the final again any time.') : ready ? 'You are in the ' + S.cup + ' final!' : stars > old ? (old ? 'New best against ' : 'Stars won against ') + esc(M.teams[1].name) : stars ? 'Your best here is ' + old + ' ★' : 'No stars this time';
   el.innerHTML = '<div class="jend">' + (cup ? '<span class="jcup' + (won ? ' on' : '') + '">🏆</span>' : starRow(stars)) + '<div><b>' + head + '</b><small>' + (cup ? '' : jTotal(st) + ' of ' + S.stars + ' ★') +
-    ((won ? ' · Win +' + S.win : '') + (fin ? ' · Stage +' + S.prize : '')).slice(cup ? 3 : 0) + (up ? '<br>' + jYou(st + 1).name + ' want you. Skills can now reach ' + up.cap + '.' : !won && canTrain ? '<br>You have coins to train him.' : '') + '</small></div></div>';
+    ((pay ? ' · Win +' + pay : M.noPay ? ' · No more coins from replays today' : '') + (fin ? ' · Stage +' + S.prize : '')).slice(cup ? 3 : 0) + (up ? '<br>' + jYou(st + 1).name + ' want you. Skills can now reach ' + up.cap + '.' : !won && canTrain ? '<br>You have coins to train him.' : '') + '</small></div></div>';
   if (fin) { $('endTitle').textContent = cup ? 'CHAMPIONS' : S.name.toUpperCase() + ' COMPLETE'; $('endTitle').className = 'result win'; $('endSub').textContent += up ? ' ' + up.name + ' is open.' : ' ' + JSOON + ' is still being built.'; }
   if (fin && cup) { if (!quiet) celebrateCup(); return; }
   if (fin && !quiet) { confettiRain(); sndStinger('win'); }
@@ -7694,7 +7848,7 @@ function journeyEnd(won) {   // stars and pay for a finished match
 function endDay() { const p = quiet || M?.simBat ? null : playedToday(), el = $('endDay'); el.hidden = !p; if (p) el.innerHTML = '🔥 Daily streak: day ' + p.n + ' <b>+' + p.pay + ' coins</b>' + (p.gold ? ' and a gold bat sticker for your Journey player' : ''); }
 // A copy of the career as a small file: only these keys, each checked when it is loaded back.
 async function journeySave() {
-  const text = JSON.stringify({ app: 'stumpflare-journey', v: 1, journey, coins: coins(), streak: loadStreak(), goals: loadGoals() }), name = 'stumpflare-journey-' + dayKey() + '.json';
+  const text = JSON.stringify({ app: 'stumpflare-journey', v: 1, journey, coins: coins(), streak: loadStreak(), goals: loadGoals(), xp, club, ev }), name = 'stumpflare-journey-' + dayKey() + '.json';
   const file = new File([text], name, { type: 'application/json' });
   if (touch && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); $('jMsg').textContent = 'Copy saved or sent.'; return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -7703,13 +7857,282 @@ async function journeySave() {
 function journeyRead(text) {
   let d = null; try { d = JSON.parse(text); } catch (e) {}
   const j = d?.app === 'stumpflare-journey' ? jClean(d.journey) : null; if (!j) { $('jMsg').textContent = $('mypMsg').textContent = "That file isn't a Stumpflare Journey copy."; return; }
-  ask('Load this Journey?', j.name + ' will replace ' + (journey ? journey.name : 'this Journey') + ', with the copy\'s coins and streak.' + (loadMatch()?.journey != null ? ' Your unfinished Journey match will be lost.' : ''), 'Load', () => {
-    if (loadMatch()?.journey != null) clearMatch();
+  const lost = () => { const m = loadMatch(); return m && (m.journey != null || d.xp && (m.club != null || m.event)); };
+  ask('Load this Journey?', j.name + ' will replace ' + (journey ? journey.name : 'this Journey') + '.' + (d.xp ? ' Your coins, streak, XP, cards' + (club ? ', club (' + club.name + ')' : '') + ' and event tokens will be replaced too, with those in the copy.' : ' Your coins and streak will be replaced too.') + (lost() ? ' Your unfinished match will be lost.' : ''), 'Load', () => {
+    if (lost()) clearMatch();
     try { localStorage.setItem(COIN_KEY, Math.round(clamp(+d.coins || 0, 0, 1e6))); localStorage.setItem(STREAK_KEY, JSON.stringify(d.streak || {})); localStorage.setItem(STREAK_KEY, JSON.stringify(loadStreak()));
       saveGoals({ done: Math.max(0, d.goals?.done | 0), last: (Array.isArray(d.goals?.last) ? d.goals.last : []).filter(id => typeof id === 'string' && GOALS[id]).slice(0, 3) }); } catch (e) {}
-    journey = j; jView = null; saveJourney(); renderJourneyLine(); showJourney(); $('jMsg').textContent = 'Loaded.';
+    if (d.xp) { xp = xpClean(d.xp); saveXp(); } journey = j; jView = null; saveJourney(); if (d.xp) { clubSet(d.club); saveClub(); ev = evClean(d.ev); saveEv(); }   // a copy is one moment: never its cards with another club
+     renderJourneyLine(); renderXpLine(); showJourney(); $('jMsg').textContent = 'Loaded.';
   });
 }
+// ---- XP screen: level, cards to open, everything you can collect
+const xpWord = n => n.toLocaleString('en') + ' XP';
+function renderXpLine() { const L = xpLevel(xp.total), el = $('goXp'); if (!el) return;
+  el.innerHTML = '<span><b>Level ' + L.n + '</b><span class="jbar"><i style="width:' + 100 * L.left / L.need + '%"></i></span></span>' + (xp.cards ? '<em>' + plural(xp.cards, 'card') + '</em>' : ''); el.setAttribute('aria-label', 'Level ' + L.n + ', XP and cards' + (xp.cards ? ', ' + xp.cards + ' to open' : '')); el.classList.toggle('has', !!xp.cards); }
+function xpPay(k) {   // k: 1 won, .75 tied, .5 lost
+  let v = (XP_PAY[M.overs] || 100) * k; const base = v;
+  v += base * .1 * (M.goals || []).filter(g => g.done).length + (M.diff === DIFFS[2] ? base * .2 : 0);
+  if (k === 1 && (M.series && seriesState(M.series).done && seriesState(M.series).won || M.tournamentId && isFinalFixture())) v += base;   // a series or a cup won
+  return 5 * Math.round(v * (xp.games > XP_FULL ? .5 : 1) / 5);
+}
+function xpEnd(k) {   // on the end screen: XP for a normal match, and any cards just earned
+  const el = $('endXp'); el.hidden = true; if (quiet) return; let got = 0, up = 0;
+  if (k && M.journey == null && !M.event && !M.simBat) {
+    const today = dayKey(); if (xp.day !== today) { xp.day = today; xp.games = 0; } xp.games++;
+    const was = xpLevel(xp.total).n; got = xpPay(k); xp.total += got; up = xpLevel(xp.total).n - was; if (up) addCard(up);
+    if (M.goals && M.goals.every(g => g.done) && xp.goalDay !== today) { xp.goalDay = today; addCard(); }
+    saveXp();
+  }
+  const n = newCards; newCards = 0; if (!got && !n) { if (k && M.simBat && !offBook()) { el.hidden = false; el.innerHTML = '<div><b>No XP</b><small>The computer batted for you.</small></div>'; } return; } const L = xpLevel(xp.total);
+  el.hidden = false; el.innerHTML = '<div>' + (got ? '<b>+' + xpWord(got) + '</b><small>' + (up ? 'Level ' + L.n + '!' : 'Level ' + L.n) + (xp.games > XP_FULL ? ' · half after five matches a day' : '') + '</small><span class="jbar"><i style="width:' + 100 * L.left / L.need + '%"></i></span>' : '<b>' + (n > 1 ? n + ' mystery cards!' : 'A mystery card!') + '</b>') + '</div>' +
+    (xp.cards ? '<button type="button" class="btn" id="endOpen">Open ' + plural(xp.cards, 'card') + '</button>' : ''); renderXpLine();
+}
+const artId = c => 'art-' + c.id, artStops = c => c.c.map((v, i) => '<stop offset="' + i / (c.c.length - 1) + '" stop-color="' + v + '"/>').join('');
+function cardArt(c) {
+  if (c.k === 'player') return clubArt(c.id);
+  if (c.k === 'mate') return '<span class="cface">' + mypThumb({ name: c.name, face: c.face[0], tone: c.face[1] }) + '</span>';
+  const g = '<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="' + artId(c) + '" x1="0" y1="0" x2="0" y2="1">' + artStops(c) + '</linearGradient></defs>', u = 'url(#' + artId(c) + ')';
+  if (c.k === 'bat') return g + '<g transform="rotate(28 40 40)"><rect x="37" y="2" width="6" height="26" rx="3" fill="#232b38"/><path d="M31 34 Q31 26 37 26 H43 Q49 26 49 34 V72 Q49 78 40 78 Q31 78 31 72Z" fill="#e6c893"/><rect x="33.500" y="34" width="13" height="30" rx="2" fill="' + u + '"/></g></svg>';
+  if (c.k === 'glove') return g + '<g fill="' + u + '" stroke="#0004"><rect x="20" y="12" width="9" height="30" rx="4.500"/><rect x="30" y="7" width="9" height="34" rx="4.500"/><rect x="40" y="8" width="9" height="33" rx="4.500"/><rect x="50" y="14" width="9" height="28" rx="4.500"/><path d="M20 38 H59 V56 Q59 60 54 60 H26 Q20 60 20 54Z"/><rect x="9" y="33" width="10" height="23" rx="5" transform="rotate(-24 14 44)"/></g><rect x="22" y="62" width="35" height="12" rx="3" fill="#f4f6fa"/><rect x="22" y="66" width="35" height="4" fill="' + u + '"/></svg>';
+  return '<svg viewBox="0 0 80 80" aria-hidden="true">' + Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, q = i % 2 ? 22 : 33, col = c.c[i % c.c.length]; return '<line x1="' + (40 + 9 * Math.cos(a)).toFixed(1) + '" y1="' + (40 + 9 * Math.sin(a)).toFixed(1) + '" x2="' + (40 + q * Math.cos(a)).toFixed(1) + '" y2="' + (40 + q * Math.sin(a)).toFixed(1) + '" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>'; }).join('') + '</svg>';
+}
+const cardWhat = c => ({ bat: 'Bat sticker', glove: 'Batting gloves', fire: 'Six fireworks' })[c.k] || c.what;
+const cardOn = c => c.k === 'mate' ? xp.mates.includes(c.id) : xp.on[c.k] === c.id;
+function wearCard(id) {   // tap to use, tap again to stop. Three team-mates at most: the newest takes the oldest's place
+  const c = cardOf(id); if (!c || !xp.has.includes(id)) return;
+  if (c.k === 'mate') { xp.mates = cardOn(c) ? xp.mates.filter(x => x !== id) : [...xp.mates, id].slice(-MATES_MAX); }
+  else if (cardOn(c)) delete xp.on[c.k]; else xp.on[c.k] = id;
+  saveXp();
+}
+// With a club, seven cards in ten are players and one in a hundred is elite (CLUB_ODDS); the free first three are all players, the last one silver or better
+const CLUB_ODDS = [70, 24, 5, 1];
+function drawPlayer() {   // null: this card is a look or a team-mate after all
+  let x = Math.random() * 100, r = 0; while (r < 3 && x >= CLUB_ODDS[r]) x -= CLUB_ODDS[r++];
+  if (club.gift) { if (club.gift === 1 && !r) r = 1; club.gift--; } else if (r < 3 && Math.random() >= CLUB_SHARE) return null;
+  return givePlayer(r);
+}
+function givePlayer(r, legend) {
+  const from = [...CLUBBERS.values()].filter(c => c.r === r && !c.special && !c.id.startsWith('s:') && (!legend || c.id.startsWith('l:'))), c = from[Math.random() * from.length | 0], n = club.own[c.id] = (club.own[c.id] || 0) + 1, full = n > CLUB_UP + 1;
+  xp.cards--; if (full) { club.own[c.id] = CLUB_UP + 1; coins([10, 20, 40, 100][r]); } if (!club.played) club.xi = clubBest('me'); saveXp(); saveClub(); return { c, dup: n > 1, full };   // before the first match the best eleven is picked for you
+}
+function drawCard() {   // rarity first (CARD_ODDS), then one you don't have; a repeat only when you own all of that rarity
+  if (!xp.cards) return null; if (club) { const x = drawPlayer(); if (x) return x; }
+  const pool = CARDS.filter(c => !c.ev && (c.k !== 'mate' || journey));
+  let x = Math.random() * 100, r = 0; while (r < 2 && x >= CARD_ODDS[r]) x -= CARD_ODDS[r++];
+  const all = pool.filter(c => c.r === r), fresh = all.filter(c => !xp.has.includes(c.id)), from = fresh.length ? fresh : all, c = from[Math.random() * from.length | 0], dup = !fresh.length;
+  xp.cards--; if (dup) coins(CARD_DUP[r]); else { xp.has.push(c.id); if (c.k === 'mate' ? xp.mates.length < MATES_MAX : !xp.on[c.k]) wearCard(c.id); }   // the first of a kind goes straight on
+  saveXp(); return { c, dup };
+}
+let xpFrom = 'menu', xpShown = null;
+function renderXp() {
+  const L = xpLevel(xp.total), n = xp.cards, x = xpShown;
+  $('xpTotal').textContent = 'Level ' + L.n; $('xp').querySelector('.jbar i').style.width = 100 * L.left / L.need + '%';
+  $('xpNext').textContent = xpWord(xp.total) + ' · ' + (L.need - L.left) + ' more for level ' + (L.n + 1) + ' and a card';
+  $('xpCard').className = (x ? 'flip r' + cardKind(x.c) : '') + (n || x ? '' : ' none'); $('xpCard').disabled = !n || !!x; $('xpCard').setAttribute('aria-label', x ? x.c.name : 'Open a mystery card');
+  if (x) $('xpCard').querySelector('.ffront').innerHTML = cardArt(x.c) + '<b>' + esc(x.c.name) + '</b><small>' + RARITY[cardKind(x.c)] + '</small>';
+  $('xpHead').textContent = x ? x.c.name : n ? plural(n, 'mystery card') : 'No cards to open';
+  $('xpSay').textContent = x && x.c.k === 'player' ? (x.c.special ? x.c.special + '. ' : '') + clubRole(x.c.id) + (x.c.from ? ', ' + x.c.from.name : '') + '. ' + (x.full ? 'He is already as good as he gets: +' + [10, 20, 40, 100][x.c.r] + ' coins.' : x.dup ? 'You have him already, so he gets better.' : club.xi.includes(x.c.id) ? 'He is in your team.' : 'He joins your club.') : x ? (x.dup ? 'You already have every ' + RARITY[x.c.r].toLowerCase() + ' card. +' + CARD_DUP[x.c.r] + ' coins.' : cardWhat(x.c) + (x.c.k === 'mate' ? cardOn(x.c) ? ', in your Journey side from the next match.' : ' for your Journey side.' : cardOn(x.c) ? ', on from your next ball.' : '. Tap it below to use it.')) : n ? 'Tap the card to open it.' : 'XP comes from normal matches and My Club.';
+  $('xpOpen').hidden = !n; $('xpOpen').textContent = x ? 'Open next (' + n + ')' : 'Open';
+  $('xpClub').hidden = !club; $('xpClub').textContent = 'My Club: pick your team ›';
+  $('xpOdds').textContent = club ? 'Seven cards in ten are players for My Club. Each card is Bronze 70%, Silver 24%, Gold 5%, Elite 1%. A player you already have gets 1 better, up to 5.' : 'Each card is Bronze 60%, Silver 30%, Gold 10%. Start My Club and cards bring players too.';
+  $('xpSets').innerHTML = Object.entries(KINDS).map(([k, name]) => { const l = CARDS.filter(c => c.k === k), have = l.filter(c => xp.has.includes(c.id)).length;
+    return '<section><h3>' + name + ' <small>' + have + ' / ' + l.length + (k === 'mate' ? journey ? ' · up to ' + MATES_MAX + ' in your Journey side' : ' · found once you start Journey' : '') + '</small></h3><div class="fset">' + l.map(c => { const own = xp.has.includes(c.id), on = own && cardOn(c);
+      return own ? '<button type="button" class="fitem r' + c.r + '" data-id="' + c.id + '" aria-pressed="' + on + '">' + cardArt(c) + '<b>' + esc(c.name) + '</b><small>' + (on ? k === 'mate' ? '✓ In the side' : '✓ In use' : k === 'mate' ? c.what : 'Tap to use') + '</small></button>'
+        : '<div class="fitem shut r' + c.r + '"><span class="fq">?</span><b>' + RARITY[c.r] + '</b></div>'; }).join('') + '</div></section>'; }).join('');
+}
+let xpKeep = [];
+function openXp() { const id = SCREENS.find(x => !$(x).hidden) || 'menu'; if (id !== 'xp') xpFrom = id; xpShown = null;
+  xpKeep = ['winningBall', 'chaseBar', 'dailyShare'].map(x => [x, $(x).hidden]); const retry = $('end').classList.contains('retry'); renderXp(); showScreen('xp'); xpKeep.push(retry); }
+function xpClose() { renderHome(); if (xpFrom === 'club') return showClub(); if (xpFrom === 'event') return showEvent(); if (xpFrom === 'store') return showStore(); showScreen(xpFrom); renderXpLine();
+  if (xpFrom === 'end') { const k = xpKeep, b = $('endOpen'); k.slice(0, 3).forEach(([x, h]) => { $(x).hidden = h; }); $('end').classList.toggle('retry', k[3]); if (b) { b.hidden = !xp.cards; b.textContent = 'Open ' + plural(xp.cards, 'card'); } } }
+function xpFlip() { if (!xp.cards) return; audio(); xpShown = null; renderXp(); void $('xpCard').offsetWidth; xpShown = drawCard(); renderXp(); packOpen(xpShown); }
+// ---- Opening a card (owner, 31 December 2026: "add some animation for card opening"). The card shakes and glows bronze, then silver, gold and
+// elite, stopping at its own kind, so a better card takes longer; then it bursts open. A tap skips ahead. Starting a club deals out your first eleven.
+const pack = { id: 0, on: false, open: false, dots: [], raf: 0, col: '' }, PACK_COL = ['#e08a4a', '#dfe8f2', '#ffc93c', '#d06bff'], packCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function packFace(c) { const p = c.k === 'player' ? clubP(c.id) : null, up = p ? Math.min(CLUB_UP, club.own[c.id] - 1) : 0;
+  return '<q class="tier">' + RARITY[cardKind(c)] + '</q>' + (p ? '<em>' + cardRate(p) + (up > 0 ? '<i>+' + up + '</i>' : '') + '</em>' : '') + '<span class="pkart">' + cardArt(c) + '</span><b>' + esc(c.name) + '</b><small>' + (c.special || (p ? c.from ? c.from.name : c.id.startsWith('l:') ? 'Legend' : 'Club player' : cardWhat(c))) + '</small>' + (p ? '<small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small>' : ''); }
+function packShow(cls) { pack.id++; pack.on = true; pack.open = false; pack.dots = []; $('pack').className = cls; $('pack').hidden = false; $('packBtns').classList.remove('on'); cancelAnimationFrame(pack.raf); const cv = $('packFx'); cv.width = innerWidth; cv.height = innerHeight; return pack.id; }
+const packAt = (id, ms, f) => setTimeout(() => { if (pack.on && pack.id === id) f(); }, ms);
+function packOpen(x) {
+  if (quiet) return; const r = cardKind(x.c), id = packShow('charge'), step = packCalm() ? 0 : 430;
+  $('packHead').textContent = $('packSay').textContent = ''; $('packMain').innerHTML = '<div class="pkrays"></div><div class="pkcard ' + cardCls(x.c) + '"><span class="pkback"><b>?</b></span><span class="pkfront">' + packFace(x.c) + '</span></div>';
+  $('packNext').hidden = !xp.cards; $('packNext').textContent = 'Open next (' + xp.cards + ')'; $('packDone').textContent = 'Done'; pack.x = x;
+  const glow = k => { $('pack').style.setProperty('--pk', pack.col = PACK_COL[k]); $('pack').style.setProperty('--shake', 1 + k * 1.3); if (step) { sndWhoosh(.35 + k * .2); buzz('perfect'); if (k) packBurst(10 + k * 8, .5); } };
+  for (let k = 0; k <= r; k++) k ? packAt(id, 300 + k * step, () => { if (!pack.open) glow(k); }) : glow(0);
+  packAt(id, step ? 300 + (r + 1) * step : 60, packReveal);
+}
+function packReveal() {
+  if (pack.open || !pack.x) return; pack.open = true; const { c } = pack.x, r = cardKind(c), id = pack.id;
+  $('pack').style.setProperty('--pk', pack.col = PACK_COL[r]); $('pack').className = 'open k' + r; $('packHead').textContent = c.name; $('packSay').textContent = $('xpSay').textContent;
+  if (r) sndStinger(r > 1 ? 'win' : 'six'); else sndPerfect(); buzz(r > 1 ? 'six' : 'four'); if (!packCalm()) packBurst([40, 70, 130, 200][r], 1 + r * .22);
+  if (r > 1 && !packCalm()) for (const t of [350, 750, 1200].slice(0, r)) packAt(id, t, () => packBurst(60, 1.1));
+  packAt(id, packCalm() ? 0 : 500, () => { $('packBtns').classList.add('on'); (xp.cards ? $('packNext') : $('packDone')).focus({ preventScroll: true }); });
+}
+function packEleven() {   // the starting team, dealt one by one
+  if (quiet) return; const id = packShow('eleven'), xi = clubOrder(club.xi), gap = packCalm() ? 0 : 110; pack.x = null; pack.open = true; $('pack').style.setProperty('--pk', pack.col = club ? CLUB_COLS[club.col] : PACK_COL[0]);
+  $('packHead').textContent = 'Your first eleven'; $('packSay').textContent = club.name + ' are ready to play. Your free cards can make them better.';
+  $('packMain').innerHTML = '<div class="pkdeal">' + xi.map((x, i) => clubTile(x).replace('<button type="button"', '<div style="--i:' + i + '"').replace('</button>', '</div>').replace(/ aria-pressed="\w+"/, '')).join('') + '</div>';
+  $('packNext').hidden = !xp.cards; $('packNext').textContent = 'Open ' + plural(xp.cards, 'card'); $('packDone').textContent = 'See my team';
+  if (gap) { xi.forEach((_, i) => packAt(id, 150 + i * gap, () => sndWhoosh(.3))); packAt(id, 250 + 11 * gap, () => { packBurst(90, 1.1); sndStinger('six'); buzz('four'); }); }
+  packAt(id, 300 + 11 * gap, () => { $('packBtns').classList.add('on'); (xp.cards ? $('packNext') : $('packDone')).focus({ preventScroll: true }); });
+}
+function packBurst(n, v) {
+  const cv = $('packFx'), m = $('packMain').getBoundingClientRect(), x = m.left + m.width / 2, y = m.top + m.height / 2;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = (120 + Math.random() * 520) * v; pack.dots.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, t: 0, d: .7 + Math.random() * .9, s: 2 + Math.random() * 5, w: Math.random() < .35 }); }
+  let last = performance.now(); cancelAnimationFrame(pack.raf); const g = cv.getContext('2d');
+  const run = now => { const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now; g.clearRect(0, 0, cv.width, cv.height); pack.dots = pack.dots.filter(p => (p.t += dt) < p.d);
+    for (const p of pack.dots) { p.vx *= 1 - 1.6 * dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - p.t / p.d; g.fillStyle = p.w ? '#fff' : pack.col; g.save(); g.translate(p.x, p.y); g.rotate(p.t * 7 + p.s); g.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); g.restore(); } g.globalAlpha = 1;
+    if (pack.on && pack.dots.length) pack.raf = requestAnimationFrame(run); };
+  pack.raf = requestAnimationFrame(run);
+}
+function packClose() { pack.on = false; pack.x = null; pack.id++; cancelAnimationFrame(pack.raf); $('pack').hidden = true; $('packMain').innerHTML = ''; if (!$('xp').hidden && xpFrom === 'club') xpClose(); }
+$('packNext').addEventListener('click', e => { if (tooSoon(e, flipAt, 700)) return; flipAt = performance.now(); if ($('xp').hidden) openXp(); xpFlip(); });
+$('packDone').addEventListener('click', () => { audio(); packClose(); });
+$('pack').addEventListener('click', e => { if (!pack.open && !tooSoon(e, flipAt, 350)) packReveal(); });
+document.addEventListener('keydown', e => { if (!pack.on) return; if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); packClose(); } else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('packNext') || $('packNext').hidden ? $('packDone') : $('packNext')).focus(); } else if (!pack.open && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); packReveal(); } }, true);
+$('goXp').addEventListener('click', () => { audio(); openXp(); });
+$('endXp').addEventListener('click', e => { if (e.target.closest('#endOpen')) { audio(); openXp(); } });
+let flipAt = -1e4; for (const id of ['xpCard', 'xpOpen']) $(id).addEventListener('click', e => { if (tooSoon(e, flipAt, 700)) return; flipAt = performance.now(); xpFlip(); });
+$('xpSets').addEventListener('click', e => { const b = e.target.closest('button.fitem'); if (!b) return; audio(); wearCard(b.dataset.id); const y = $('xp').scrollTop; renderXp(); $('xp').scrollTop = y; });
+// ---- My Club screen
+let clubTap = null, clubSay = '';
+const clubRole = id => { const p = clubP(id), f = clubFlat(id), kp = CLUBBERS.get(id)?.kp; return kp ? 'Keeper' : !p.type || !f && p.bat > p.bowl + 10 ? 'Batter' : f ? 'All-rounder' : { F: 'Fast bowler', M: 'Medium pacer', O: 'Off spinner', L: 'Leg spinner' }[p.type]; };
+const clubFlat = id => { const p = clubP(id); return p.type && Math.min(p.bat, p.bowl) >= 55; };
+function clubArt(id) {   // a shirt in his side's colours: no photos on cards
+  if (id === 'me') return '<span class="cface">' + mypThumb(journey) + '</span>';
+  const c = CLUBBERS.get(id), top = c.r === 3 && !c.from, A = top ? '#24103f' : c.from ? c.from.col : CLUB_COLS[club.col], B = top ? '#ffcf4a' : c.from ? c.from.dark : '#1b2350', ini = c.name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  return '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M28 8 L10 18 L4 38 L18 42 L20 34 V74 H60 V34 L62 42 L76 38 L70 18 L52 8 Q40 20 28 8Z" fill="' + A + '" stroke="' + B + '" stroke-width="3" stroke-linejoin="round"/><path d="M28 8 Q40 20 52 8 L47 7 Q40 14 33 7Z" fill="' + B + '"/><text x="40" y="54" text-anchor="middle" font-family="Rush Display,Impact,sans-serif" font-weight="900" font-size="26" fill="' + onCol(A) + '">' + esc(ini) + '</text></svg>';
+}
+function clubTile(id, k) { const c = CLUBBERS.get(id), p = clubP(id), up = c ? Math.min(CLUB_UP, club.own[id] - 1) : 0;
+  return '<button type="button" class="ctilep ' + (c ? cardCls(c) : 'r' + tierOf(p)) + '" data-id="' + esc(id) + '" aria-pressed="' + (clubTap === id) + '"><em>' + cardRate(p) + (up ? '<i>+' + up + '</i>' : '') + '</em><q class="tier">' + RARITY[c ? kindOf(id) : tierOf(p)] + '</q>' + clubArt(id) + '<b>' + esc(p.name) + '</b>' + (c?.special ? '<small class="cspec">' + c.special + '</small>' : '') + '<small>' + clubRole(id) + '</small><small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small></button>'; }
+function clubStrength(xi) { return teamRating({ players: xi.map(clubP) }).overall; }
+function renderClubLine() { const el = $('clubLine'); if (el) el.textContent = club ? club.name + ' · ' + CLUB_DIVS[club.div].name + ' · ' + club.pts + '/' + CLUB_NEED[club.div] : 'Collect players, build a team'; }
+let clubCol = 0;
+function clubForm() {
+  clubCol = club ? club.col : 0; $('cForm').hidden = false; $('cMain').hidden = true; $('cEdit').hidden = true; $('cName').textContent = club ? 'Edit club' : 'My Club'; $('cWelcome').hidden = !!club; $('cInput').value = club ? club.name : ''; $('cErr').textContent = ''; $('cGo').textContent = club ? 'Save' : 'Start';
+  clubCols(); if ($('club').hidden) showScreen('club');
+}
+function clubCols() { $('cCols').innerHTML = CLUB_COLS.map((c, i) => '<button type="button" role="radio" data-c="' + i + '" aria-checked="' + (i === clubCol) + '" aria-label="Colour ' + (i + 1) + '" style="background:' + c + '"></button>').join(''); }
+function showClub() {
+  if (M) { hl = null; toMenu(); } if (!club) return clubForm();
+  if (!clubXIok(club.xi)) { club.xi = clubBest('me'); saveClub(); }
+  const D = CLUB_DIVS[club.div], saved = loadMatch()?.club, opp = clubOpp(club.div * 10 + club.next), mine = clubStrength(club.xi), going = saved != null;
+  $('cForm').hidden = true; $('cMain').hidden = false; $('cEdit').hidden = going; $('cName').textContent = club.name; $('cDiv').textContent = D.name; $('cPts').innerHTML = '<b>' + club.pts + '</b> / ' + CLUB_NEED[club.div] + ' points';
+  $('club').querySelector('.jbar i').style.width = 100 * club.pts / CLUB_NEED[club.div] + '%';
+  $('cNote').textContent = 'A win is 3 points, a tie 1. At ' + CLUB_NEED[club.div] + ': ' + (CLUB_DIVS[club.div + 1] ? CLUB_DIVS[club.div + 1].name + ' and a card.' : club.champ ? 'champions again, and a card.' : 'champions, and a legend.');
+  $('cVs').textContent = going ? 'You have an unfinished match.' : 'Next: ' + opp.name + ' · strength ' + teamRating(opp).overall + ' (you ' + mine + ')'; $('cPlay').textContent = going ? 'Carry on' : 'Play';
+  $('cCards').hidden = !xp.cards; $('cCards').textContent = 'Open ' + plural(xp.cards, 'card'); $('cStr').textContent = 'strength ' + mine;
+  const by = l => l.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))), xi = club.xi.slice().sort((a, b) => clubP(b).bat - clubP(a).bat), bench = by(clubAll().filter(id => !club.xi.includes(id)));
+  $('cXI').innerHTML = xi.map(clubTile).join(''); $('cBench').innerHTML = bench.length ? bench.map(clubTile).join('') : '<p class="gsub">Open mystery cards to find more players.</p>';
+  const found = Object.keys(club.own).filter(id => /^[plb]:/.test(id)).length; $('cHave').textContent = found + ' of ' + (TEAMS.filter(t => t.league !== 'ipl').length * 11 + LEGENDS.length + BRONZE.length) + ' found'; { const top = clubStrength(clubBest('me')); $('cBest').hidden = top <= mine; $('cBest').textContent = 'Pick best team (+' + (top - mine) + ')'; }
+  $('cMsg').classList.toggle('on', !!(clubSay || clubTap)); $('cMsg').textContent = clubSay || (clubTap ? 'Now tap who he swaps with.' : bench.length ? 'To swap, tap a player in your team and one below.' : ''); clubSay = '';
+  if ($('club').hidden) showScreen('club');
+}
+const clubStay = () => { const y = $('club').scrollTop, id = document.activeElement?.dataset.id; showClub(); $('club').scrollTop = y; refocus('club', id);
+  if (clubTap) { const to = $(club.xi.includes(clubTap) ? 'cBench' : 'cXI'), a = to.getBoundingClientRect(), b = $('club').getBoundingClientRect(); if (to.children.length && (a.top > b.bottom - 150 || a.bottom < b.top + 150)) to.scrollIntoView({ block: 'start', behavior: 'smooth' }); } };   // on a phone the other list is off the screen
+function clubPick(id) {   // two taps swap a player in the team with one outside it
+  const a = clubTap, inA = club.xi.includes(a), inB = club.xi.includes(id); if (!a || a === id || inA === inB) { clubTap = a === id ? null : id; return clubStay(); }
+  const out = inA ? a : id, into = inA ? id : a, xi = club.xi.map(x => x === out ? into : x); clubTap = null;
+  if (clubXIok(xi)) { club.xi = xi; saveClub(); clubSay = [into, out].map(x => clubP(x).name + (CLUBBERS.get(x)?.special ? ' (' + CLUBBERS.get(x).special + ')' : '')).join(' is in for ') + '.'; } else clubSay = new Set(xi.map(x => clubP(x).key)).size < 11 ? 'He is in your team already.' : 'You need five players who can bowl.';
+  clubStay();
+}
+function clubPlay(gs) {
+  if (loadMatch()?.club != null && !gs) return resumeMatch();
+  keepSaved(() => { const m = club.div * 10 + club.next, D = CLUB_DIVS[club.div], opp = clubOpp(m), k = m % 10;
+    clearMatch(); club.side = clubOrder(club.xi); saveClub(); clubPlace(); commentary.reset();
+    M = { mode: 'match', overs: 5, diff: DIFFS[D.diff], teams: [clubTeam, opp], innings: [], cur: 0, autoplay: null, autoBowl: setup.autoBowl !== false, watchFast: false, series: null, noBall: setup.noBall,
+          cond: { g: [1, 0, 2, 1, 0][k], t: club.div === 2 ? 2 : k % 2, s: k === 3 ? 1 : 0, p: (k + club.div) % 3 }, club: m, goals: gs };
+    ball = null; RP = null; MIR = 1; resetCoin(); const batFirst = Math.random() < .5;
+    goalsBoard(() => beginMatch(batFirst), D.name + ' · ' + opp.name + ' · ' + (batFirst ? 'you bat first' : 'you bowl first')); });
+}
+function clubEnd(pts) {   // points, cards and going up
+  const need = club && CLUB_NEED[club.div];
+  if (M.club == null || !club) return; const el = $('endJourney'); el.hidden = false;
+  if (M.simBat) { el.innerHTML = '<div class="jend"><div><b>No points</b><small>The computer batted for you. Play it yourself to earn them.</small></div></div>'; return; }
+  const D = CLUB_DIVS[club.div]; club.played++; if (pts === 3) club.won++; club.next = (club.next + 1) % 5; club.pts += pts; let head = pts ? '+' + plural(pts, 'point') : 'No points this time', note = '', top = false;
+  if (club.pts >= need) { club.pts = 0; club.next = 0; top = !CLUB_DIVS[club.div + 1];
+    if (!top) { club.div++; addCard(); head = 'Up to ' + CLUB_DIVS[club.div].name + '!'; note = 'A mystery card. Tougher clubs from here.'; }
+    else if (!club.champ++) { const l = givePlayer(3, true); xp.cards++; saveXp(); head = 'Division 1 champions!'; note = 'A legend joins you: ' + l.c.name + '.'; }
+    else { addCard(); head = 'Division 1 champions again!'; note = 'A mystery card.'; }
+    $('endTitle').textContent = top ? 'CHAMPIONS' : 'PROMOTED'; $('endTitle').className = 'result win';
+  } else note = D.name + ' · ' + club.pts + ' of ' + need + ' points' + note;
+  saveClub(); renderClubLine(); el.innerHTML = '<div class="jend"><div><b>' + esc(head) + '</b><small>' + esc(note) + '</small></div></div>'; if (top && !quiet) celebrateCup();
+}
+// ---- Event and store screens
+function shopTile(it, have, bought, cur) {   // one thing for sale
+  const c = it.id === 'card' ? null : cardOf(it.id) || CLUBBERS.get(it.id), player = c?.k === 'player', p = player && (club ? clubP(it.id) : c.p), left = it.n - (bought[it.id] || 0), owned = c && !player && xp.has.includes(c.id), locked = player && !club;
+  const why = player && club?.own[c.id] > CLUB_UP ? 'At his best' : left <= 0 && !c ? 'Sold out' : left <= 0 || owned ? 'Yours' : locked ? 'Needs My Club' : '', name = c ? c.name : 'Mystery card';
+  return '<button type="button" class="ctilep ' + (c ? cardCls(c) : 'pck') + '" data-id="' + esc(it.id) + '"' + (why ? ' disabled' : '') + ' aria-label="' + esc(name) + ', ' + (why || it.price + ' ' + cur) + '">' + (p ? '<em>' + cardRate(p) + '</em>' : '') + (c ? '<q class="tier">' + RARITY[cardKind(c)] + '</q>' : '') +
+    (c ? player ? clubArt(c.id) : cardArt(c) : '<span class="minicard">?</span>') + '<b>' + esc(name) + '</b><small' + (c?.special ? ' class="cspec">' + c.special + (club?.own['p:' + c.p.key] ? ' · you have the normal one' : '') : '>' + (c ? player ? c.from?.name || 'Club player' : cardWhat(c) : left > 0 && it.n > 1 ? left + ' left' : '')) + '</small>' +
+    (player ? '<small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small>' : '') + '<span class="price' + (why ? ' off' : have < it.price ? ' short' : '') + '">' + (why || '<i class="' + (cur === 'tokens' ? 'tok' : 'coin') + '"></i>' + it.price) + '</span></button>';
+}
+function shopBuy(list, id, cur, have, bought, pay, done) {
+  const it = list.find(x => x.id === id), c = id === 'card' ? null : cardOf(id) || CLUBBERS.get(id); if (!it || (bought[id] || 0) >= it.n || c?.k === 'player' && club?.own[id] > CLUB_UP) return;
+  if (have() < it.price) return done('You need ' + (it.price - have()) + ' more ' + cur + '.');
+  ask('Buy ' + (c ? c.name : 'a mystery card') + '?', it.price + ' of your ' + have() + ' ' + cur + '.', 'Buy', () => {
+    if (have() < it.price || (bought[id] || 0) >= it.n) return; pay(it.price); bought[id] = (bought[id] || 0) + 1; let say = c ? c.name + ' is yours.' : 'You have a card to open.';
+    if (!c) { xp.cards++; saveXp(); } else if (c.k === 'player') { const n = club.own[id] = Math.min(CLUB_UP + 1, (club.own[id] || 0) + 1); saveClub(); say = n > 1 ? c.name + ' gets better.' : c.name + ' joins your club.'; } else { xp.has.push(id); wearCard(id); say = c.name + ' is on from your next ball.'; }
+    sndPerfect(); done(say); });
+}
+function showEvent(say) {
+  if (M) { hl = null; toMenu(); } const E = evNow(), saved = loadMatch()?.event, free = Math.max(0, EV_FULL - ev.games);
+  $('event').style.setProperty('--e1', E.col); $('event').style.setProperty('--e2', E.col2); $('evName').textContent = E.name; $('evTokens').textContent = ev.tokens; $('evRule').textContent = E.overs + ' overs each. ' + E.rule.replace('Two overs each. ', '') + ' Win ' + EV_PAY[1] + ', lose ' + EV_PAY[.5] + ', 5 for each goal.';
+  $('evNote').textContent = (club ? club.name + ' play. ' : TEAMS[setup.a].name + ' play. ') + (free ? 'Tokens for ' + plural(free, 'more match').replace('matchs', 'matches') + ' today.' : 'You have today\'s tokens. Play on for fun, or come back tomorrow.'); $('evPlay').textContent = saved ? saved === E.id ? 'Carry on' : 'Finish ' + EVENTS[saved].name : 'Play';
+  $('evMsg').textContent = say || (evBack ? 'Last week\'s tokens became ' + plural(evBack, 'coin') + '.' : ''); evBack = 0; $('evMsg').hidden = !$('evMsg').textContent;
+  $('evShop').innerHTML = evShop(E).map(it => shopTile(it, ev.tokens, ev.bought, 'tokens')).join('') + (xp.cards ? '<button type="button" class="ctilep openc"><span class="minicard">?</span><b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
+  $('evNext').textContent = 'Ends in ' + plural(E.left, 'day') + '. Every ' + EV_BACK + ' tokens left over become a coin, and everything here comes back another time. Next: ' + E.next + '.';
+  if ($('event').hidden) showScreen('event');
+}
+function showStore(say) {
+  if (M) toMenu(); const list = storeNow(); $('stCoins').textContent = coins(); $('stMsg').textContent = say || ''; $('stMsg').hidden = !say;
+  $('stShop').innerHTML = list.map(it => shopTile(it, coins(), store.bought, 'coins')).join('') + (xp.cards ? '<button type="button" class="ctilep openc"><span class="minicard">?</span><b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
+  if ($('store').hidden) showScreen('store');
+}
+function evPlay(gs) {
+  if (loadMatch()?.event && !gs) return resumeMatch();
+  keepSaved(() => { const E = evNow(), mine = club ? clubStrength(club.xi) : 0; let a, b; clearMatch();
+    if (club) { club.side = clubOrder(club.xi); saveClub(); clubPlace(); a = clubTeam; const near = CSIDES.slice(1).sort((x, y) => Math.abs(teamRating(x).overall - mine) - Math.abs(teamRating(y).overall - mine)).slice(0, 4); b = near[Math.random() * 4 | 0]; }
+    else { a = TEAMS[setup.a]; const l = TEAMS.filter(t => t !== a && t.league !== 'ipl'); b = l[Math.random() * l.length | 0]; }
+    if (E.id === 'spin') b = spinSide(b); commentary.reset();
+    M = { mode: 'match', overs: E.overs, diff: DIFFS[setup.diff] || DIFFS[1], teams: [a, b], innings: [], cur: 0, autoplay: null, autoBowl: setup.autoBowl !== false, watchFast: false, series: null, noBall: setup.noBall,
+          cond: { g: E.id === 'six' ? 0 : 1, t: 2, s: 0, p: E.id === 'spin' ? 2 : 0 }, event: E.id, goals: gs };
+    ball = null; RP = null; MIR = 1; resetCoin(); const batFirst = Math.random() < .5;
+    goalsBoard(() => beginMatch(batFirst), E.name + ' · ' + b.name + ' · ' + (batFirst ? 'you bat first' : 'you bowl first')); });
+}
+function evEnd(k) {   // tokens: 30 / 22 / 15, 5 a goal, and the event's own bonus
+  if (!M.event) return; const el = $('endJourney'), E = evNow(), D = EVENTS[M.event]; el.hidden = false; let head, note = '';
+  if (M.simBat) { head = 'No tokens'; note = 'The computer batted for you.'; }
+  else if (ev.games >= EV_FULL) { head = 'Good practice'; note = 'You already have today\'s tokens.'; }
+  else { const i = M.innings.find(x => x.userBats), goals = (M.goals || []).filter(g => g.done).length * 5, bonus = Math.min(EV_BONUS, D.bonus(i, k === 1)), n = EV_PAY[k] + goals + bonus; ev.games++; ev.tokens += n; saveEv(); head = '+' + n + ' tokens'; note = (k === 1 ? 'Win ' : k === .5 ? 'Loss ' : 'Tie ') + EV_PAY[k] + (goals ? ' · goals ' + goals : '') + (bonus ? ' · bonus ' + bonus : '') + ' · you have ' + ev.tokens; }
+  el.innerHTML = '<div class="jend evend"><i class="tok"></i><div><b>' + esc(head) + '</b><small>' + esc(note) + '</small></div></div>';
+}
+function renderHome() {   // the lines on the home screen that change
+  const E = evNow(), el = $('goEvent'); el.style.setProperty('--e1', E.col); el.style.setProperty('--e2', E.col2); el.querySelector('.n').textContent = E.name; el.querySelector('.d').textContent = plural(E.left, 'day') + ' left' + (ev.games < EV_FULL ? '' : ' · done for today');
+  el.querySelector('.tk').innerHTML = '<i class="tok"></i>' + ev.tokens; $('goStore').innerHTML = '<i class="coin"></i>' + (coins() > 9999 ? Math.floor(coins() / 100) / 10 + 'k' : coins()); $('goStore').setAttribute('aria-label', 'Store, ' + coins() + ' coins');
+  $('homeXI').innerHTML = club ? club.xi.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))).filter(id => id !== 'me').slice(0, 3).map(clubArt).join('') : ''; $('homeMe').innerHTML = journey ? mypThumb(journey) : '';
+  $('goClub').classList.toggle('has', !!club); $('goJourney').classList.toggle('has', !!journey);
+}
+$('goEvent').addEventListener('click', () => { audio(); showEvent(); });
+$('goStore').addEventListener('click', () => { audio(); showStore(); });
+$('evPlay').addEventListener('click', () => { audio(); evPlay(); });
+const refocus = (scr, id) => id && [...$(scr).querySelectorAll('[data-id]')].find(x => x.dataset.id === id && !x.disabled)?.focus({ preventScroll: true });   // the list was drawn again: keep the keyboard's place
+const shopStay = (scr, fn) => say => { const y = $(scr).scrollTop, id = document.activeElement?.dataset.id; fn(say); $(scr).scrollTop = say ? 0 : y; refocus(scr, id); };
+$('evShop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); if (b.matches('.openc')) return openXp(); shopBuy(evShop(evNow()), b.dataset.id, 'tokens', () => ev.tokens, ev.bought, n => { ev.tokens -= n; }, say => { saveEv(); shopStay('event', showEvent)(say); }); });
+$('stShop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); if (b.matches('.openc')) return openXp(); shopBuy(storeNow(), b.dataset.id, 'coins', coins, store.bought, n => coins(-n), say => { saveStore(); shopStay('store', showStore)(say); }); });
+$('goClub').addEventListener('click', () => { audio(); clubTap = null; showClub(); });
+$('cEdit').addEventListener('click', () => { audio(); clubForm(); });
+$('cCols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clubCol = +b.dataset.c; clubCols(); } });
+$('cForm').addEventListener('submit', e => { e.preventDefault(); audio(); const fresh = !club, d = clubClean({ ...(club || { gift: 3 }), name: $('cInput').value, col: clubCol });
+  if (!d) { $('cErr').textContent = 'Give your club a name (letters or numbers).'; $('cInput').focus(); return; } clubSet(d); if (fresh) { xp.cards += 3; saveXp(); } saveClub(); $('cInput').blur(); renderClubLine(); renderXpLine(); showClub(); $('club').scrollTop = 0; if (fresh) packEleven(); });
+$('cPlay').addEventListener('click', () => { audio(); clubPlay(); });
+$('cCards').addEventListener('click', () => { audio(); openXp(); });
+$('xpClub').addEventListener('click', () => { audio(); if (M) toMenu(); clubTap = null; showClub(); });
+$('cBest').addEventListener('click', () => { audio(); club.xi = clubBest('me'); saveClub(); clubTap = null; clubSay = 'Best team picked.' + (journey ? ' Your Journey player stays in.' : ''); clubStay(); });
+for (const id of ['cXI', 'cBench']) $(id).addEventListener('click', e => { const b = e.target.closest('.ctilep'); if (b) { audio(); clubPick(b.dataset.id); } });
+renderClubLine();
+queueMicrotask(renderHome);
+renderXpLine();
 renderJourneyLine();
 $('goJourney').addEventListener('click', () => { audio(); jView = null; showJourney(); });
 $('jTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; audio(); jView = +b.dataset.st; showJourney(); });
@@ -7733,6 +8156,8 @@ function rematch(standalone = false) {
   if (M.mode === 'nets') { toMenu(); netsMenu(false); return; }
   const keepCup=!standalone&&phase!=='over';
   if (M.journey != null) { const k = M.journey, gs = sameGoals(M); clearMatch(); toMenu(); return journeyPlay(k, gs); }
+  if (M.club != null) { const gs = sameGoals(M); clearMatch(); toMenu(); return clubPlay(gs); }
+  if (M.event) { const gs = sameGoals(M); clearMatch(); toMenu(); return evPlay(gs); }
   const previous = M, chase = M.mode === 'chase', sr = !standalone && phase !== 'over' ? M.series : null;
   const cfg = !chase && {a:TEAMS.indexOf(M.teams[0]),b:TEAMS.indexOf(M.teams[1]),overs:M.overs,
     diff:Math.max(0,DIFFS.indexOf(M.diff)),autoBowl:M.autoBowl,series:0,tournament:false,league:M.teams[0].league==='ipl'?'ipl':'international'};
@@ -8162,8 +8587,9 @@ function openPause() {
   showScreen('pause');
 }
 function resume() { paused = false; showScreen(null); last = performance.now(); if (phase === 'pick') $('pick').hidden = false; }
+const simLoss = () => M.club != null ? 'points or XP' : M.event ? 'tokens' : M.journey != null ? 'stars or a win' : 'XP or count for your daily streak';
 function requestAuto(mode) {
-  if (M?.journey != null && inn?.userBats && !M.simBat) return ask('Let the computer bat?', 'This match won\'t earn stars or a win if you do.', 'Computer bats', () => { M.simBat = true; requestAuto(mode); });
+  if (M?.mode === 'match' && inn?.userBats && !M.simBat) return ask('Let the computer bat?', 'This match won\'t earn ' + simLoss() + ' if you do.', 'Computer bats', () => { M.simBat = true; requestAuto(mode); });
   resume();
   if (['flight', 'play', 'result'].includes(phase)) { M.autoplay = mode; setFF(true); return; }   // finish this ball first
   $('pick').hidden = true;
@@ -11189,22 +11615,23 @@ $('pickAuto').addEventListener('click', () => { audio(); setAutoBowl(true); });
 $('autoBowlToggle').addEventListener('click', () => { const on = !M.autoBowl; resume(); setAutoBowl(on); });
 $('resume').addEventListener('click', resume);
 $('autoOver').addEventListener('click', () => requestAuto('over'));
-$('autoInn').addEventListener('click', () => ask('Simulate the rest?', M?.journey != null && inn?.userBats ? 'The computer bats for you, so this match won\'t earn stars or a win.' : 'The computer plays out the rest of this innings in a moment.', 'Simulate', () => { if (M?.journey != null && inn?.userBats) M.simBat = true; requestAuto('innings'); }));
+$('autoInn').addEventListener('click', () => ask('Simulate the rest?', M?.mode === 'match' && inn?.userBats ? 'The computer bats for you, so this match won\'t earn ' + simLoss() + '.' : 'The computer plays out the rest of this innings in a moment.', 'Simulate', () => { if (M?.mode === 'match' && inn?.userBats) M.simBat = true; requestAuto('innings'); }));
 $('quit').addEventListener('click', () => {
   if (M?.mode === 'nets') return ask('Quit net practice?', 'This practice session will end.', 'Quit practice', toMenu);
   if (M?.mode === 'match' && phase !== 'break' && inn && inningsOver() && inn.target && (inn.runs >= inn.target || inn.runs < inn.target - 1)) {   // decided (not level: a Super Over would follow)
-    return ask('Quit this match?', 'The match is over: it won\'t be kept.', 'Quit', () => { clearMatch(); toMenu(); });
+    resume(); return endInnings();   // straight to the result, so the win and its rewards count
   }
   ask('Quit this match?', M && M.mode === 'match' ? 'You can carry on later from the menu (' + (phase === 'break' ? $('lastover').hidden ? 'from this innings break' : 'from this last over' : 'it carries on from this ball') + ').' : 'This chase will end.', 'Quit', toMenu);
 });
 // ask(question, why, yes label, then): a yes/cancel box over the menu (Escape or Cancel closes it)
-let askThen = null;
-function ask(q, why, yes, then) { $('askQ').textContent = q; $('askWhy').textContent = why; $('askYes').textContent = yes; askThen = then; $('ask').hidden = false; $('askYes').focus(); }
-function closeAsk() { $('ask').hidden = true; askThen = null; $('askNo').hidden = false; }
+let askThen = null, askAt = 0, askFrom = null; const tooSoon = (e, t, ms) => e.isTrusted && performance.now() - t < ms;   // the second tap of a double tap
+function ask(q, why, yes, then) { $('askQ').textContent = q; $('askWhy').textContent = why; $('askYes').textContent = yes; askThen = then; askFrom = document.activeElement; $('ask').hidden = false; askAt = performance.now(); $('askYes').focus(); }
+function closeAsk() { if (!$('ask').hidden && askFrom?.isConnected) askFrom.focus({ preventScroll: true }); $('ask').hidden = true; askThen = null; $('askNo').hidden = false; }
 $('askNo').addEventListener('click', closeAsk);
-$('askYes').addEventListener('click', () => { const f = askThen; closeAsk(); if (f) f(); });
-$('ask').addEventListener('click', e => { if (e.target === $('ask')) closeAsk(); });
-document.addEventListener('keydown', e => { if (!$('ask').hidden && e.key === 'Escape') { e.stopPropagation(); closeAsk(); } }, true);
+$('askYes').addEventListener('click', e => { if (tooSoon(e, askAt, 400)) return; const f = askThen; closeAsk(); if (f) f(); });
+$('ask').addEventListener('click', e => { if (e.target === $('ask') && !tooSoon(e, askAt, 400)) closeAsk(); });
+document.addEventListener('keydown', e => { if ($('ask').hidden) return; if (e.key === 'Escape') { e.stopPropagation(); closeAsk(); }
+  if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('askYes') && !$('askNo').hidden ? $('askNo') : $('askYes')).focus(); } }, true);   // Tab stays in the box
 
 // Back (testers, 9 December 2026: the phone's back button closed the app mid-match; some screens had no back button).
 // One goBack() for the phone's back button and the "‹ Back" button on every screen: it does what that screen's own way
@@ -11212,8 +11639,12 @@ document.addEventListener('keydown', e => { if (!$('ask').hidden && e.key === 'E
 function goBack() {
   if (RP) { endReplay(); return; }
   if (!$('ask').hidden) { closeAsk(); return; }
+  if (pack.on) { packClose(); return; }
   if ($('rosterPicker').open) { $('rosterPicker').close(); return; }
   const scr = SCREENS.find(s => !$(s).hidden);
+  if (scr === 'xp') { xpClose(); return; }
+  if (scr === 'event' || scr === 'store') { showScreen('menu'); renderHome(); return; }
+  if (scr === 'club') { if (club && !$('cForm').hidden) showClub(); else showScreen('menu'); return; }
   if (scr === 'myplayer' && !$('mypCrop').hidden) { $('mypCropCancel').click(); return; }
   const own = { journey: 'journeyBack', howto: 'howtoDone', setup: 'setupBack', stats: 'statsBack', settings: 'settingsBack', myplayers: 'mypListBack',
     myplayer: 'mypBack', mypview: 'mypViewBack', tournament: 'tournamentBack', nets: 'netsExit', chaseMenu: 'chaseBack',
@@ -11280,7 +11711,7 @@ $('howtoTry').addEventListener('click', () => { audio(); howtoThen = null; first
 function howtoSeen() {
   try { return !!localStorage.getItem(HOWTO_KEY) || !!localStorage.getItem(CAREER_KEY); } catch (e) { return true; }
 }
-const PLAY_BTNS = ['goJourney', 'goQuick', 'goMatch', 'goSeries', 'goTournament', 'goNets', 'goChase', 'goResume', 'level-daily', 'level-shared'];
+const PLAY_BTNS = ['goClub', 'goEvent', 'goJourney', 'goQuick', 'goMatch', 'goSeries', 'goTournament', 'goNets', 'goChase', 'goResume', 'level-daily', 'level-shared'];
 document.addEventListener('click', e => {   // the first game on this device: the guide first, then on to what was picked
   const b = e.target.closest && e.target.closest('button');
   if (!b || !PLAY_BTNS.includes(b.id) || howtoSeen()) return;
@@ -11289,11 +11720,13 @@ document.addEventListener('click', e => {   // the first game on this device: th
 }, true);
 let restartArmed = false;
 $('restartMatch').addEventListener('click', () => ask(M?.mode === 'nets' ? 'Restart net practice?' : 'Restart this match?', 'The score so far will be lost.', 'Restart', () => { audio(); rematch(); }));
-$('endRematch').addEventListener('click', () => { audio(); if (M?.journey != null) return journeyPlay(M.journey); rematch(true); });
+$('endRematch').addEventListener('click', () => { audio(); if (M?.journey != null) return journeyPlay(M.journey); if (M?.club != null) return clubPlay(); if (M?.event) return evPlay(); rematch(true); });
 $('finishSeries').addEventListener('click', finishSeriesNow);
 $('again').addEventListener('click', () => {
   audio();if(M?.tournamentId)return showTournament();
   if (M?.journey != null) return showJourney();
+  if (M?.club != null) return showClub();
+  if (M?.event) return showEvent();
   if (M && M.chal) return chalAgain();
   if (M && M.mode === 'match') {
     if (M.series && seriesState(M.series).done) { Object.assign(setup, { series: M.series.n, a: M.series.a, b: M.series.b, overs: M.series.overs, diff: M.series.diff }); newSeries(); }
@@ -11311,7 +11744,7 @@ try {
     get allowPortraitFocus() { return !!RP || !M || !!mypPrev || tossOn() || ['wait','pick','result','break'].includes(phase); },
     get qualityBreak() { return !RP && !paused && (phase === 'pick' || phase === 'break' ||
       ((phase === 'wait' || phase === 'aim') && inn?.balls % 6 === 0)); },
-    warmCast, get settled() { return tossOn() || phase === 'pick' || phase === 'break'; }, get quiet() { return paused || tossOn() || !RP && ['wait', 'pick', 'aim', 'break', 'over'].includes(phase); },
+    warmCast, get look() { return inn?.userBats && !tossOn() ? { bat: cardOf(xp.on.bat), glove: cardOf(xp.on.glove) } : null; }, get settled() { return tossOn() || phase === 'pick' || phase === 'break'; }, get quiet() { return paused || tossOn() || !RP && ['wait', 'pick', 'aim', 'break', 'over'].includes(phase); },
     get poseTime() { return RP ? RP.t : clock; }, get poseSequence() { return RP || ball; },
     crowdSection, crowdAisle, crowdShirts, crowdSkins, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
     get ball() { return RP ? RP.snap : ball; }, get stumps() { return stumpsNow(); }, get W() { return W; }, get H() { return H; }, get camShift() { return camShift; }, viewZoom, get projectionFocal() { return focal; },

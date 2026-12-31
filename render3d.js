@@ -1226,9 +1226,12 @@ varying vec4 vFan;
     M(gMerge([blade, splice]), M3.blade);
     M(gLoft(hr), new T.MeshStandardMaterial({ color: 0x222a36, roughness: 0.85 }));
     const stm = new T.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 });
-    M(st(0.0132, false), stm).castShadow = false; g.userData.sticker = stm;
+    { const face = M(st(0.0132, false), stm); face.castShadow = false; face.name = 'sticker'; } g.userData.sticker = stm;
     const gold = stm.clone(); gold.color.set(0xffc83a); gold.emissive.set(0x5a3a00); gold.map = canvasTex(128, 256, (c, w, h) => { const k = c.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#fff3b0'); k.addColorStop(.5, '#ffd23c'); k.addColorStop(1, '#d99a10');
       c.clearRect(0, 0, w, h); c.fillStyle = k; c.fillRect(14, 8, 100, 240); c.fillStyle = '#5a3a00'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 34px "Rush Display", Impact, sans-serif'; c.fillText('FLARE', 64, 62); c.font = '900 76px sans-serif'; c.fillText('★', 64, 160); });
+    const looks = {};   // stickers from mystery cards (index.html CARDS): the gold one's shape in the card's colours
+    g.userData.lookOf = card => looks[card.id] ||= (() => { const m = gold.clone(); m.color.set(0xffffff); m.emissive.set(card.c[0]); m.emissiveIntensity = .16; m.map = canvasTex(128, 256, (c, w, h) => { const k = c.createLinearGradient(0, 0, 0, h); card.c.forEach((v, i) => k.addColorStop(i / (card.c.length - 1), v));
+      c.clearRect(0, 0, w, h); c.fillStyle = k; c.fillRect(14, 8, 100, 240); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 34px "Rush Display", Impact, sans-serif'; c.fillText('FLARE', 64, 62); c.font = '900 76px sans-serif'; c.fillText('★', 64, 160); }); return m; })();
     g.userData.gold = gold;   // the seven-day streak's sticker: on the face, and wrapped over the ridge at the back
     { const pos = [], uv = [], idx = [], rows = rings.slice(4, 14), Ya = rows[0][0].y, Yb = rows[rows.length - 1][0].y;
       for (const w of rows) for (let k = 5; k <= 9; k++) { const p = w[k]; pos.push(p.x * 1.002, p.y, p.z - 0.0016); uv.push((k - 5) / 4 * 0.78 + 0.11, 0.03 + 0.94 * (p.y - Yb) / (Ya - Yb)); }
@@ -3056,6 +3059,13 @@ varying vec4 vFan;
       this.eqKl = KEEPGLOVE.clone(); this.eqKr = KEEPGLOVE.clone();   // (built in code; the old model was a batting glove)
       for (const o of [this.eqGl, this.eqGr, this.eqKl, this.eqKr]) if (o) { o.visible = false; this.g.add(o); }
     }
+    dyeGloves(card) {   // batting gloves from a mystery card: padding, cuff and leather dyed (materials shared by everyone with that card)
+      const dyes = GRIP3.dyes ||= new Map();
+      for (const set of [this.gripG, this.gripGm, this.gloveCuff, this.gloveCuffM]) for (const g of Object.values(set || {})) g.traverse(o => { if (!o.isMesh) return;
+        const base = o.userData.undyed ||= o.material, part = /padding/.test(base.name) ? 0 : /cuff/.test(base.name) ? 1 : /leather|fabric/.test(base.name) ? 2 : -1; if (part < 0) return;
+        const key = card && base.uuid + card.id; if (card && !dyes.has(key)) { const m = base.clone(); if (part < 2) m.color.set(card.c[part]); else m.color.lerp(new T.Color(card.c[1]), .75); dyes.set(key, m); }
+        o.material = card ? dyes.get(key) : base; });
+    }
     attachGrip() {
       if (!this.bones || this.gripG || !GRIP3.ready) return;
       this.gripG = {};
@@ -3490,9 +3500,10 @@ varying vec4 vFan;
           if (pr.mirrored) ub.uDrive.value.x *= -1;
         } else ub.uDrive.value.set(0,0,0);
         ub.uShirt.value.copy(shirt.color); ub.uPants.value.copy(pants.color); ub.uTrim.value.copy(shirt === M3.batShirt ? M3.batTrim.color : shirt === M3.umpShirt ? M3.umpPants.color : M3.bowlTrim.color);
-        const pool = pr.umpire ? UMP : (team && FACE_POOL[team.id]) || MIX, at = team ? team.players.findIndex(p => (p.key || p.name) === pr.pid) : -1;
+        const at = team ? team.players.findIndex(p => (p.key || p.name) === pr.pid) : -1, home = at >= 0 && team.players[at].home;   // home: a My Club player keeps his country's face
+        const pool = pr.umpire ? UMP : (team && FACE_POOL[home ? home[0] : team.id]) || MIX;
         const pl = pr.own || (at >= 0 && team.players[at].mine ? team.players[at] : null), own = pl ? pl.face : at >= 0 && team.players[at].face;   // your own player (Settings → My player) picked his face and skin tone
-        const squadSlot = at >= 0 ? at + hash(team.id) : skinIdx;
+        const squadSlot = home ? home[1] + hash(home[0]) : at >= 0 ? at + hash(team.id) : skinIdx;
         let [fi, shade] = own || pool[(pr.faceKey ?? squadSlot) % pool.length], face = RIG.faces[fi % RIG.faces.length];
         const id = pl?.portraitId || (!own && pr.pid);
         const original = id && !(pl?.photo && pl.photo3d !== false) ? portraitHead(id,this.baseHead) : null;
@@ -3704,7 +3715,10 @@ varying vec4 vFan;
           placeEq(o, kn, down, sf, L / 0.44, this.openerFit ? .92 : 1);
         }
         this.eqBat.visible = hasBat;
-        { const gold = !!ownOf(pr)?.goldBat; if (hasBat && !!this.goldBat !== gold) { this.goldBat = gold; const A = BATGEAR.userData; this.eqBat.traverse(o => { if (o.name === 'goldBack') o.visible = gold; else if (o.isMesh && (o.material === A.sticker || o.material === A.gold)) o.material = gold ? A.gold : A.sticker; }); } }
+        { const card = pr.team === 'bat' && G.look?.bat, A = BATGEAR.userData, want = card ? card.id : ownOf(pr)?.goldBat ? 'gold' : '';   // a card's sticker, else the streak's gold one
+          if (hasBat && (this.batLook || '') !== want) { this.batLook = want; const m = card ? A.lookOf(card) : A.gold;
+            this.eqBat.traverse(o => { if (o.name === 'goldBack') { o.visible = !!want; o.material = m; } else if (o.name === 'sticker') o.material = want ? m : A.sticker; }); } }
+        if (this.gripG) { const card = pr.team === 'bat' && G.look?.glove, want = card ? card.id : ''; if ((this.gloveLook || '') !== want) { this.gloveLook = want; this.dyeGloves(card); } }
         if (hasBat && this.bat3) {   // the grip's one bat transform
           this.eqBat.matrix.compose(this.bat3.O, this.bat3.Bq, v3.set(1, 1, 1)); this.eqBat.matrixWorldNeedsUpdate = true;
         } else if (hasBat) {
