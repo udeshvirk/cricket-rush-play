@@ -93,6 +93,20 @@
   #nextTag { top: calc(52px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); font-weight: 700;
              letter-spacing: 0.14em; font-size: 13px; color: #f3efe4; background: var(--panel); padding: 3px 10px;
              display: flex; gap: 8px; align-items: baseline; pointer-events: none; }
+  /* a new player's three balls (firstStart()): one line at the top, everything else out of the way */
+  #firstTip { box-sizing: border-box; position: absolute; z-index: 6; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(470px, calc(100% - 24px));
+              display: flex; align-items: center; gap: 14px; padding: 13px 14px; background: #0d1a2bf2; border: 1px solid #b1cad63d; border-radius: 13px; box-shadow: 0 10px 30px #0006; }
+  #firstTip[hidden] { display: none; }
+  #firstTip p { flex: 1; margin: 0; font: 700 19px/1.25 var(--ui); color: var(--chalk); }
+  #firstTip.now { border-color: var(--teal); box-shadow: 0 0 0 2px #2ed3c666, 0 10px 30px #0006; } #firstTip.now p { color: var(--teal); }
+  #firstTip .dots { display: grid; gap: 5px; } #firstTip .dots i { width: 8px; height: 8px; border-radius: 50%; background: #ffffff30; } #firstTip .dots i.on { background: var(--amber); }
+  #firstTip button { min-height: 40px; padding: 0 12px; border: 1px solid #b1cad63d; border-radius: 8px; background: none; color: var(--muted); font: 600 14px var(--ui); cursor: pointer; }
+  #game.first :is(#tvbar, #mapwrap, #delivery, #batSide, #swipeHint, #nextTag) { visibility: hidden; }
+  #game.first:not(.first3) #shotSel { visibility: hidden; }
+  #game.first3 #shotSel button:not([data-k="loft"]) { opacity: .4; } #game.first3 #shotSel button[data-k="loft"]:not(.on) { animation: firstPulse 1s ease-in-out infinite; }
+  @keyframes firstPulse { 50% { box-shadow: 0 0 0 7px #ffb02e55; border-color: var(--amber); } }
+  @media (prefers-reduced-motion: reduce) { #game.first3 #shotSel button { animation: none !important; } }
+  @media (max-height: 460px) { #firstTip { left: calc(12px + env(safe-area-inset-left, 0px)); transform: none; width: 34vw; padding: 9px 10px; gap: 9px; flex-wrap: wrap; } #firstTip p { font-size: 15px; } #firstTip .dots { grid-auto-flow: column; order: 2; } #firstTip p { flex: 1 1 100%; } #firstTip button { order: 3; margin-left: auto; min-height: 34px; } }
   #nextTag .skip { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
 
   #banner { left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0.9); text-align: center; opacity: 0;
@@ -804,7 +818,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #menu .menu-primary::after, #menu .levels > *, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-82d4a89">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-44be643">
 </head>
 <body>
 
@@ -827,6 +841,7 @@
   </div>
   <div id="delivery" class="hud"></div>
   <div id="ffTag" class="hud" hidden>FAST-FORWARD ▸▸</div>
+  <div id="firstTip" hidden><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><p aria-live="polite"></p><button type="button" id="firstSkip">Skip</button></div>
   <div id="nextTag" class="hud" hidden>NEXT BALL<span class="skip"></span></div>
   <div id="fhBadge" class="hud" hidden>FREE HIT</div>
   <canvas id="fxLayer" class="hud"></canvas>
@@ -1172,7 +1187,7 @@
           <span class="touchonly">Tap the pitch to aim, tap <b class="hi">BOWL</b>, then tap it again</span><span class="keysonly">Click the pitch to aim, press <b class="hi">Space</b>, then press it again</span>
           to stop the needle in the <b class="ok">green</b>: the closer to the middle, the closer the ball lands to your aim.</li>
       </ol>
-      <div class="row"><button class="btn" id="howtoDone" type="button">Got it</button></div>
+      <div class="row"><button class="btn" id="howtoDone" type="button">Got it</button><button class="btn ghost" id="howtoTry" type="button">Try it: 3 balls</button></div>
     </div>
   </div>
 
@@ -1285,47 +1300,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-82d4a89"></script>
-<script src="franchise-teams.js?v=cricket-rush-82d4a89"></script>
-<script src="vendor/three.min.js?v=cricket-rush-82d4a89"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-82d4a89"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-82d4a89"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-82d4a89"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-82d4a89" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-82d4a89"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-82d4a89"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-82d4a89"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/config.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/motion.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-82d4a89"></script>
-<script src="commentary.js?v=cricket-rush-82d4a89"></script>
-<script src="identity-migration.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/groom.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/surface.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/profiles.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/fit.js?v=cricket-rush-82d4a89"></script>
-<script src="player-production/drive.js?v=cricket-rush-82d4a89"></script>
-<script src="render3d.js?v=cricket-rush-82d4a89"></script>
+<script src="tournament.js?v=cricket-rush-44be643"></script>
+<script src="franchise-teams.js?v=cricket-rush-44be643"></script>
+<script src="vendor/three.min.js?v=cricket-rush-44be643"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-44be643"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-44be643"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-44be643"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-44be643" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-44be643"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-44be643"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-44be643"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-44be643"></script>
+<script src="player-production/config.js?v=cricket-rush-44be643"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-44be643"></script>
+<script src="player-production/motion.js?v=cricket-rush-44be643"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-44be643"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-44be643"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-44be643"></script>
+<script src="commentary.js?v=cricket-rush-44be643"></script>
+<script src="identity-migration.js?v=cricket-rush-44be643"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-44be643"></script>
+<script src="player-production/groom.js?v=cricket-rush-44be643"></script>
+<script src="player-production/surface.js?v=cricket-rush-44be643"></script>
+<script src="player-production/profiles.js?v=cricket-rush-44be643"></script>
+<script src="player-production/fit.js?v=cricket-rush-44be643"></script>
+<script src="player-production/drive.js?v=cricket-rush-44be643"></script>
+<script src="render3d.js?v=cricket-rush-44be643"></script>
 <script>
 (() => {
 'use strict';
@@ -5767,7 +5782,8 @@ function beginBall(delay, announce) {
   if (idle) idleBalls = 0;
   if (M.mode === 'nets') {
     const n = M.nets;
-    if (n.repeat) n.current = n.history[n.replayIndex].delivery;
+    if (n.first) firstBall(n);
+    else if (n.repeat) n.current = n.history[n.replayIndex].delivery;
     else {
       const type = btype(bowlerP()), range = BOWL_TYPES[type].speed;
       const lesson = n.length === 'Opening over' ? OPENING_OVER[inn.balls % OPENING_OVER.length] : null;
@@ -5789,6 +5805,7 @@ function afterBall() {
   // the non-striker walks back in, unless they ran (he is in a crease already) or the over is done (the ends change)
   nsBackNext = ball && !(ball.play && ball.play.res.kind === 'runs' && ball.play.res.runs > 0) && !(inn && inn.overDone) ? NS_BACK : 0;
   if (M.mode === 'nets') {
+    if (M.nets.first) return firstNext();
     if (inn.balls < inn.maxBalls) {
       if (inn.balls % 6 === 0) inn.over = [];
       M.nets.repeat = false;
@@ -6075,7 +6092,7 @@ function finishBall(o, line) {
       i.balls++; i.runs += o.runs || 0; if (o.out) i.wkts++;
       i.over.push(o.out ? 'W' : String(o.runs || 0));
     }
-    updateScore(); showBanner(n.result, '', 'small');
+    updateScore(); if (n.first) firstResult(o); else showBanner(n.result, '', 'small');
     if (o.out || o.runs === 4 || o.runs === 6) {
       cheerForResult(o);
       sndCheer(o.runs === 6 ? 1 : .75); sndCrowd(.65,2.6); sndClap(.55);
@@ -6945,6 +6962,7 @@ function syncWake(id) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && wakeWant) syncWake(SCREENS.find(s => !$(s).hidden) ?? null); });
 function toMenu() {
+  firstTidy();
   M = null; inn = null; ball = null; phase = 'menu'; paused = false; setFF(false); holdBall = false;
   $('pick').hidden = true; $('meter').hidden = true; $('batline').hidden = true;
   hideBanner(); $('delivery').classList.remove('show'); $('timing').classList.remove('show');
@@ -7593,6 +7611,58 @@ function netsDelivery(repeat, index) {
   M.nets.repeat = repeat;
   paused = false; showScreen(null); beginBall(.5, false);
 }
+// A new player's first three balls (owner, 31 December 2026: "can players find the fun before the tutorial ends?"). Instead of the
+// How to play page: slow balls, one short line each. 1: the ball waits on green until he swings. 2: pick a side. 3: LOFT, for six.
+// A miss is bowled again (up to FIRST.tries), waiting on green. Then on to whatever he had tapped. Also from How to play. Runs on the Nets.
+const FIRST = { tries: 3, balls: [{ kmh: 92, pz: 4.4, line: -.1 }, { kmh: 96, pz: 4.4, line: -.06 }, { kmh: 96, pz: 3.6, line: -.04 }],
+  touch: ['When the ring turns green, swipe down.', 'The ball goes the way you swipe. Try left or right.', 'Now a six! Tap LOFT, then swipe on green.'],
+  keys: ['When the ring turns green, press S.', 'Hold ← or → to choose a side, then press S.', 'Now a six! Hold Shift and ↓, then press S.'] };
+function firstStart(then) {
+  try { localStorage.setItem(HOWTO_KEY, '1'); } catch (e) {}
+  const bat = { ...YOU, players: YOU.players.map(p => ({ ...p, left: false })) };
+  M = { mode: 'nets', overs: 1, cur: 0, teams: [bat, CHASE_OPP], diff: { ...DIFFS[0], win: 1.8, catchAI: .35 }, cond: { g: 1, t: 0, s: 0, p: 0 },
+    nets: { type: 'F', length: 'Full', history: [], first: { step: 0, tries: 0, ok: false, then: then || null, shot: shotType } }, innings: [] };
+  inn = newInnings(bat, CHASE_OPP, Infinity, Infinity, null, true); M.innings.push(inn);
+  inn.bowler = CHASE_OPP.players.findIndex(p => p.type === 'F'); inn.field = 'attacking';
+  setPace(); commentary.reset(); hideBatCard(); hideCard();
+  $('game').classList.add('first'); $('firstTip').hidden = false; setShot('shot');
+  paused = false; showScreen(null); beginBall(1.2, false);
+}
+function firstSay(text, now) { const p = $('firstTip').querySelector('p'); if (p.textContent !== text) p.textContent = text; $('firstTip').classList.toggle('now', !!now); }
+function firstBall(n) {
+  const f = n.first, b = FIRST.balls[f.step];
+  n.repeat = false; n.current = buildDelivery({ type: 'F', kmh: b.kmh, pz: b.pz, px: lineToPitch(b.line, b.pz), vi: 0 }); n.current.move = 0;
+  $('game').classList.toggle('first3', f.step === 2); if (f.step === 2 && !f.tries) setShot('shot');
+  [...$('firstTip').querySelectorAll('.dots i')].forEach((d, k) => d.classList.toggle('on', k <= f.step));
+  firstSay((touch ? FIRST.touch : FIRST.keys)[f.step]);
+}
+// Time stands still: on green for ball 1 (and any second try) until he swings; before ball 3 until LOFT is chosen.
+function firstHeld() {
+  const f = M.nets.first;
+  if (f.step === 2 && touch && phase === 'wait' && phaseT > -.25 && shotType !== 'loft') return true;
+  const green = phase === 'flight' && ball && (!f.step || f.tries) && !ball.swing && !ball.left && !pending && ball.t >= ball.Tstar - SWING_LAG;
+  if (green) firstSay(touch ? (f.step === 1 ? 'Now! Swipe left or right.' : 'Now! Swipe down.') : f.step === 1 ? 'Now! ← or →, and press S.' : f.step ? 'Now! Shift and ↓, and press S.' : 'Now! Press S.', true);
+  return !!green;
+}
+function firstResult(o) {
+  const f = M.nets.first, d = ball.decision, hit = d?.kind === 'hit' && !d.defend;
+  f.ok = hit && !o.out && (f.step < 2 || d.loft); f.tries++;
+  if (o.runs >= 4 && !o.out) showBanner(o.runs === 6 ? 'SIX!' : 'FOUR!', '', o.runs === 6 ? 'b6' : 'b4');
+  const last = f.step === 2 && (f.ok || f.tries >= FIRST.tries);
+  firstSay(last ? (f.ok ? 'You\'re ready!' : 'Good practice. You\'re ready!')
+    : f.ok ? (o.runs >= 4 ? 'What a shot!' : 'Good shot!')
+    : o.out && hit ? 'Caught! In a match you\'d be out.' : !d ? 'No swing that time. Try again.' : d.kind === 'hit' ? 'Good hit. Try again.' : d.dtTiming < 0 ? 'Too early. Wait for green.' : 'Too late. Go as it turns green.');
+}
+function firstNext() {
+  const f = M.nets.first;
+  if (f.ok || f.tries >= FIRST.tries) { f.step++; f.tries = 0; f.ok = false; }
+  if (f.step < 3) return beginBall(.9, false);
+  phase = 'break'; showControls(); setTimeout(() => { if (M?.nets?.first === f) firstLeave(); }, 0);
+}
+function firstLeave() { const then = M.nets.first.then; toMenu(); if (then) then(); }
+function firstTidy() { if (!M?.nets?.first) return; setShot(M.nets.first.shot); $('game').classList.remove('first', 'first3'); $('firstTip').hidden = true; }
+$('firstSkip').addEventListener('pointerdown', e => e.stopPropagation());
+$('firstSkip').addEventListener('click', () => { if (M?.nets?.first) { audio(); firstLeave(); } });
 function startChase(lv) {
   level = lv;
   M = { mode: 'chase', overs: lv.balls / 6, teams: [YOU, CHASE_OPP], innings: [], cur: 0, autoplay: null,
@@ -7671,6 +7741,7 @@ function pickGo() {
 
 // pause, scorecard, auto-play
 function openPause() {
+  if (M?.nets?.first) return;   // three balls: Back and Esc leave, nothing to pause
   if (!M || !ACTIVE.has(phase) || paused) return;
   paused = true;
   const nets = M.mode === 'nets';
@@ -7834,6 +7905,7 @@ function renderLevels() {
 function update(dt) {
   let playDt = dt;
   setMirror();
+  if (M?.nets?.first && firstHeld()) return;
   clock += dt; phaseT += dt;
   if (holdBall && phase === 'wait' && !paused) phaseT = Math.min(phaseT, GAP_END - 0.05);
   // One animation clock, regardless of flight -> play/result transitions.
@@ -9926,7 +9998,7 @@ const GUIDE_KEY = 'cricket-rush-timing-guide';
 let timingGuide = true;
 try { timingGuide = localStorage.getItem(GUIDE_KEY) !== 'off'; } catch (e) {}
 function drawTimingAid() {
-  if (!timingGuide || RP || !inn || !inn.userBats || phase !== 'flight' || !ball || !ball.atBat || ball.swing || ball.left || pending) return;
+  if (!timingGuide && !M?.nets?.first || RP || !inn || !inn.userBats || phase !== 'flight' || !ball || !ball.atBat || ball.swing || ball.left || pending) return;
   const ideal = ball.Tstar - SWING_LAG, ahead = ideal - ball.t, okW = 0.1 * userWin();
   if (ahead > 0.55 || ahead < -okW * 1.5) return;
   const c = toCam(MIR < 0 ? mx(ball.atBat) : ball.atBat);
@@ -10400,6 +10472,7 @@ function press(e) {
 function finishPress(dir) {
   if (!pending) return;
   const p = pending; pending = null;
+  if (M?.nets?.first && M.nets.first.step !== 1 && (dir === null || Math.abs(dir) > 100)) dir = 0;   // (up means behind him: straight, while he learns)
   const aim = shotType === 'defend' ? { defend: true, angle: dir } : dir === null ? null : { angle: dir };
   if (swipeVis) { swipeVis.dir = dir; swipeVis.t0 = clock; swipeVis.kind = shotType; }
   swing(shotType === 'loft', p.t, aim, userWin(), true);
@@ -10424,7 +10497,7 @@ function moveGuard(d) {   // d: -1 = toward the off side, +1 = toward the leg si
 const canBat = () => !paused && inn && inn.userBats && ACTIVE.has(phase);
 function keyShot(shift, block = false) {
   if (!canBat() || phase !== 'flight' || !ball || ball.swing || ball.left || pending) return;
-  const dir = keyAim();
+  const dir = keyAim() ?? (M?.nets?.first ? 0 : null);
   const kind = block ? 'defend' : shift ? 'loft' : dir === null ? 'defend' : 'shot';
   const aim = kind === 'defend' ? { defend: true, angle: dir } : { angle: dir ?? 0, keys: true };
   swipeVis = { keys: true, t0: clock, label: '', dir: aim.angle, kind };
@@ -10539,7 +10612,7 @@ canvas.addEventListener('pointercancel', canvasUp);
 const DIR_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
 window.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return;   // typing (My player's name)
-  if (e.code === 'Escape' || e.code === 'KeyP') { if (paused) resume(); else openPause(); return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (M?.nets?.first) goBack(); else if (paused) resume(); else openPause(); return; }
   if (!M || paused || (M.mode === 'nets' && phase === 'break')) return;
   if (phase === 'pick') { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); pickGo(); } return; }
   if (['Space', 'Enter', 'KeyS'].includes(e.code) && !e.repeat && skipGap()) { e.preventDefault(); return; }
@@ -10678,6 +10751,7 @@ function goBack() {
     myplayer: 'mypBack', mypview: 'mypViewBack', tournament: 'tournamentBack', nets: 'netsExit', chaseMenu: 'chaseBack',
     chalIn: 'chalDecline', pause: 'resume', end: 'toMenu' }[scr];
   if (own) { $(own).click(); return; }
+  if (M?.nets?.first) { toMenu(); return; }
   if (scr === 'toss') { ask('Leave the toss?', "The match hasn't started yet.", 'Main menu', toMenu); return; }
   if (scr === 'break') { $('quit').click(); return; }
   if (scr === 'menu' || !M) { leaveAsk(); return; }
@@ -10723,6 +10797,7 @@ document.body.classList.toggle('touchui', touch);
 function openHowto(then) {
   howtoFrom = SCREENS.find(s => !$(s).hidden) || 'menu'; howtoThen = then || null;
   try { localStorage.setItem(HOWTO_KEY, '1'); } catch (e) {}
+  $('howtoTry').hidden = !!M;   // (it would replace the match being played)
   showScreen('howto'); $('howto').scrollTop = 0;
 }
 $('howtoDone').addEventListener('click', () => {
@@ -10733,6 +10808,7 @@ $('howtoDone').addEventListener('click', () => {
 $('goHowto').addEventListener('click', () => { audio(); openHowto(); });
 $('pauseHowto').addEventListener('click', () => openHowto());
 $('settingsHowto').addEventListener('click', () => openHowto());
+$('howtoTry').addEventListener('click', () => { audio(); howtoThen = null; firstStart(); });
 function howtoSeen() {
   try { return !!localStorage.getItem(HOWTO_KEY) || !!localStorage.getItem(CAREER_KEY); } catch (e) { return true; }
 }
@@ -10741,7 +10817,7 @@ document.addEventListener('click', e => {   // the first game on this device: th
   const b = e.target.closest && e.target.closest('button');
   if (!b || !PLAY_BTNS.includes(b.id) || howtoSeen()) return;
   e.stopPropagation(); audio();
-  openHowto(() => b.click());
+  firstStart(() => b.click());
 }, true);
 let restartArmed = false;
 $('restartMatch').addEventListener('click', () => ask(M?.mode === 'nets' ? 'Restart net practice?' : 'Restart this match?', 'The score so far will be lost.', 'Restart', () => { audio(); rematch(); }));
