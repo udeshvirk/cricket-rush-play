@@ -818,7 +818,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #menu .menu-primary::after, #menu .levels > *, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-bfebc18">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-ee5bb72">
 </head>
 <body>
 
@@ -1221,7 +1221,7 @@
   <div id="journey" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2>Journey</h2><div class="gpurse"><i></i><b id="jCoins">0</b></div></div>
       <div class="jgrid">
-        <section class="jpath"><div class="jhead"><h3 id="jStage"></h3><span id="jStars"></span></div><div class="jbar"><i></i></div><p class="gsub" id="jNote"></p><div id="jSides"></div></section>
+        <section class="jpath"><div id="jTabs"></div><div class="jhead"><h3 id="jStage"></h3><span id="jStars"></span></div><div class="jbar"><i></i></div><p class="gsub" id="jNote"></p><div id="jSides"></div></section>
         <div class="jcol">
           <section class="jcard"><div class="jwho"><span id="jFace"></span><div><h3 id="jName"></h3><small id="jInfo"></small></div><button class="btn ghost" id="jEdit" type="button">Edit</button></div><div id="jSkills"></div></section>
           <section class="jcard"><h3>Daily streak</h3><div id="jDays"></div><p class="gsub" id="jDayNote"></p></section>
@@ -1234,7 +1234,7 @@
     <div class="gwrap">
       <div class="gtop"><h2>Match goals</h2><div class="gpurse"><i></i><b id="goalsCoins">0</b></div></div>
       <p class="gvs" id="goalsVs" hidden></p>
-      <p class="gsub">Do these while you bat. Do them all: <b id="goalsBonus">+150</b> bonus.</p>
+      <p class="gsub">Do these while you bat.<span id="goalsAll"> Do them all: <b id="goalsBonus">+150</b> bonus.</span></p>
       <div class="gcards" id="goalsCards"></div>
       <button class="gbtn" id="goalsGo" type="button"><span>Let's play</span></button>
     </div>
@@ -1340,47 +1340,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-bfebc18"></script>
-<script src="franchise-teams.js?v=cricket-rush-bfebc18"></script>
-<script src="vendor/three.min.js?v=cricket-rush-bfebc18"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-bfebc18"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-bfebc18"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-bfebc18"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-bfebc18" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-bfebc18"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-bfebc18"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-bfebc18"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/config.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/motion.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-bfebc18"></script>
-<script src="commentary.js?v=cricket-rush-bfebc18"></script>
-<script src="identity-migration.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/groom.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/surface.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/profiles.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/fit.js?v=cricket-rush-bfebc18"></script>
-<script src="player-production/drive.js?v=cricket-rush-bfebc18"></script>
-<script src="render3d.js?v=cricket-rush-bfebc18"></script>
+<script src="tournament.js?v=cricket-rush-ee5bb72"></script>
+<script src="franchise-teams.js?v=cricket-rush-ee5bb72"></script>
+<script src="vendor/three.min.js?v=cricket-rush-ee5bb72"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-ee5bb72"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-ee5bb72"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-ee5bb72"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-ee5bb72" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-ee5bb72"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-ee5bb72"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-ee5bb72"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/config.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/motion.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-ee5bb72"></script>
+<script src="commentary.js?v=cricket-rush-ee5bb72"></script>
+<script src="identity-migration.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/groom.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/surface.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/profiles.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/fit.js?v=cricket-rush-ee5bb72"></script>
+<script src="player-production/drive.js?v=cricket-rush-ee5bb72"></script>
+<script src="render3d.js?v=cricket-rush-ee5bb72"></script>
 <script>
 (() => {
 'use strict';
@@ -1598,38 +1598,51 @@ const YOU = { id: 'you', name: 'You', short: 'YOU', col: '#2ed3c6', helmet: '#18
 const CHASE_OPP = TEAMS[2];
 // Journey (owner, 31 December 2026): an offline career. Stage 1, street cricket: your player starts at 45 in a side of locals, five 2-over
 // opponents, a star for winning and one for each match goal; 6 stars finish the stage. Teams live here, not in TEAMS (setup, records and
-// tournaments never see them): JTEAMS[0] is your side; saved matches number them from J0 (teamAt / teamIdx).
+// tournaments never see them); saved matches number them from J0 (teamAt / teamIdx). Stage 2, the local club: 5 overs, five clubs, then a
+// final (the last side) that opens at 8 stars with one off every club; winning it finishes the stage. A match is M.journey = stage * 10 +
+// side. Each stage has your side first in JTEAMS, then the others (jBase). Add stages at the end only: saves count on the order.
 const JOURNEY_KEY = 'cricket-rush-journey', J0 = 1000;
-const JSTAGE = { name: 'Street cricket', next: 'Local club', overs: 2, stars: 6, win: 40, prize: 200, cap: 60,
-  sides: [['Lane Lions', 'LAN', '#e8743b', '#3a2230', 30, 0], ['Rooftop Rovers', 'ROO', '#8d6bd8', '#22264a', 38, 0], ['Corner Kings', 'COR', '#d8b13a', '#2f3a2c', 40, 1],
-          ['Market Street', 'MKT', '#d2506a', '#1f3444', 48, 1], ['Old Mill XI', 'MIL', '#4fb3a5', '#3b2f22', 56, 1]] };
+const JSTAGES = [
+  { name: 'Street cricket', overs: 2, stars: 6, win: 40, prize: 200, cap: 60, you: ['Gully Stars', 'GUL', '#2f8fe0', '#1b2350', 40],
+    sides: [['Lane Lions', 'LAN', '#e8743b', '#3a2230', 30, 0], ['Rooftop Rovers', 'ROO', '#8d6bd8', '#22264a', 38, 0], ['Corner Kings', 'COR', '#d8b13a', '#2f3a2c', 40, 1],
+            ['Market Street', 'MKT', '#d2506a', '#1f3444', 48, 1], ['Old Mill XI', 'MIL', '#4fb3a5', '#3b2f22', 56, 1]] },
+  { name: 'Local club', overs: 5, stars: 8, win: 60, prize: 400, cap: 70, cup: 'Club Cup', final: 5, you: ['Riverbank CC', 'RIV', '#a8324f', '#2a1626', 57],
+    sides: [['Harbour Town', 'HBT', '#3a9ad9', '#152a44', 42, 1], ['Station Road', 'STN', '#f08a2b', '#33231a', 46, 1], ['Hillcrest', 'HIL', '#7cc04b', '#1d3324', 50, 1],
+            ['Foundry Works', 'FDY', '#8f9bb0', '#23262e', 53, 1], ['Kingsway', 'KWY', '#e2c23a', '#26304f', 56, 1], ['Old Abbey', 'ABB', '#6a4fc4', '#1c1838', 60, 1]] },
+];
+const JSOON = 'Club League';   // the next stage, not built yet
+const jBase = st => JSTAGES.slice(0, st).reduce((n, x) => n + 1 + x.sides.length, 0), jStageOf = m => Math.floor(m / 10), jYou = st => JTEAMS[jBase(st)], jOpp = m => JTEAMS[jBase(jStageOf(m)) + 1 + m % 10];
 const JNAMES = ['Arlo Venn', 'Dev Marrin', 'Tomi Sarkel', 'Jory Pell', 'Kavi Drumm', 'Nilo Hask', 'Remy Tarn', 'Sami Orrel', 'Zane Mudd', 'Oren Kist', 'Bashi Lowe', 'Pax Ferrin', 'Ravi Stell', 'Ike Dorran', 'Milo Quint', 'Taz Wendle', 'Jai Corro'];
 const JOURS = ['Theo Lark', 'Amar Quill', 'Vik Solen', 'Beno Castle', 'Rafi Mirth', 'Hari Dunn', 'Noel Bright', 'Sunny Vale', 'Otis Ram', 'Leo Farrow', 'Zaid Penn'];   // your own side's
+const JCLUB = ['Alby Crane', 'Nico Farr', 'Dhruv Sall', 'Imran Voss', 'Cole Batten', 'Yash Merrow', 'Finn Osgood', 'Rohan Teal', 'Lewis Pike', 'Hamid Rook', 'Gus Ferrow', 'Neel Aster', 'Tariq Lund', 'Owen Strake', 'Manu Holt', 'Eli Garnet', 'Sahil Brode', 'Kit Lander', 'Aziz Morrow', 'Ned Shaw', 'Parth Vane', 'Luca Dray', 'Bilal Knox'];
+const JMATES = ['', 'Theo Lark', 'Ivo Penrose', 'Beno Castle', 'Karan Yule', 'Mick Tarrow', 'Sunny Vale', 'Adil Frome', 'Jonty Bell', 'Vir Stanton', 'Reece Colby'];   // three street mates come along
 const JTYPES = ['', '', 'M', '', '', 'O', 'M', 'L', 'F', 'F', 'M'];
-const jSide = (id, name, short, col, dark, st, k) => ({ id, name, short, col, dark, wk: 4, league: 'journey', players: JTYPES.map((type, i) => {
-  const n = (id === 'jr-you' ? JOURS[i] : JNAMES[(i * 3 + k * 5) % JNAMES.length]).split(' '), jit = (i * 7 + k * 3) % 7 - 3;
+const jSide = (id, name, short, col, dark, st, k, names) => ({ id, name, short, col, dark, wk: 4, league: 'journey', players: JTYPES.map((type, i) => {
+  const n = (id.startsWith('jr-you') ? names[i] || 'Your Player' : names[(i * 3 + k * 5) % names.length]).split(' '), jit = (i * 7 + k * 3) % 7 - 3;
   return { key: id + ':' + i, name: n[0][0] + '. ' + n[1], bat: Math.max(14, st + 6 - Math.round(i * 2.4) + jit), type, bowl: type ? st + jit : 0, left: (i + k) % 5 === 3 }; }) });
-const JTEAMS = [jSide('jr-you', 'Gully Stars', 'GUL', '#2f8fe0', '#1b2350', 40, 5), ...JSTAGE.sides.map((x, k) => jSide('jr-' + k, x[0], x[1], x[2], x[3], x[4], k))];
+const JTEAMS = JSTAGES.flatMap((S, st) => [jSide('jr-you' + (st || ''), ...S.you, 5, st ? JMATES : JOURS), ...S.sides.map((x, k) => jSide('jr-' + (st ? st + '-' : '') + k, ...x.slice(0, 5), k, st ? JCLUB : JNAMES))]);
 const teamAt = i => i >= J0 ? JTEAMS[i - J0] : TEAMS[i], teamIdx = t => { const j = JTEAMS.indexOf(t); return j >= 0 ? J0 + j : TEAMS.indexOf(t); };
 function jClean(d) {   // a saved or loaded career, every field checked
   if (!d || typeof d !== 'object') return null;
   const name = String(d.name || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18); if (!name) return null;
-  const skill = v => Math.round(mypClamp(+v || 45, 30, JSTAGE.cap)), stars = {};
-  JSTAGE.sides.forEach((x, k) => { const n = d.stars && d.stars[k] | 0; if (n > 0) stars[k] = Math.min(3, n); });
+  const part = (x, st) => { const stars = {}; JSTAGES[st].sides.forEach((_, k) => { const n = x?.stars && x.stars[k] | 0; if (n > 0 && k !== JSTAGES[st].final) stars[k] = Math.min(3, n); }); return { stars, done: !!x?.done }; };
+  const street = part(d, 0), more = []; for (let st = 1; st < JSTAGES.length && (st > 1 ? more[st - 2] : street).done; st++) more.push(part(d.more?.[st - 1], st));   // later stages: only once the one before is finished
+  const skill = v => Math.round(mypClamp(+v || 45, 30, JSTAGES[more.length].cap));
   const { team, slot, ...look } = mypClean({ ...d, name, team: 'ind', slot: 0, num: d.num || 1 });   // face, photo, tone, hand and number: as My players
   return { ...look, v: 1, name, type: look.type || 'M',
-    bat: skill(d.bat), pow: skill(d.pow), bowl: skill(d.bowl), stars, played: Math.max(0, d.played | 0), won: Math.max(0, d.won | 0), best: mypClamp(d.best | 0, 0, 999), done: !!d.done };
+    bat: skill(d.bat), pow: skill(d.pow), bowl: skill(d.bowl), ...street, more, played: Math.max(0, d.played | 0), won: Math.max(0, d.won | 0), best: mypClamp(d.best | 0, 0, 999) };
 }
 let journey = null; try { journey = jClean(JSON.parse(localStorage.getItem(JOURNEY_KEY) || 'null')); } catch (e) {}
 function photoReady(url) { const all = window.CR_PHOTO_IMGS || (window.CR_PHOTO_IMGS = new Map()); if (!all.has(url)) { const im = new Image(); im.src = url; all.set(url, im); } }   // decoded before his first frame
 function jPlace() {   // he opens the batting, and takes the ball if anyone does
   if (!journey) return; const j = journey;
-  JTEAMS[0].players[0] = { key: 'jr:' + j.name, name: j.name, bat: j.bat, pow: j.pow, bowl: j.bowl, type: j.type, left: j.left, mine: true, portraitId: j.portraitId, face: [j.face, MYP_TONES[j.tone].v], num: j.num, ...(j.photo ? { photo: j.photo, photo3d: j.photo3d, lm: j.lm, hair: j.hair, shape: j.shape } : {}), goldBat: loadStreak().gold };
+  const me = { key: 'jr:' + j.name, name: j.name, bat: j.bat, pow: j.pow, bowl: j.bowl, type: j.type, left: j.left, mine: true, portraitId: j.portraitId, face: [j.face, MYP_TONES[j.tone].v], num: j.num, ...(j.photo ? { photo: j.photo, photo3d: j.photo3d, lm: j.lm, hair: j.hair, shape: j.shape } : {}), goldBat: loadStreak().gold };
+  JSTAGES.forEach((_, st) => { jYou(st).players[0] = me; });
   if (j.photo && j.photo3d) photoReady(j.photo);
 }
 function saveJourney() { let ok = true; try { localStorage.setItem(JOURNEY_KEY, JSON.stringify(journey)); } catch (e) { ok = false; } jPlace(); return ok; }
 // Days in a row you played anything (one missed day a week is forgiven): coins, and a gold bat sticker on the seventh.
-const STREAK_KEY = 'cricket-rush-streak', DAY_COINS = [50, 60, 80, 100, 150, 200, 300];
+const STREAK_KEY = 'cricket-rush-streak', DAY_COINS = [10, 15, 20, 25, 30, 40, 50];
 function loadStreak() { try { const d = JSON.parse(localStorage.getItem(STREAK_KEY) || '{}'), day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : ''; return { n: Math.max(0, d.n | 0), last: day(d.last), miss: day(d.miss), gold: !!d.gold }; } catch (e) { return { n: 0, last: '', miss: '', gold: false }; } }
 const daysApart = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
 function streakNow(s, today) {   // the streak as it stands: 0 once broken; `miss`: playing today would use the week's missed day
@@ -3912,7 +3925,7 @@ function previewCam() {
 }
 function mypPreviewOpen() {
   const f = mypForm, name = ($('mypName').value || '').trim() || 'Your player';
-  mypPrev = { t0: clock, whole: false, team: f.journey ? JTEAMS[0] : TEAMS.find(t => t.id === f.team) || null, own: { name, num: f.num, mine: true, portraitId: f.portraitId, face: [f.face, MYP_TONES[f.tone].v], ...(f.photo ? { photo: f.photo, photo3d: f.photo3d !== false, lm: f.lm, hair: f.hair, shape: f.shape } : {}) } };
+  mypPrev = { t0: clock, whole: false, team: f.journey ? jYou(journey ? jLast() : 0) : TEAMS.find(t => t.id === f.team) || null, own: { name, num: f.num, mine: true, portraitId: f.portraitId, face: [f.face, MYP_TONES[f.tone].v], ...(f.photo ? { photo: f.photo, photo3d: f.photo3d !== false, lm: f.lm, hair: f.hair, shape: f.shape } : {}) } };
   if (f.photo) photoReady(f.photo);
   $('mypViewName').textContent = name + ' #' + f.num; $('mypViewZoom').textContent = 'Whole player';
   showScreen('mypview');
@@ -5756,7 +5769,7 @@ function saveMatch(cur = M?.cur) {   // cur: at a break, the innings about to st
   renderMatchLine();
 }
 function loadMatch() {
-  try { const d = JSON.parse(localStorage.getItem(MATCH_KEY)); return d && d.innings && d.innings[d.cur] && teamAt(d.a) && teamAt(d.b) && (d.journey == null || journey) ? d : null; } catch (e) { return null; }
+  try { const d = JSON.parse(localStorage.getItem(MATCH_KEY)); return d && d.innings && d.innings[d.cur] && teamAt(d.a) && teamAt(d.b) && (d.journey == null || journey && jStageOf(d.journey) <= journey.more.length) ? d : null; } catch (e) { return null; }
 }
 // Starting another match replaces the unfinished one (there is one slot): ask first (breaker playtest, 22 December 2026)
 function keepSaved(go) {
@@ -5782,7 +5795,7 @@ function resumeMatch() {
   M = { mode: 'match', overs: d.overs, diff: DIFFS[d.diff] || DIFFS[1], teams: [teamAt(d.a), teamAt(d.b)], cur: d.cur, autoplay: null,
         autoBowl: setup.autoBowl !== false, watchFast: false, series: d.series && series && !seriesState(series).done ? series : null,
         innings: all.slice(0, 2), so: all.slice(2),
-        tournamentId: d.tournamentId===tournament?.id?d.tournamentId:undefined, fixtureId:d.fixtureId, noBall: d.noBall || 0, cond: d.cond || null, slowers: d.slowers || 0, slowAt: d.slowAt || [], goals: goalsOk(d.goals), journey: JSTAGE.sides[d.journey] ? d.journey : undefined, simBat: !!d.simBat };
+        tournamentId: d.tournamentId===tournament?.id?d.tournamentId:undefined, fixtureId:d.fixtureId, noBall: d.noBall || 0, cond: d.cond || null, slowers: d.slowers || 0, slowAt: d.slowAt || [], goals: goalsOk(d.goals), journey: JSTAGES[jStageOf(d.journey)]?.sides[d.journey % 10] ? d.journey : undefined, simBat: !!d.simBat };
   if (d.handBack) { M.handBack = M.lastOver = true; M.autoBowl = false; }   // closed while bowling the last over himself
   if (d.chal) { M.chal = d.chal; if (d.chal.role === 'chase') { const T0 = chalTeam(d.chal.d.a, d.chal.d.na); M.teams[1] = T0; for (const i of M.innings) { if (i.bat === TEAMS[d.chal.d.a]) i.bat = T0; if (i.bowl === TEAMS[d.chal.d.a]) i.bowl = T0; } } }
   if (d.lastAsk) { commentary.reset(); inn = allInnings()[M.cur]; setPace(); paused = false; return lastOverAsk(); }   // closed on the LAST OVER screen: ask again
@@ -7504,7 +7517,7 @@ function renderEndOptions() {
   $('endRematch').textContent = 'Rematch (standalone)';
   if (M?.journey != null) { $('again').textContent = 'Back to Journey'; $('endRematch').hidden = false; $('endRematch').textContent = 'Play again'; }
 }
-// Three goals a match, met with your own bat (owner, 31 December 2026): bronze, silver, gold, each worth coins. Shown on a board before the
+// Three goals a match, met with your own bat (owner, 31 December 2026): bronze, silver, gold, worth coins in Journey (goalPay()). Shown on a board before the
 // match (goalsBoard()), ticked off as they happen (goalToast(), the three pips by the over), and paid at once into COIN_KEY, for the
 // journey mode to come. M.goals = [{id, tier, n, c, done}], kept in the saved match. Not in friends' challenges or Super Overs.
 const GOAL_KEY = 'cricket-rush-goals', COIN_KEY = 'cricket-rush-coins';
@@ -7554,18 +7567,19 @@ function pickGoals() {   // three from 10 overs up, one of each tier; two in 2 a
   });
   s.last = used; s.deal = { k, g: M.goals }; saveGoals(s);
 }
-const goalCoins = gs => gs.reduce((t, g) => t + (g.done && !g.paid ? TIERS[g.tier].coins : 0), 0) + (gs.every(g => g.done) && !gs.every(g => g.paid) ? goalBonus(gs) : 0);
+const goalPay = () => M?.journey != null;   // coins for goals in Journey only (owner, same day: normal matches gave far too many); elsewhere they are for the fun of it
+const goalCoins = gs => !goalPay() ? 0 : gs.reduce((t, g) => t + (g.done && !g.paid ? TIERS[g.tier].coins : 0), 0) + (gs.every(g => g.done) && !gs.every(g => g.paid) ? goalBonus(gs) : 0);
 const sameGoals = m => m && m.goals && phase !== 'over' ? m.goals.map(g => ({ ...g, c: 0, done: false, paid: g.done || g.paid || undefined })) : undefined;   // a match started again: the same goals, each paid once
 function goalCards(gs, mode) {   // mode: 'new' before the match, 'live' during it, 'end' after
   return gs.map((g, k) => '<div class="gcard t' + g.tier + (g.done ? ' done' : mode === 'end' ? ' missed' : '') + '" style="--k:' + k + '"><div class="gbadge"><b>' + (g.done ? '✓' : GOALS[g.id].ic(g.n)) + '</b></div>' +
     '<div class="gtext"><small>' + TIERS[g.tier].name + '</small><p>' + esc(goalText(g)) + '</p>' +
     (mode !== 'new' && !g.done && g.n > 1 ? '<div class="gbar"><i style="width:' + Math.min(100, 100 * g.c / g.n) + '%"></i></div><em>' + Math.min(g.c, g.n) + ' / ' + g.n + '</em>' : '') + '</div>' +
-    '<div class="gcoin"><i></i>' + TIERS[g.tier].coins + '</div></div>').join('');
+    (goalPay() ? '<div class="gcoin"><i></i>' + TIERS[g.tier].coins + '</div>' : '') + '</div>').join('');
 }
 function goalList(id, mode) {   // the same cards, small, in the pause menu, at the break and on the end screen
   const el = $(id), gs = M?.mode === 'match' && M.goals; el.hidden = !gs; if (!gs) return;
   const won = goalCoins(gs), all = gs.every(g => g.done);
-  el.innerHTML = '<div class="ghead"><span>' + (mode === 'end' && all ? 'All goals done! Bonus +' + goalBonus(gs) : 'Goals') + '</span>' + (mode === 'end' ? '<b>' + (won ? '+' + won : '0') + '<i></i></b><small>You have ' + coins() + '</small>' : '') + '</div><div class="gcards">' + goalCards(gs, mode) + '</div>';
+  el.innerHTML = '<div class="ghead"><span>' + (mode === 'end' && all ? 'All goals done!' + (goalPay() ? ' Bonus +' + goalBonus(gs) : '') : 'Goals') + '</span>' + (mode === 'end' && goalPay() ? '<b>' + (won ? '+' + won : '0') + '<i></i></b><small>You have ' + coins() + '</small>' : '') + '</div><div class="gcards">' + goalCards(gs, mode) + '</div>';
 }
 function goalPips() {
   const el = $('goalPips'), gs = M?.mode === 'match' && inn?.userBats && !inn.superOver && M.goals; el.hidden = !gs; if (!gs) return;
@@ -7573,7 +7587,7 @@ function goalPips() {
 }
 function goalsBoard(then, sub = '') {   // before the match
   pickGoals(); if (!M.goals) return then();
-  $('goalsCards').innerHTML = goalCards(M.goals, 'new'); $('goalsCoins').textContent = coins(); $('goalsBonus').textContent = '+' + goalBonus(M.goals); $('goalsGo').onclick = () => { audio(); then(); };
+  $('goalsCards').innerHTML = goalCards(M.goals, 'new'); $('goalsCoins').textContent = coins(); $('goalsCoins').parentElement.hidden = $('goalsAll').hidden = !goalPay(); $('goalsBonus').textContent = '+' + goalBonus(M.goals); $('goalsGo').onclick = () => { audio(); then(); };
   $('goalsVs').textContent = sub; $('goalsVs').hidden = !sub; showScreen('goals'); sndWhoosh(.6);
 }
 let goalQ = [], goalUntil = 0;
@@ -7593,35 +7607,44 @@ function goalStep() {   // one at a time, once the shot's own banner and the bat
   if (!goalQ.length || RP || bcUntil || !(phase === 'wait' || phase === 'result' && phaseT > 1.1)) return;
   const { g, all } = goalQ.shift(), el = $('goalTag'), n = all ? goalBonus(M.goals) : TIERS[g.tier].coins;
   el.className = 'hud ' + (all ? 'tall' : 't' + g.tier);
-  el.innerHTML = '<div class="gbadge"><b>✓</b></div><div class="gtext"><small>' + (all ? 'All goals done' : 'Goal complete') + '</small><p>' + (all ? 'Bonus!' : esc(goalText(g))) + '</p></div><div class="gcoin"><i></i>+' + n + '</div>';
+  el.innerHTML = '<div class="gbadge"><b>✓</b></div><div class="gtext"><small>' + (all ? 'All goals done' : 'Goal complete') + '</small><p>' + (all ? goalPay() ? 'Bonus!' : 'Well played!' : esc(goalText(g))) + '</p></div>' + (goalPay() ? '<div class="gcoin"><i></i>+' + n + '</div>' : '');
   hideCard(); el.hidden = false; goalUntil = clock + 3.4; goalPips(); sndPerfect(); if (all) sndStinger('streak'); buzz('perfect');
 }
 function goalClear() { goalQ = []; goalUntil = 0; $('goalTag').hidden = true; $('goalPips').hidden = true; }
-// ---- Journey screens (data by JSTAGE)
-const CHASE_COINS = 100;
+// ---- Journey screens (data by JSTAGES)
+const CHASE_COINS = 25;
 const starRow = (n, of = 3) => '<span class="jst" role="img" aria-label="' + n + ' of ' + of + ' stars">' + Array.from({ length: of }, (_, k) => '<i' + (k < n ? ' class="on"' : '') + '>★</i>').join('') + '</span>';
-const jAll = () => JSTAGE.sides.every((x, k) => journey.stars[k] > 0);
-const jTotal = () => Object.values(journey.stars).reduce((a, b) => a + b, 0), jOpen = k => !k || (journey.stars[k - 1] || 0) > 0;
+// j.stars / j.done are the street's (as saved since the first version); later stages are in j.more. jView: the stage on the map (null = the latest)
+let jView = null;
+const jLast = () => journey.more.length, jPart = st => st ? journey.more[st - 1] : journey, jCap = () => JSTAGES[jLast()].cap;
+const jTotal = (st = 0) => Object.values(jPart(st).stars).reduce((a, b) => a + b, 0);
+const jReady = (st = 0) => jTotal(st) >= JSTAGES[st].stars && JSTAGES[st].sides.every((x, k) => k === JSTAGES[st].final || jPart(st).stars[k] > 0);   // enough stars, one off everybody
+const jOpen = (st, k) => !k || jPart(st).done || (k === JSTAGES[st].final ? jReady(st) : (jPart(st).stars[k - 1] || 0) > 0);
 const JSKILLS = [['bat', 'Timing', 'more time to hit'], ['pow', 'Power', 'hits go further'], ['bowl', 'Bowling', 'harder to hit']];
-const trainCost = v => 40 + 20 * Math.max(0, Math.floor((v - 45) / 3));
-const skillStart = 45, TRAIN = 3;
-function renderJourneyLine() { const el = $('journeyLine'); if (el) el.textContent = !journey ? 'Start on the street. Play for your country.' : journey.name + ' · ' + JSTAGE.name + ' · ' + Math.min(jTotal(), 15) + ' ★'; }
+const trainCost = v => v < 60 ? 40 + 20 * Math.max(0, Math.floor((v - 45) / 3)) : 140 + 20 * Math.floor((v - 60) / 2);
+const skillStart = 45, trainStep = v => Math.min(v < 60 ? 3 : 2, jCap() - v);
+function renderJourneyLine() { const el = $('journeyLine'); if (el) el.textContent = !journey ? 'Start on the street. Play for your country.' : journey.name + ' · ' + (jPart(jLast()).done ? JSTAGES[jLast()].cup + ' winner' : JSTAGES[jLast()].name + ' · ' + jTotal(jLast()) + ' ★'); }
 function showJourney() {
   if (!journey) return journeyNew();
   if (M) { hl = null; toMenu(); }
-  const j = journey, n = jTotal(), purse = coins();
-  $('jCoins').textContent = purse; $('jStage').textContent = JSTAGE.name; $('jStars').innerHTML = '<b>' + Math.min(n, JSTAGE.stars) + '</b> / ' + JSTAGE.stars + ' ★';
-  $('journey').querySelector('.jbar i').style.width = Math.min(100, 100 * n / JSTAGE.stars) + '%';
-  $('jNote').textContent = j.done ? 'Stage complete! ' + JSTAGE.next + ' is the next stage, and it is still being built. You can keep playing here for stars and coins.' : 'Start on the street, end up playing for your country. A star for a win and one for each goal: get ' + JSTAGE.stars + ', with at least one off every team, to move up.';
-  const sv = loadMatch(), going = sv?.journey ?? -1;
-  const at = going >= 0 ? going : JSTAGE.sides.findIndex((x, k) => jOpen(k) && !j.stars[k]);
-  $('jSides').innerHTML = JSTAGE.sides.map((x, k) => '<button type="button" class="jside' + (jOpen(k) ? '' : ' shut') + (k === at ? ' next' : '') + '" data-k="' + k + '"' + (jOpen(k) ? '' : ' disabled') + ' style="--c:' + x[2] + '"><b>' + (k + 1) + '</b><span><strong>' + esc(x[0]) + '</strong><small>' +
-    (k === going ? '<b class="jgo">In progress · tap to carry on</b>' : jOpen(k) ? 'Strength ' + x[4] + ' · 2 overs' : 'Win a star against ' + esc(JSTAGE.sides[k - 1][0])) + '</small></span>' + (jOpen(k) ? starRow(j.stars[k] || 0) : '<em aria-hidden="true">🔒</em>') + '</button>').join('');
+  const sv = loadMatch(), going = sv?.journey ?? -1; if (jView === null || jView > jLast()) jView = jLast();
+  const j = journey, st = jView, S = JSTAGES[st], part = jPart(st), n = jTotal(st), purse = coins(), final = S.final;
+  $('jTabs').innerHTML = JSTAGES.map((x, i) => '<button type="button" data-st="' + i + '"' + (i > jLast() ? ' disabled' : '') + ' aria-pressed="' + (i === st) + '">' + esc(x.name) + (i > jLast() ? ' <em aria-hidden="true">🔒</em>' : jPart(i).done ? ' ✓' : '') + '</button>').join('');
+  $('jCoins').textContent = purse; $('jStage').textContent = jYou(st).name; $('jStars').innerHTML = '<b>' + n + '</b> / ' + S.stars + ' ★';
+  $('journey').querySelector('.jbar i').style.width = Math.min(100, 100 * n / S.stars) + '%';
+  $('jNote').textContent = part.done ? (st < jLast() ? 'Stage complete! You can still play here for stars and coins.' : S.cup + ' won! ' + JSOON + ' is next, and it is still being built. You can keep playing here for stars and coins.')
+    : final ? 'You play for a club now: ' + S.overs + ' overs a side. Get ' + S.stars + ' stars, with at least one off every club, then win the ' + S.cup + ' final.'
+    : 'Start on the street, end up playing for your country. A star for a win and one for each goal: get ' + S.stars + ', with at least one off every team, to move up.';
+  const at = jStageOf(going) === st ? going % 10 : S.sides.findIndex((x, k) => jOpen(st, k) && (k === final ? !part.done : !part.stars[k]));
+  $('jSides').innerHTML = S.sides.map((x, k) => { const open = jOpen(st, k), fin = k === final;
+    return '<button type="button" class="jside' + (open ? '' : ' shut') + (k === at ? ' next' : '') + '" data-k="' + (st * 10 + k) + '"' + (open ? '' : ' disabled') + ' style="--c:' + x[2] + '"><b>' + (fin ? 'F' : k + 1) + '</b><span><strong>' + (fin ? 'Final: ' : '') + esc(x[0]) + '</strong><small>' +
+    (st * 10 + k === going ? '<b class="jgo">In progress · tap to carry on</b>' : open ? 'Strength ' + x[4] + ' · ' + S.overs + ' overs' : fin ? S.stars + ' stars, one off every club' : 'Win a star against ' + esc(S.sides[k - 1][0])) + '</small></span>' +
+    (!open ? '<em aria-hidden="true">🔒</em>' : fin ? '<span class="jcup' + (part.done ? ' on' : '') + '" role="img" aria-label="' + S.cup + (part.done ? ' won' : ' not won yet') + '">🏆</span>' : starRow(part.stars[k] || 0)) + '</button>'; }).join('');
   jFace();
   $('jName').textContent = j.name; $('jInfo').textContent = j.played ? j.played + (j.played === 1 ? ' match' : ' matches') + ' · ' + j.won + ' won · best ' + j.best : 'Not played yet';
-  $('jSkills').innerHTML = JSKILLS.map(([id, name, what]) => { const v = j[id], full = v >= JSTAGE.cap, cost = trainCost(v), can = purse >= cost;
-    return '<div class="jskill"><span><strong>' + name + '</strong><small>' + what + '</small></span><b>' + v + '</b><div class="jbar"><i style="width:' + v + '%"></i><u style="left:' + JSTAGE.cap + '%"></u></div>' +
-      '<button type="button" class="jtrain" data-s="' + id + '"' + (full || !can ? ' disabled' : '') + ' aria-label="' + (full ? name + ' is at the most for this stage' : 'Train ' + name + ', ' + cost + ' coins') + '">' + (full ? 'MAX' : '+' + TRAIN + '<span class="gcoin"><i></i>' + cost + '</span>') + '</button></div>'; }).join('');
+  $('jSkills').innerHTML = JSKILLS.map(([id, name, what]) => { const v = j[id], full = v >= jCap(), cost = trainCost(v), can = purse >= cost;
+    return '<div class="jskill"><span><strong>' + name + '</strong><small>' + what + '</small></span><b>' + v + '</b><div class="jbar"><i style="width:' + v + '%"></i><u style="left:' + jCap() + '%"></u></div>' +
+      '<button type="button" class="jtrain" data-s="' + id + '"' + (full || !can ? ' disabled' : '') + ' aria-label="' + (full ? name + ' is at the most for this stage' : 'Train ' + name + ', ' + cost + ' coins') + '">' + (full ? 'MAX' : '+' + trainStep(v) + '<span class="gcoin"><i></i>' + cost + '</span>') + '</button></div>'; }).join('');
   const sk = loadStreak(), today = dayKey(), c = streakNow(sk, today), played = sk.last === today, done = c.n ? (c.n - 1) % 7 + 1 : 0, shown = played || done < 7 ? done : 0;
   $('jDays').innerHTML = DAY_COINS.map((v, k) => '<div class="jday' + (k < shown ? ' on' : k === shown && !played ? ' now' : '') + '"><small>Day ' + (k + 1) + '</small><b>' + (k < shown ? '✓' : v) + '</b></div>').join('');
   $('jDayNote').textContent = (played ? 'Today is done. Come back tomorrow.' : 'Finish any match or challenge today for ' + DAY_COINS[shown] + ' coins.') + (sk.gold ? ' You have the gold bat sticker.' : ' Day 7 also gives a gold bat sticker.') + (sk.miss && daysApart(sk.miss, today) < 7 && c.n ? ' You have used this week\'s missed day.' : ' You can miss one day a week.');
@@ -7634,33 +7657,38 @@ function journeyNew() {
   $('mypName').value = mypForm.name; $('mypMsg').textContent = ''; mypCropClose(); renderMyp(); showScreen('myplayer'); $('myplayer').scrollTop = 0;
 }
 function journeyMade(m) {   // from the editor: the look is new, his progress stays
-  const { bat, pow, bowl, stars, played, won, best, done } = journey || { bat: skillStart, pow: skillStart, bowl: skillStart, stars: {} };
-  const j = jClean({ ...m, bat, pow, bowl, stars, played, won, best, done }), old = journey; if (!j) { $('mypMsg').textContent = 'Use letters or numbers in his name.'; $('mypName').focus(); return; }
+  const { bat, pow, bowl, stars, played, won, best, done, more } = journey || { bat: skillStart, pow: skillStart, bowl: skillStart, stars: {} };
+  const j = jClean({ ...m, bat, pow, bowl, stars, played, won, best, done, more }), old = journey; if (!j) { $('mypMsg').textContent = 'Use letters or numbers in his name.'; $('mypName').focus(); return; }
   journey = j; if (!saveJourney()) { journey = old; jPlace(); $('mypMsg').textContent = 'No room to save on this device. Try without the photo.'; return; }
   renderJourneyLine(); showJourney();
 }
 const jFace = () => { $('jFace').innerHTML = mypThumb(journey); };
-function journeyPlay(k, gs) {   // straight to the match: no toss on the street
+function journeyPlay(m, gs) {   // m: stage * 10 + side. Straight to the match: no toss
+  const st = jStageOf(m), k = m % 10, S = JSTAGES[st], fin = k === S.final;
   keepSaved(() => {
     clearMatch(); jPlace(); commentary.reset();
-    M = { mode: 'match', overs: JSTAGE.overs, diff: DIFFS[JSTAGE.sides[k][5]], teams: [JTEAMS[0], JTEAMS[k + 1]], innings: [], cur: 0, autoplay: null, autoBowl: setup.autoBowl !== false, watchFast: false, series: null, noBall: setup.noBall,
-          cond: { g: 0, t: k % 2 ? 1 : 0, s: 0, p: k % 3 }, journey: k, goals: gs };
+    M = { mode: 'match', overs: S.overs, diff: DIFFS[S.sides[k][5]], teams: [jYou(st), jOpp(m)], innings: [], cur: 0, autoplay: null, autoBowl: setup.autoBowl !== false, watchFast: false, series: null, noBall: setup.noBall,
+          cond: st ? { g: fin ? 1 : [1, 0, 2][k % 3], t: fin ? 2 : k % 2, s: k === 2 ? 1 : 0, p: fin ? 0 : (k + 1) % 3 } : { g: 0, t: k % 2 ? 1 : 0, s: 0, p: k % 3 }, journey: m, goals: gs };
+    jView = st;
     ball = null; RP = null; MIR = 1; resetCoin(); const batFirst = Math.random() < .5;
-    goalsBoard(() => beginMatch(batFirst), JTEAMS[k + 1].name + ' · ' + (batFirst ? 'you bat first' : 'you bowl first'));
+    goalsBoard(() => beginMatch(batFirst), (fin ? S.cup + ' final · ' : '') + jOpp(m).name + ' · ' + (batFirst ? 'you bat first' : 'you bowl first'));
   });
 }
 function journeyEnd(won) {   // stars and pay for a finished match
   const el = $('endJourney'); el.hidden = M.journey == null; if (M.journey == null || !journey) return;
   if (M.simBat) { el.innerHTML = '<div class="jend"><div><b>No stars</b><small>The computer batted for you. Play it yourself to earn them.</small></div></div>'; return; }
-  const j = journey, k = M.journey, stars = (won ? 1 : 0) + (M.goals || []).filter(g => g.done).length, old = j.stars[k] || 0, me = M.innings.find(i => i.userBats)?.cards[0];
-  j.played++; if (won) { j.won++; coins(JSTAGE.win); } if (me) j.best = Math.max(j.best, me.runs);
-  if (stars > old) j.stars[k] = stars;
-  const canTrain = JSKILLS.some(([id]) => j[id] < JSTAGE.cap && coins() >= trainCost(j[id]));
-  const fin = !j.done && jTotal() >= JSTAGE.stars && jAll(); if (fin) { j.done = true; coins(JSTAGE.prize); }
+  const j = journey, st = jStageOf(M.journey), k = M.journey % 10, S = JSTAGES[st], part = jPart(st), cup = k === S.final, stars = (won ? 1 : 0) + (M.goals || []).filter(g => g.done).length, old = part.stars[k] || 0, me = M.innings.find(i => i.userBats)?.cards[0];
+  j.played++; if (won) { j.won++; coins(S.win); } if (me) j.best = Math.max(j.best, me.runs);
+  const was = jReady(st); if (!cup && stars > old) part.stars[k] = stars;
+  const canTrain = JSKILLS.some(([id]) => j[id] < jCap() && coins() >= trainCost(j[id]));
+  const fin = !part.done && (S.final ? cup && won : jReady(st)), ready = S.final && !part.done && !was && jReady(st);
+  if (fin) { part.done = true; coins(S.prize); if (JSTAGES[st + 1] && j.more.length === st) { j.more.push({ stars: {}, done: false }); jView = st + 1; } }
   saveJourney(); renderJourneyLine();
-  el.innerHTML = '<div class="jend">' + starRow(stars) + '<div><b>' + (fin ? 'Street cricket complete!' : stars > old ? (old ? 'New best against ' : 'Stars won against ') + esc(M.teams[1].name) : stars ? 'Your best here is ' + old + ' ★' : 'No stars this time') + '</b><small>' + Math.min(jTotal(), JSTAGE.stars) + ' of ' + JSTAGE.stars + ' ★' +
-    (won ? ' · Win +' + JSTAGE.win : '') + (fin ? ' · Stage +' + JSTAGE.prize : '') + (!won && canTrain ? '<br>You have coins to train him.' : '') + '</small></div></div>';
-  if (fin) { $('endTitle').textContent = JSTAGE.name.toUpperCase() + ' COMPLETE'; $('endTitle').className = 'result win'; $('endSub').textContent += ' You have finished the street. ' + JSTAGE.next + ' is still being built.'; }
+  const up = fin && JSTAGES[st + 1], head = fin ? (cup ? S.cup + ' winners!' : S.name + ' complete!') : cup ? (won ? 'Won the final again' : 'Not this time. Play the final again any time.') : ready ? 'You are in the ' + S.cup + ' final!' : stars > old ? (old ? 'New best against ' : 'Stars won against ') + esc(M.teams[1].name) : stars ? 'Your best here is ' + old + ' ★' : 'No stars this time';
+  el.innerHTML = '<div class="jend">' + (cup ? '<span class="jcup' + (won ? ' on' : '') + '">🏆</span>' : starRow(stars)) + '<div><b>' + head + '</b><small>' + (cup ? '' : jTotal(st) + ' of ' + S.stars + ' ★') +
+    ((won ? ' · Win +' + S.win : '') + (fin ? ' · Stage +' + S.prize : '')).slice(cup ? 3 : 0) + (up ? '<br>' + jYou(st + 1).name + ' want you. Skills can now reach ' + up.cap + '.' : !won && canTrain ? '<br>You have coins to train him.' : '') + '</small></div></div>';
+  if (fin) { $('endTitle').textContent = cup ? 'CHAMPIONS' : S.name.toUpperCase() + ' COMPLETE'; $('endTitle').className = 'result win'; $('endSub').textContent += up ? ' ' + up.name + ' is open.' : ' ' + JSOON + ' is still being built.'; }
+  if (fin && cup) { if (!quiet) celebrateCup(); return; }
   if (fin && !quiet) { confettiRain(); sndStinger('win'); }
 }
 function endDay() { const p = quiet || M?.simBat ? null : playedToday(), el = $('endDay'); el.hidden = !p; if (p) el.innerHTML = '🔥 Daily streak: day ' + p.n + ' <b>+' + p.pay + ' coins</b>' + (p.gold ? ' and a gold bat sticker for your Journey player' : ''); }
@@ -7679,16 +7707,17 @@ function journeyRead(text) {
     if (loadMatch()?.journey != null) clearMatch();
     try { localStorage.setItem(COIN_KEY, Math.round(clamp(+d.coins || 0, 0, 1e6))); localStorage.setItem(STREAK_KEY, JSON.stringify(d.streak || {})); localStorage.setItem(STREAK_KEY, JSON.stringify(loadStreak()));
       saveGoals({ done: Math.max(0, d.goals?.done | 0), last: (Array.isArray(d.goals?.last) ? d.goals.last : []).filter(id => typeof id === 'string' && GOALS[id]).slice(0, 3) }); } catch (e) {}
-    journey = j; saveJourney(); renderJourneyLine(); showJourney(); $('jMsg').textContent = 'Loaded.';
+    journey = j; jView = null; saveJourney(); renderJourneyLine(); showJourney(); $('jMsg').textContent = 'Loaded.';
   });
 }
 renderJourneyLine();
-$('goJourney').addEventListener('click', () => { audio(); showJourney(); });
+$('goJourney').addEventListener('click', () => { audio(); jView = null; showJourney(); });
+$('jTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; audio(); jView = +b.dataset.st; showJourney(); });
 $('journeyBack').addEventListener('click', () => { renderJourneyLine(); showScreen('menu'); });
 $('jEdit').addEventListener('click', () => { audio(); journeyNew(); });
 $('jSides').addEventListener('click', e => { const b = e.target.closest('.jside'); if (!b || b.disabled) return; audio(); if (loadMatch()?.journey === +b.dataset.k) resumeMatch(); else journeyPlay(+b.dataset.k); });
 $('jSkills').addEventListener('click', e => { const b = e.target.closest('.jtrain'); if (!b || b.disabled) return; const id = b.dataset.s, cost = trainCost(journey[id]);
-  if (coins() < cost || journey[id] >= JSTAGE.cap) return; audio(); coins(-cost); journey[id] = Math.min(JSTAGE.cap, journey[id] + TRAIN); saveJourney(); sndPerfect(); const y = $('journey').scrollTop; showJourney(); $('journey').scrollTop = y; });
+  if (coins() < cost || journey[id] >= jCap()) return; audio(); coins(-cost); journey[id] += trainStep(journey[id]); saveJourney(); sndPerfect(); const y = $('journey').scrollTop; showJourney(); $('journey').scrollTop = y; });
 $('jSave').addEventListener('click', () => journeySave());
 for (const id of ['jLoad', 'mypLoad']) $(id).addEventListener('click', () => $('jFile').click());
 $('jFile').addEventListener('change', async e => { const x = e.target.files[0]; e.target.value = ''; if (x) journeyRead(x.size < 1e6 ? await x.text() : ''); });
@@ -9402,6 +9431,7 @@ function matchWonNow(i) {
   return (i.runs >= i.target ? i.bat : i.bowl) === M.teams[0];
 }
 function isFinalFixture() {
+  if (M?.journey != null) return M.journey % 10 === JSTAGES[jStageOf(M.journey)].final && !jPart(jStageOf(M.journey)).done;
   if (!M.tournamentId || typeof tournament === 'undefined' || !tournament || tournament.id !== M.tournamentId) return false;
   const f = tournament.fixtures.find(x => x.id === M.fixtureId); return !!(f && f.stage === 'final');
 }
