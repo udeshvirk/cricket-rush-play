@@ -4226,7 +4226,7 @@ varying vec4 vFan;
     });
 
     { const c = G.coin; coinMesh.visible = !!c; if (c) { coinMesh.position.set(c.pos[0], c.pos[1], c.pos[2]); coinMesh.rotation.set(c.ang, 0, 0); } }
-    const bp = G.M ? ballPos() : null;
+    const bp = G.M || G.preview ? ballPos() : null;
     ballMesh.visible = ballGlow.visible = ballShadow.visible = !!bp;
     if (bp) {
       ballMesh.position.set(bp[0], bp[1], bp[2]); ballGlow.position.copy(ballMesh.position);
