@@ -16,10 +16,11 @@
   }
   function create(options) {
     var o = options || {}, ids = o.teamIds;
-    if (o.kind !== 'world' && o.kind !== 'ipl') throw new Error('Invalid tournament kind');
-    if (!Array.isArray(ids) || ids.length !== 10 || new Set(ids).size !== 10 ||
+    var size = o.kind === 'club' ? 7 : 10;   // club: Journey's Club League, one round of seven, then the top four play semi-finals
+    if (o.kind !== 'world' && o.kind !== 'ipl' && o.kind !== 'club') throw new Error('Invalid tournament kind');
+    if (!Array.isArray(ids) || ids.length !== size || new Set(ids).size !== size ||
         !ids.every(function (id) { return integer(id, 0, Number.MAX_SAFE_INTEGER); }))
-      throw new Error('Exactly ten distinct numeric team indices required');
+      throw new Error('Exactly ' + (size === 7 ? 'seven' : 'ten') + ' distinct numeric team indices required');
     if (ids.indexOf(o.userId) < 0) throw new Error('User team must be a participant');
     if (!integer(o.overs, 1, 50)) throw new Error('Overs must be an integer from 1 to 50');
     var diff = o.diff === undefined ? 'normal' : o.diff;
@@ -54,6 +55,14 @@
           }
           slot.splice(1, 0, slot.pop());
         }
+      }
+      return s;
+    }
+    if (o.kind === 'club') {
+      // Seven rounds, one side resting in each. ids[0] meets ids[1], ids[2]... in that order, plays first in each round and rests in the last.
+      for (var cr = 1; cr <= 7; cr++) for (var ci = 0; ci < 7; ci++) {
+        var cj = (cr - ci + 7) % 7;
+        if (ci < cj) s.fixtures.push({id: 'club-' + cr + '-' + (ci + 1), a: ids[ci], b: ids[cj], stage: 'league', round: cr, result: null});
       }
       return s;
     }
@@ -119,8 +128,8 @@
         add('sf2', B[0].id, A[1].id); return top;
       }
       if (!find('final')) return add('final', winner(find('sf1')), winner(find('sf2')));
-    } else if (s.kind === 'world') {
-      // A World Cup saved before groups: everyone played everyone, top four.
+    } else if (s.kind === 'world' || s.kind === 'club') {
+      // The Club League, or a World Cup saved before groups: everyone played everyone, top four.
       if (!find('sf1')) {
         var first = add('sf1', ranks[0], ranks[3]);
         add('sf2', ranks[1], ranks[2]); return first;
