@@ -657,3 +657,5 @@ body.touchui #settings .opt {min-height:42px}
 @media(max-width:600px){#jTabs{gap:6px}#jTabs button{padding:6px 4px;font-size:17px}}
 .jnats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jnat{min-height:64px;padding:10px 14px;border:0;border-left:8px solid var(--c);border-radius:8px;background:#10174f;color:#fff;text-align:left;cursor:pointer}.jnat strong{display:block;font:800 21px/1.1 var(--display)}.jnat small{font:600 13px/1.3 var(--ui);color:#c9d2ff}
 .jnat.again{min-height:44px;margin-left:8px;border:1px solid #ffffff30;font:700 14px var(--ui)}.jcaps{margin:14px 0 0;font:600 15px/1.4 var(--ui);color:#c9d2ff}.jcaps b{color:#fff;font-size:18px}.jside.was{cursor:default}.jside.was em{font:800 22px var(--display);color:#c6ff3d}
+.lggrp{margin:18px 0 0;font:800 19px/1.1 var(--display)}.lggrp+.lgtab{margin-top:4px}
+@media(max-width:1000px){#jTabs{gap:4px}#jTabs button{flex:1 1 auto;padding:6px 3px;font-size:16px;white-space:nowrap}}
