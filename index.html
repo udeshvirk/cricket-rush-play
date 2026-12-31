@@ -795,7 +795,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-b08af80">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-69c9e30">
 </head>
 <body>
 
@@ -1192,16 +1192,17 @@
 
   <div id="chalIn" class="screen" hidden>
     <div class="card">
-      <div class="title sm">YOU'RE <span>CHALLENGED</span></div>
+      <div class="title sm" id="chalInTitle">YOU'RE <span>CHALLENGED</span></div>
       <div class="tag" id="chalInText"></div>
       <label class="chal-name"><span class="lbl2">Your name</span><input id="chalInName" class="myp-input" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Your name"></label>
+      <div id="chalInLevel" hidden><div class="lbl2">Level for both of you</div><div class="opts" id="chalInDiff"></div></div>
       <p class="how" id="chalInNote"></p>
       <div class="row"><button class="btn" id="chalAccept" type="button">Accept the challenge</button><button class="btn ghost" id="chalDecline" type="button">Not now</button></div>
       <div class="scard" id="chalInCard"></div>
     </div>
   </div>
   <div id="journey" class="screen gscreen" hidden><div class="gwrap">
-      <div class="gtop"><h2>Journey</h2><div class="gpurse"><i></i><b id="jCoins">0</b></div></div>
+      <div class="gtop"><h2>Journey</h2><button type="button" class="gpurse" id="jStore" aria-label="Store"><i></i><b id="jCoins">0</b><span>Store</span></button></div>
       <div class="jgrid">
         <section class="jpath"><div id="jTabs"></div><div class="jhead"><h3 id="jStage"></h3><span id="jStars"></span></div><div class="jbar"><i></i></div><p class="gsub" id="jNote"></p><div id="jSides"></div></section>
         <div class="jcol">
@@ -1217,6 +1218,7 @@
       <form id="cForm" class="jcard" hidden><p class="gsub" id="cWelcome">Build a team, climb three divisions. You start with eleven basic players and three free mystery cards. Better players come from cards.</p>
         <label class="lbl2" for="cInput">Club name</label><input id="cInput" maxlength="16" autocomplete="off" placeholder="Riverside Kings"><div class="lbl2">Colour</div><div id="cCols" role="radiogroup" aria-label="Colour"></div><p class="gsub" id="cErr" role="alert"></p><button class="gbtn" id="cGo" type="submit">Start</button></form>
       <div id="cMain"><section class="jcard cplay"><div><div class="jhead"><h3 id="cDiv"></h3><span id="cPts"></span></div><div class="jbar"><i></i></div><p class="gsub" id="cNote"></p><p class="cvs" id="cVs"></p></div><div class="cbtns"><button type="button" class="gbtn" id="cPlay">Play</button><button type="button" class="btn" id="cCards"></button></div></section>
+        <section class="jcard cfriend"><div><h3>Play a friend</h3><p class="gsub">Your club against theirs.</p><ul id="cRivals"></ul></div><div class="cbtns"><button type="button" class="gbtn" id="cWait" hidden></button><button type="button" class="btn" id="cChal">Challenge a friend</button></div></section>
         <div class="jhead ctop"><h3>Your team <small id="cStr"></small></h3><button type="button" class="btn ghost" id="cBest">Pick best team</button></div><p class="gsub" id="cMsg" role="status"></p><div class="cset" id="cXI"></div>
         <div class="jhead ctop"><h3>Other players <small id="cHave"></small></h3></div><div class="cset" id="cBench"></div></div>
   </div></div>
@@ -1351,47 +1353,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-b08af80"></script>
-<script src="franchise-teams.js?v=cricket-rush-b08af80"></script>
-<script src="vendor/three.min.js?v=cricket-rush-b08af80"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-b08af80"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-b08af80"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-b08af80"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-b08af80" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-b08af80"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-b08af80"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-b08af80"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/config.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/motion.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-b08af80"></script>
-<script src="commentary.js?v=cricket-rush-b08af80"></script>
-<script src="identity-migration.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/groom.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/surface.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/profiles.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/fit.js?v=cricket-rush-b08af80"></script>
-<script src="player-production/drive.js?v=cricket-rush-b08af80"></script>
-<script src="render3d.js?v=cricket-rush-b08af80"></script>
+<script src="tournament.js?v=cricket-rush-69c9e30"></script>
+<script src="franchise-teams.js?v=cricket-rush-69c9e30"></script>
+<script src="vendor/three.min.js?v=cricket-rush-69c9e30"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-69c9e30"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-69c9e30"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-69c9e30"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-69c9e30" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-69c9e30"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-69c9e30"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-69c9e30"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/config.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/motion.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-69c9e30"></script>
+<script src="commentary.js?v=cricket-rush-69c9e30"></script>
+<script src="identity-migration.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/groom.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/surface.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/profiles.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/fit.js?v=cricket-rush-69c9e30"></script>
+<script src="player-production/drive.js?v=cricket-rush-69c9e30"></script>
+<script src="render3d.js?v=cricket-rush-69c9e30"></script>
 <script>
 (() => {
 'use strict';
@@ -1633,7 +1635,8 @@ const jSide = (id, name, short, col, dark, st, k, names) => ({ id, name, short, 
   return { key: id + ':' + i, name: n[0][0] + '. ' + n[1], bat: Math.min(96, Math.max(14, st + 6 - Math.round(i * 2.4) + jit)), type, bowl: type ? Math.min(96, st + jit) : 0, left: (i + k) % 5 === 3 }; }) });
 const JTEAMS = JSTAGES.flatMap((S, st) => [jSide('jr-you' + (st || ''), ...S.you, 5, st ? JMATES : JOURS), ...S.sides.map((x, k) => jSide('jr-' + (st ? st + '-' : '') + k, ...x.slice(0, 5), k, st ? JCLUB : JNAMES))]);
 const spinSides = new Map(), spinSide = t => { if (!spinSides.has(t)) spinSides.set(t, { ...t, spinOf: t, players: t.players.map((p, i) => p.type ? { ...p, type: i % 2 ? 'O' : 'L' } : p) }); return spinSides.get(t); };   // Spin Week: the same side with only spinners
-const teamAt = i => i >= E0 ? spinSide(teamAt(i - E0)) : i >= C0 ? (club ? CSIDES[i - C0] : undefined) : i >= J0 ? JTEAMS[i - J0] : TEAMS[i], teamIdx = t => { if (t.spinOf) return E0 + teamIdx(t.spinOf); const c = CSIDES.indexOf(t); if (c >= 0) return C0 + c; const j = JTEAMS.indexOf(t); return j >= 0 ? J0 + j : TEAMS.indexOf(t); };
+const F0 = 9000, CC = [{ id: 'cc-a', players: [] }, { id: 'cc-b', players: [] }];   // the two clubs of a friend's challenge (ccPlace)
+const teamAt = i => i >= F0 ? CC[i - F0] : i >= E0 ? spinSide(teamAt(i - E0)) : i >= C0 ? (club ? CSIDES[i - C0] : undefined) : i >= J0 ? JTEAMS[i - J0] : TEAMS[i], teamIdx = t => { if (CC.includes(t)) return F0 + CC.indexOf(t); if (t.spinOf) return E0 + teamIdx(t.spinOf); const c = CSIDES.indexOf(t); if (c >= 0) return C0 + c; const j = JTEAMS.indexOf(t); return j >= 0 ? J0 + j : TEAMS.indexOf(t); };
 function jClean(d) {   // a saved or loaded career, every field checked
   if (!d || typeof d !== 'object') return null;
   const name = String(d.name || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18); if (!name) return null;
@@ -1765,7 +1768,7 @@ function clubPlace() {   // the side for a match (club.side, fixed at its start 
 }
 function saveClub() { try { localStorage.setItem(CLUB_KEY, JSON.stringify(club)); } catch (e) {} }
 try { clubSet(JSON.parse(localStorage.getItem(CLUB_KEY) || 'null')); } catch (e) {}
-const offBook = () => M?.journey != null || M?.club != null || !!M?.event;   // Journey, My Club and event matches stay out of records
+const offBook = () => M?.journey != null || M?.club != null || !!M?.event || !!M?.chal?.cc;   // Journey, My Club and event matches stay out of records
 // Weekly events (owner, 31 December 2026: "events like FIFA ... specific money that works in the event only"). A new one every Monday, from the
 // date alone, so no server: three take turns, and Team of the Year runs in the first two whole weeks of January. Event matches pay tokens
 // (EV_PAY) for the first EV_FULL a day; tokens buy from that week's shop only and turn into a few coins when it ends. Everything comes back later.
@@ -5920,7 +5923,7 @@ function saveMatch(cur = M?.cur) {   // cur: at a break, the innings about to st
   renderMatchLine();
 }
 function loadMatch() {
-  try { const d = JSON.parse(localStorage.getItem(MATCH_KEY)); return d && d.innings && d.innings[d.cur] && teamAt(d.a) && teamAt(d.b) && (d.journey == null || journey && jStageOf(d.journey) <= journey.more.length) ? d : null; } catch (e) { return null; }
+  try { const d = JSON.parse(localStorage.getItem(MATCH_KEY)); if (d?.chal?.cc) ccPlace(d.chal.d); return d && d.innings && d.innings[d.cur] && teamAt(d.a) && teamAt(d.b) && (d.journey == null || journey && jStageOf(d.journey) <= journey.more.length) ? d : null; } catch (e) { return null; }
 }
 // Starting another match replaces the unfinished one (there is one slot): ask first (breaker playtest, 22 December 2026)
 function keepSaved(go) {
@@ -5934,7 +5937,7 @@ function renderMatchLine() {
   el.hidden = !d;
   quick.classList.toggle('big', !d);
   if (d) { const i = d.innings[d.cur];
-    $('resumeLine').textContent = (d.journey != null ? 'Journey · ' : d.club != null ? 'My Club · ' : EVENTS[d.event] ? EVENTS[d.event].name + ' · ' : '') + teamAt(d.a).short + ' v ' + teamAt(d.b).short + ' · ' + (d.overs === 20 ? 'T20' : d.overs === 50 ? 'ODI' : d.overs + ' overs') +
+    $('resumeLine').textContent = (d.journey != null ? 'Journey · ' : d.club != null ? 'My Club · ' : d.chal?.cc ? 'Friend · ' : EVENTS[d.event] ? EVENTS[d.event].name + ' · ' : '') + teamAt(d.a).short + ' v ' + teamAt(d.b).short + ' · ' + (d.overs === 20 ? 'T20' : d.overs === 50 ? 'ODI' : d.overs + ' overs') +
       ' · ' + teamAt(i.bat).short + ' ' + i.runs + '/' + i.wkts + (i.superOver ? ' in the Super Over' : ' after ' + ovWords(i.balls)) + (i.target ? ', chasing ' + i.target : ''); }
 }
 function resumeMatch() {
@@ -5946,7 +5949,7 @@ function resumeMatch() {
         tournamentId: d.tournamentId===tournament?.id?d.tournamentId:undefined, fixtureId:d.fixtureId, noBall: d.noBall || 0, cond: d.cond || null, slowers: d.slowers || 0, slowAt: d.slowAt || [], goals: goalsOk(d.goals), journey: JSTAGES[jStageOf(d.journey)]?.sides[d.journey % 10] ? d.journey : undefined, club: d.a === C0 && clubOpp(d.club) ? d.club : undefined, event: EVENTS[d.event] ? d.event : undefined, simBat: !!d.simBat };
   if (M.journey != null) M.noPay = jNoPay(M.journey);
   if (d.handBack) { M.handBack = M.lastOver = true; M.autoBowl = false; }   // closed while bowling the last over himself
-  if (d.chal) { M.chal = d.chal; if (d.chal.role === 'chase') { const T0 = chalTeam(d.chal.d.a, d.chal.d.na); M.teams[1] = T0; for (const i of M.innings) { if (i.bat === TEAMS[d.chal.d.a]) i.bat = T0; if (i.bowl === TEAMS[d.chal.d.a]) i.bowl = T0; } } }
+  if (d.chal) { M.chal = d.chal; if (!d.chal.cc && d.chal.role === 'chase') { const T0 = chalTeam(d.chal.d.a, d.chal.d.na); M.teams[1] = T0; for (const i of M.innings) { if (i.bat === TEAMS[d.chal.d.a]) i.bat = T0; if (i.bowl === TEAMS[d.chal.d.a]) i.bowl = T0; } } }
   if (d.lastAsk) { commentary.reset(); inn = allInnings()[M.cur]; setPace(); paused = false; return lastOverAsk(); }   // closed on the LAST OVER screen: ask again
   startInnings(M.cur, true);
   if (inningsOver()) endInnings();   // closed just after the last ball
@@ -6681,7 +6684,7 @@ function chalStartSet() {
   beginMatch(true);
 }
 async function chalInningsDone() {
-  const c = M.chal;
+  const c = M.chal; if (c.cc) return ccInningsDone();
   if (c.role === 'set') {
     const i = M.innings[0], t = x => TEAMS.indexOf(x);
     const d = { v: CHAL.v, n: c.name, a: t(i.bat), b: t(i.bowl), o: M.overs, df: Math.max(0, DIFFS.indexOf(M.diff)), nb: nbRule(), cd: M.cond,
@@ -6713,26 +6716,27 @@ function chalResult(a, b, setter, chaser) {
   if (b.runs === b.target - 1) return { you: 'tied', html: 'Scores level: ' + esc(setter) + ' and ' + esc(chaser) + ' tied on ' + b.runs + '.' };
   return { you: 'lost', html: chalSay(setter, a.bat) + ' won by ' + plural(b.target - 1 - b.runs, 'run') + '.' };
 }
-function chalEndCommon(list, note) {
+function chalEndCommon(list, note) { chalSayText = '';
   const sc = i => i.bat.short + ' ' + i.runs + '/' + i.wkts;
   $('endStats').innerHTML = list.map(i => '<div><b>' + esc(sc(i)) + '</b><span>' + ovStr(i.balls) + ' overs</span></div>').join('');
   $('endAwards').textContent = ''; $('seriesChoice').hidden = true; $('finishSeries').hidden = true; $('endRematch').hidden = true;
   $('trophy').hidden = true; $('endTitle').classList.remove('champ-title');
   $('chalNote').hidden = false; $('chalNote').textContent = note; $('chalBtns').hidden = !chalLink;
   $('chalSend').textContent = 'Send to a friend'; $('chalCopy').textContent = 'Copy link';
-  $('again').textContent = M.chal.role === 'set' ? 'Bat again' : 'Challenge back';
+  $('again').textContent = M.chal.cc ? 'My Club' : M.chal.role === 'set' ? 'Bat again' : 'Challenge back';
   renderTabs('endTabs', 'endCard', list.length - 1);
   showScreen('end');
 }
 function chalAgain() {   // setter: a fresh challenge, same settings; chaser: set one back as his own side
-  const c = M.chal, I = M.innings;
+  const c = M.chal, I = M.innings; if (c.cc) { toMenu(); return showClub(); }
   const a = c.role === 'set' ? TEAMS.indexOf(I[0].bat) : TEAMS.indexOf(I[1].bat), b = c.role === 'set' ? TEAMS.indexOf(I[0].bowl) : c.d.a;
   Object.assign(setup, { a, b, overs: M.overs, series: 0, tournament: false });
   chalLink = ''; toMenu(); chalOpenSetup();
 }
+let chalSayText = '';   // a club challenge's own words
 async function chalShare() {
   if (!chalLink) return;
-  const text = M && M.chal && M.chal.role === 'set' ? 'Beat my score in Stumpflare! ' + $('endSub').textContent : 'Stumpflare challenge result: ' + $('endSub').textContent;
+  const text = chalSayText || (M && M.chal && M.chal.role === 'set' ? 'Beat my score in Stumpflare! ' + $('endSub').textContent : 'Stumpflare challenge result: ' + $('endSub').textContent);
   if (navigator.share) { try { await navigator.share({ title: 'Stumpflare challenge', text, url: chalLink }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   chalCopy();
 }
@@ -6744,8 +6748,9 @@ $('chalSend').addEventListener('click', chalShare);
 $('chalCopy').addEventListener('click', chalCopy);
 // --- opening a link: a challenge to accept, or a result to see
 async function chalFromHash() {
-  const m = /^#([cr])=([jz][A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
+  const m = /^#([crk])=([jz][A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
   history.replaceState(history.state, '', location.pathname + location.search);   // (a reload doesn't open it again)
+  if (m[1] === 'k') return ccFromLink(m[2]);
   let d; try { d = await chalUnpack(m[2]); } catch (e) { ask('This challenge link doesn\'t work', 'It may have been cut short or changed. Ask your friend to send it again.', 'OK', null); return; }
   if (!TEAMS[d.a] || !TEAMS[d.b]) return;
   if (m[1] === 'r') return chalShowResult(d);
@@ -6754,6 +6759,7 @@ async function chalFromHash() {
   $('chalInText').innerHTML = '<b>' + esc(d.n) + '</b> made <b>' + i.runs + '/' + i.wkts + '</b> for ' + esc(A.name) + ' in ' + ovWords(i.balls) + '. Bat as <b>' + esc(B.name) +
     '</b> and chase <b>' + (i.runs + 1) + '</b> off ' + i.maxBalls + ' balls.';
   $('chalInNote').textContent = (DIFFS[d.df] || DIFFS[1]).name + ' · ' + condText(d.cd || COND0) + ' · no-balls ' + ['off', 'on', 'with free hit'][d.nb || 0] + '. The computer bowls ' + A.name + '\'s overs.';
+  ccMode = null; $('chalInLevel').hidden = true; $('chalInTitle').innerHTML = 'YOU\'RE <span>CHALLENGED</span>'; $('chalAccept').textContent = 'Accept the challenge'; $('chalInCard').hidden = false; $('chalInName').parentElement.hidden = false;
   $('chalInName').value = chalMyName();
   setScorecard('chalInCard', i);
   showScreen('chalIn');
@@ -6770,8 +6776,91 @@ function chalAccept() {
   M.innings = [a, newInnings(B, A, a.maxBalls, 10, a.runs + 1, true)];
   startInnings(1);
 }
-$('chalAccept').addEventListener('click', () => keepSaved(chalAccept));
-$('chalDecline').addEventListener('click', () => { chalIncoming = null; toMenu(); });
+$('chalAccept').addEventListener('click', () => ccMode ? ccGo() : keepSaved(chalAccept));
+$('chalDecline').addEventListener('click', () => { chalIncoming = null; if (ccMode && club) return showClub(); toMenu(); });
+// ---- Club v club (owner, 31 December 2026: "challenge a friend also should be between your own clubs, then only they will feel the need
+// of having a better team"). Neither phone knows the other's club, so three links, all #k=: 1. my club (nothing to play first); 2. my friend
+// bats against my bowlers with his club, and the link brings back both clubs and his innings; 3. I chase it against his bowlers, and the
+// result goes back. The clubs in the links are as they were when sent, so cards opened in between change nothing. 5 overs, free hits, and the
+// sender's level (df) for both, whatever the friend's own setting is (owner, 31 December 2026). Each match counts once (rivals.done keeps the link to send again). d: id, n/u/a = who sent it (name, device, club), m/w/b =
+// his friend, cd conditions, i = the friend's innings, j = the chase.
+const CCL = { salt: 'stumpflare-club-v1', v: 1, key: 'cricket-rush-rivals' }, rndId = n => Array.from({ length: n }, () => '0123456789abcdefghijklmnopqrstuvwxyz'[Math.random() * 36 | 0]).join('');
+const ccId = x => /^[\w.-]{1,24}$/.test(x) && x !== '__proto__' ? x : '';
+let ccMode = null, ccNow = null, ccDiff = 1, rivals = { u: '', vs: {}, done: {}, wait: null };
+try { const x = JSON.parse(localStorage.getItem(CCL.key) || '{}'); rivals.u = ccId(x.u); if (x.vs && typeof x.vs === 'object') for (const [k, v] of Object.entries(x.vs)) if (ccId(k) && v) rivals.vs[k] = { n: chalClean(v.n), c: chalClean(v.c), w: v.w | 0, l: v.l | 0, t: v.t | 0 };
+  if (x.done && typeof x.done === 'object') rivals.done = x.done; if (ccOk(x.wait)) rivals.wait = x.wait; } catch (e) {}
+if (!rivals.u) rivals.u = rndId(8);
+function saveRivals() { const k = Object.keys(rivals.done); for (const x of k.slice(0, Math.max(0, k.length - 20))) delete rivals.done[x]; try { localStorage.setItem(CCL.key, JSON.stringify(rivals)); } catch (e) {} }
+function ccPack() {   // my club for a link: card ids and how much better each has got; my Journey player in figures
+  const pl = clubOrder(club.xi).map(id => { if (id !== 'me') return [id, Math.min(CLUB_UP, (club.own[id] || 1) - 1)]; const p = clubP(id); return ['me', p.name, p.bat, p.pow | 0, p.bowl | 0, p.type || '', p.left ? 1 : 0, p.num | 0, Array.isArray(p.face) ? p.face : null]; });
+  return { n: club.name, c: club.col, p: pl };
+}
+function ccTeam(x, id, mine, avoid) {   // a club out of a link, every field checked; null if this version doesn't know one of its cards
+  if (!x || !Array.isArray(x.p) || x.p.length !== 11) return null; const name = String(x.n || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').trim().slice(0, 16); if (!name) return null; let c = CLUB_COLS[x.c] ? x.c : 0; if (c === avoid) c = (c + 4) % CLUB_COLS.length;
+  const num = (v, a, b) => mypClamp(Math.round(+v || 0), a, b), kps = [], ps = x.p.map((q, i) => {
+    if (!Array.isArray(q)) return null;
+    if (q[0] === 'me') { const type = 'FMOL'.includes(q[5]) ? q[5] : '', own = mine && journey ? jYou(0).players[0] : null, nm = String(q[1] || 'Player').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').slice(0, 20) || 'Player', f = Array.isArray(q[8]) ? q[8] : null;
+      return { ...(own && own.name === nm ? own : f && Number.isInteger(f[0]) && f[0] >= 0 && f[0] < 20 && MYP_TONES.some(t => t.v === f[1]) ? { face: f } : {}), key: 'jr:' + nm, name: nm, bat: num(q[2], 10, 99), pow: num(q[3], 10, 99), bowl: type ? num(q[4], 10, 99) : 0, type, left: !!q[6], num: num(q[7], 0, 99) }; }
+    const card = CLUBBERS.get(q[0]); if (!card) return null; if (card.kp) kps.push(i); const up = num(q[1], 0, CLUB_UP), p = card.p; return { ...p, bat: Math.min(99, p.bat + up), bowl: p.type ? Math.min(99, p.bowl + up) : 0 };
+  });
+  if (ps.some(p => !p) || ps.filter(p => p.type).length < 5 || new Set(ps.map(p => p.key)).size < 11) return null; const dry = ps.findIndex(p => !p.type);
+  return { id, name, short: name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase() || 'CLB', col: CLUB_COLS[c], dark: '#1b2350', league: 'club', players: ps, wk: kps.length ? kps[0] : dry >= 0 ? dry : 4 };
+}
+const ccBoth = d => [ccTeam(d.a, 'cc-a', d.u === rivals.u), d.b ? ccTeam(d.b, 'cc-b', d.w === rivals.u, d.a.c) : null];
+function ccOk(d) { return !!(d && typeof d === 'object' && d.v === CCL.v && ccId(d.id) && ccId(d.u) && chalClean(d.n) && ccTeam(d.a, 'x') && (!d.b || ccId(d.w) && chalClean(d.m) && ccTeam(d.b, 'x') && d.i)); }
+function ccPlace(d) { ccBoth(d).forEach((t, k) => { if (t) Object.assign(CC[k], t); }); }
+const ccLevel = d => DIFFS[d.df] || DIFFS[1], ccKey = d => d.id + '.' + (d.w || rivals.u), ccLine = t => '<b>' + esc(t.name) + '</b> (strength ' + teamRating(t).overall + ')', ccLink = async d => chalUrl('k', await linkPack(CCL.salt, d));
+async function ccFromLink(t) {
+  let d = null; try { d = await linkUnpack(CCL.salt, t); } catch (e) {}
+  if (!d || !ccOk(d)) { ask('This challenge link doesn\'t work', d && d.v !== CCL.v || d && d.a ? 'It comes from another version of the game. Close Stumpflare, open it again and try once more.' : 'It may have been cut short or changed. Ask your friend to send it again.', 'OK', null); return; }
+  if (d.j) return ccResult(d);
+  if (d.i ? d.w === rivals.u : d.u === rivals.u) { ask(d.i ? 'This is your own score' : 'This is your own challenge', 'Send the link to ' + (d.i ? chalClean(d.n) : 'a friend') + ' to play.', 'OK', null); return; }
+  if (rivals.done[ccKey(d)]) return ccAgain(d);
+  rivals.wait = d; saveRivals(); ccOpen(d);
+}
+function ccAgain(d) { ask('You have played this one', 'Send it to ' + chalClean(d.i ? d.m : d.n) + ' again?', 'Send', () => { chalLink = rivals.done[ccKey(d)]; chalSayText = 'Stumpflare: ' + (d.i ? 'our result.' : 'my score. Your turn!'); chalShare(); }); }
+function ccOpen(d) {   // no d: send my club; d without an innings: bat first against it; with one: chase it
+  if (!d && !club) return showClub(); ccNow = d || null; ccMode = !d ? 'send' : d.i ? 'chase' : 'bat'; chalIncoming = null; $('chalInCard').hidden = ccMode !== 'chase'; $('chalInName').parentElement.hidden = ccMode === 'chase'; $('chalInName').value = chalMyName();
+  $('chalInTitle').innerHTML = !d ? 'CHALLENGE <span>A FRIEND</span>' : d.i ? 'YOUR <span>TURN</span>' : 'YOU\'RE <span>CHALLENGED</span>'; const [A, B] = d ? ccBoth(d) : [ccTeam(ccPack(), 'x', true)], note = '5 overs each.', level = d ? 'Level: ' + ccLevel(d).name + ', the same for both of you. ' : ''; $('chalInLevel').hidden = !!d; if (!d) { ccDiff = DIFFS[setup.diff] ? setup.diff : 1; const show = () => optButtons('chalInDiff', DIFFS.map(x => ({ html: x.name })), (it, k) => k === ccDiff, (it, k) => { ccDiff = k; show(); }); show(); }
+  if (!d) { $('chalInText').innerHTML = ccLine(A) + ' against your friend\'s club.'; $('chalInNote').textContent = '1. Send your club. 2. Your friend bats against your bowlers. 3. You get a link back and chase their score. ' + note; $('chalAccept').textContent = 'Send my club'; }
+  else if (d.i) { const i = innUnpack(d.i, B, A, false, null); $('chalInText').innerHTML = '<b>' + esc(chalClean(d.m)) + '</b> made <b>' + i.runs + '/' + i.wkts + '</b> for ' + ccLine(B) + '. Chase <b>' + (i.runs + 1) + '</b> with ' + ccLine(A) + '.'; $('chalInNote').textContent = level + condText(d.cd || COND0) + '. Your team is as it was when you sent the challenge.'; setScorecard('chalInCard', i); $('chalAccept').textContent = 'Play'; }
+  else { $('chalInText').innerHTML = '<b>' + esc(chalClean(d.n)) + '</b> challenges you with ' + ccLine(A) + '. ' + (club ? 'You bat first with ' + ccLine(ccTeam(ccPack(), 'x', true)) + '.' : 'Start your own club to play. It\'s free.'); $('chalInNote').textContent = level + (club ? 'Then ' + chalClean(d.n) + ' chases your score. ' : 'You get eleven players and three mystery cards. The challenge waits in My Club. ') + note; $('chalAccept').textContent = club ? 'Play' : 'Start my club'; $('chalInName').parentElement.hidden = !club; }
+  showScreen('chalIn');
+}
+async function ccGo() {
+  audio(); if (ccMode === 'bat' && !club) { ccMode = null; toMenu(); return showClub(); }
+  const name = ccMode === 'chase' ? chalClean(ccNow.n) : chalClean($('chalInName').value); if (!name) { $('chalInName').focus(); $('chalInName').placeholder = 'Type your name first'; return; } if (ccMode !== 'chase') chalSaveName(name); $('chalInLevel').hidden = true;
+  if (ccMode === 'send') { saveRivals(); chalLink = await ccLink({ v: CCL.v, id: rndId(8), n: name, u: rivals.u, a: ccPack(), cd: rollCond(), df: ccDiff }); chalSayText = 'Can your club beat ' + club.name + '? Play me in Stumpflare!'; $('chalInNote').textContent = 'Level: ' + DIFFS[ccDiff].name + ', the same for both of you. Send the link to your friend. When they have batted, they send a link back to you.'; return chalShare(); }
+  const d = ccNow, mode = ccMode; keepSaved(() => {
+    clearMatch(); const D = mode === 'bat' ? { ...d, m: name, w: rivals.u, b: ccPack() } : d; ccPlace(D); const [A, B] = CC, me = mode === 'bat' ? B : A, keep = series; series = null; commentary.reset(); ccMode = null;
+    M = { mode: 'match', overs: 5, diff: ccLevel(d), teams: mode === 'bat' ? [B, A] : [A, B], innings: [], cur: 0, autoplay: null, autoBowl: true, watchFast: false, series: null, noBall: 2, cond: d.cd || COND0, chal: { cc: true, role: mode === 'bat' ? 'set' : 'chase', name, d: D } };
+    series = keep; ball = null; RP = null; MIR = 1; if (mode === 'bat') return beginMatch(true);
+    const a = innUnpack(d.i, B, A, false, null); M.innings = [a, newInnings(me, B, a.maxBalls, 10, a.runs + 1, true)]; startInnings(1);
+  });
+}
+const ccRun = i => i.runs + '/' + i.wkts, ccRec = v => 'won ' + v.w + ', lost ' + v.l + (v.t ? ', tied ' + v.t : '');
+function ccCount(u, n, c, res) { const v = rivals.vs[u] ||= { w: 0, l: 0, t: 0 }; Object.assign(v, { n: chalClean(n), c }); v[res === 'won' ? 'w' : res === 'lost' ? 'l' : 't']++; return v; }
+async function ccInningsDone() {
+  const c = M.chal, d = c.d, tt = $('endTitle'), key = ccKey(d); phase = 'over'; clearMatch(); if (rivals.wait?.id === d.id) rivals.wait = null;
+  if (c.role === 'set') {
+    const i = M.innings[0], D = { ...d, i: innPack(i) }; chalLink = await ccLink(D); rivals.done[key] = chalLink; saveRivals(); tt.textContent = 'TARGET SET'; tt.className = 'result'; $('endSub').textContent = i.bat.name + ' ' + ccRun(i) + '. ' + chalClean(d.n) + ' needs ' + (i.runs + 1) + ' to win.';
+    chalEndCommon([i], 'Send your score to ' + chalClean(d.n) + '. They chase it, then send you the result.'); chalSayText = 'I made ' + ccRun(i) + ' with ' + i.bat.name + '. Your turn!'; $('chalSend').textContent = 'Send to ' + chalClean(d.n); xpEnd(.5); return;
+  }
+  const [a, b] = M.innings, res = chalResult(a, b, chalClean(d.m), chalClean(d.n)), D = { ...d, j: innPack(b) }; chalLink = await ccLink(D); const first = !rivals.done[key]; rivals.done[key] = chalLink; const v = first ? ccCount(d.w, d.m, a.bat.name, res.you) : rivals.vs[d.w]; saveRivals();
+  tt.textContent = res.you === 'won' ? 'YOU WON' : res.you === 'lost' ? 'YOU LOST' : 'TIED'; tt.className = 'result' + (res.you === 'won' ? ' win' : res.you === 'lost' ? ' lose' : ''); if (res.you === 'won' && !quiet) { buzz('win'); confettiRain(); sndStinger('win'); sndCheer(1); sndClap(0.9, 6); }
+  $('endSub').innerHTML = res.html; chalEndCommon([a, b], (v ? 'Against ' + v.n + ': ' + ccRec(v) + '. ' : '') + 'Send them the result.'); chalSayText = $('endSub').textContent; $('chalSend').textContent = 'Send to ' + chalClean(d.m); xpEnd(first ? res.you === 'won' ? 1 : res.you === 'lost' ? .5 : .75 : 0);
+}
+function ccResult(d) {   // the one who batted first sees how the chase went
+  if (M) { hl = null; toMenu(); } ccPlace(d); const [A, B] = CC, a = innUnpack(d.i, B, A, true, null), b = innUnpack(d.j, A, B, false, d.i.r + 1), mine = d.w === rivals.u, res = chalResult(a, b, chalClean(d.m), chalClean(d.n)), you = res.you === 'won' ? 'lost' : res.you === 'lost' ? 'won' : 'tied', key = ccKey(d) + '.r', first = mine && !rivals.done[key];
+  M = { mode: 'match', overs: 5, diff: ccLevel(d), teams: [B, A], innings: [a, b], cur: 1, autoplay: null, chal: { cc: true, role: 'result', name: chalClean(d.m), d }, cond: d.cd }; inn = b; phase = 'over'; chalLink = ''; if (first) { ccCount(d.u, d.n, A.name, you); rivals.done[key] = 1; } if (rivals.wait?.id === d.id) rivals.wait = null; saveRivals();
+  const tt = $('endTitle'), v = mine && rivals.vs[d.u]; tt.textContent = you === 'tied' ? 'TIED' : mine ? 'YOU ' + (you === 'won' ? 'WON' : 'LOST') : chalClean(you === 'won' ? d.m : d.n).toUpperCase() + ' WON'; tt.className = 'result' + (!mine || you === 'tied' ? '' : you === 'won' ? ' win' : ' lose');
+  $('endSub').innerHTML = res.html; chalEndCommon([a, b], v ? 'Against ' + v.n + ': ' + ccRec(v) + '.' : ''); $('endXp').hidden = true; if (first && you === 'won') { confettiRain(); sndStinger('win'); xpEnd(.5); }   // the other half: he had a loser's share for his innings
+}
+function ccPanel() {   // on the My Club screen
+  const w = rivals.wait, l = Object.values(rivals.vs).sort((a, b) => b.w + b.l + b.t - a.w - a.l - a.t).slice(0, 5); $('cWait').hidden = !w; if (w) $('cWait').textContent = 'Play ' + chalClean(w.i ? w.m : w.n) + '\'s challenge';
+  $('cRivals').innerHTML = l.map(v => '<li><b>' + esc(v.n) + '</b> <span>' + esc(v.c) + '</span><em>' + ccRec(v) + '</em></li>').join('');
+}
+$('cChal').addEventListener('click', () => { audio(); ccOpen(); }); $('cWait').addEventListener('click', () => { audio(); if (rivals.wait) ccOpen(rivals.wait); });
 function chalShowResult(d) {   // the setter sees how his friend did
   const A = chalTeam(d.a, d.na), B = chalTeam(d.b, d.nbw), a = innUnpack(d.i, A, B, true, null), b = innUnpack(d.j, B, A, false, d.i.r + 1);
   M = { mode: 'match', overs: d.o, diff: DIFFS[1], teams: [A, B], innings: [a, b], cur: 1, autoplay: null, chal: { role: 'result', name: d.n, d }, cond: d.cd };
@@ -8079,7 +8168,7 @@ function showClub() {
   $('cXI').innerHTML = xi.map(clubTile).join(''); $('cBench').innerHTML = bench.length ? bench.map(clubTile).join('') : '<p class="gsub">Open mystery cards to find more players.</p>';
   const found = Object.keys(club.own).filter(id => /^[plb]:/.test(id)).length; $('cHave').textContent = found + ' of ' + (TEAMS.filter(t => t.league !== 'ipl').length * 11 + LEGENDS.length + BRONZE.length) + ' found'; { const top = clubStrength(clubBest('me')); $('cBest').hidden = top <= mine; $('cBest').textContent = 'Pick best team (+' + (top - mine) + ')'; }
   $('cMsg').classList.toggle('on', !!(clubSay || clubTap)); $('cMsg').textContent = clubSay || (clubTap ? 'Now tap who he swaps with.' : bench.length ? 'To swap, tap a player in your team and one below.' : ''); clubSay = '';
-  if ($('club').hidden) showScreen('club');
+  ccPanel(); if ($('club').hidden) showScreen('club');
 }
 const clubStay = () => { const y = $('club').scrollTop, id = document.activeElement?.dataset.id; showClub(); $('club').scrollTop = y; refocus('club', id);
   if (clubTap) { const to = $(club.xi.includes(clubTap) ? 'cBench' : 'cXI'), a = to.getBoundingClientRect(), b = $('club').getBoundingClientRect(); if (to.children.length && (a.top > b.bottom - 150 || a.bottom < b.top + 150)) to.scrollIntoView({ block: 'start', behavior: 'smooth' }); } };   // on a phone the other list is off the screen
@@ -8166,12 +8255,14 @@ function evEnd(k) {   // tokens: 30 / 22 / 15, 5 a goal, and the event's own bon
 }
 function renderHome() {   // the lines on the home screen that change
   const E = evNow(), el = $('goEvent'); el.style.setProperty('--e1', E.col); el.style.setProperty('--e2', E.col2); el.querySelector('.n').textContent = E.name; el.querySelector('.d').textContent = plural(E.left, 'day') + ' left' + (ev.games < EV_FULL ? '' : ' · done for today');
-  el.querySelector('.tk').innerHTML = '<i class="tok"></i>' + ev.tokens; $('goStore').innerHTML = '<i class="coin"></i>' + (coins() > 9999 ? Math.floor(coins() / 100) / 10 + 'k' : coins()); $('goStore').setAttribute('aria-label', 'Store, ' + coins() + ' coins');
+  el.querySelector('.tk').innerHTML = '<i class="tok"></i>' + ev.tokens; $('goStore').innerHTML = '<small>Store</small><span><i class="coin"></i>' + (coins() > 9999 ? Math.floor(coins() / 100) / 10 + 'k' : coins()) + '</span>'; $('goStore').setAttribute('aria-label', 'Store, ' + coins() + ' coins');
   $('homeXI').innerHTML = club ? club.xi.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))).filter(id => id !== 'me').slice(0, 3).map(clubArt).join('') : ''; $('homeMe').innerHTML = journey ? mypThumb(journey) : '';
   $('goClub').classList.toggle('has', !!club); $('goJourney').classList.toggle('has', !!journey);
 }
 $('goEvent').addEventListener('click', () => { audio(); showEvent(); });
-$('goStore').addEventListener('click', () => { audio(); showStore(); });
+let storeFrom = 'menu';
+$('goStore').addEventListener('click', () => { audio(); storeFrom = 'menu'; showStore(); });
+$('jStore').addEventListener('click', () => { audio(); storeFrom = 'journey'; showStore(); });
 $('evPlay').addEventListener('click', () => { audio(); evPlay(); });
 const refocus = (scr, id) => id && [...$(scr).querySelectorAll('[data-id]')].find(x => x.dataset.id === id && !x.disabled)?.focus({ preventScroll: true });   // the list was drawn again: keep the keyboard's place
 const shopStay = (scr, fn) => say => { const y = $(scr).scrollTop, id = document.activeElement?.dataset.id; fn(say); $(scr).scrollTop = say ? 0 : y; refocus(scr, id); };
@@ -8769,7 +8860,9 @@ function renderLevels() {
   }
   const fb = document.createElement('button');
   fb.className = 'level daily'; fb.type = 'button'; fb.id = 'level-friend';
-  fb.innerHTML = '<span class="n">Challenge a friend</span><span class="d">Bat first, then send the link</span><span class="s">They chase your score on their phone or computer</span><span class="best"></span>';
+  const fc = fb.cloneNode(); fc.id = 'level-club'; fc.innerHTML = '<span class="n">Challenge a friend</span><span class="d">Your club against theirs</span><span class="s">The better team helps. Each of you bats once</span><span class="best"></span>';
+  fc.addEventListener('click', () => { audio(); if (club) ccOpen(); else showClub(); }); box.appendChild(fc);
+  fb.innerHTML = '<span class="n">Friend match, any teams</span><span class="d">Bat first, then send the link</span><span class="s">They chase your score on their phone or computer</span><span class="best"></span>';
   fb.addEventListener('click', () => { audio(); chalOpenSetup(); });
   box.appendChild(fb);
   LEVELS.forEach(lv => {
@@ -11703,6 +11796,7 @@ function goBack() {
   if ($('rosterPicker').open) { $('rosterPicker').close(); return; }
   const scr = SCREENS.find(s => !$(s).hidden);
   if (scr === 'xp') { xpClose(); return; }
+  if (scr === 'store' && storeFrom === 'journey' && journey) return showJourney();
   if (scr === 'event' || scr === 'store') { showScreen('menu'); renderHome(); return; }
   if (scr === 'club') { if (club && !$('cForm').hidden) showClub(); else showScreen('menu'); return; }
   if (scr === 'myplayer' && !$('mypCrop').hidden) { $('mypCropCancel').click(); return; }
