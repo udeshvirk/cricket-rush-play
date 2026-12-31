@@ -1226,7 +1226,15 @@ varying vec4 vFan;
     M(gMerge([blade, splice]), M3.blade);
     M(gLoft(hr), new T.MeshStandardMaterial({ color: 0x222a36, roughness: 0.85 }));
     const stm = new T.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 });
-    M(st(0.0132, false), stm).castShadow = false;
+    M(st(0.0132, false), stm).castShadow = false; g.userData.sticker = stm;
+    const gold = stm.clone(); gold.color.set(0xffc83a); gold.emissive.set(0x5a3a00); gold.map = canvasTex(128, 256, (c, w, h) => { const k = c.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#fff3b0'); k.addColorStop(.5, '#ffd23c'); k.addColorStop(1, '#d99a10');
+      c.clearRect(0, 0, w, h); c.fillStyle = k; c.fillRect(14, 8, 100, 240); c.fillStyle = '#5a3a00'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 34px "Rush Display", Impact, sans-serif'; c.fillText('FLARE', 64, 62); c.font = '900 76px sans-serif'; c.fillText('★', 64, 160); });
+    g.userData.gold = gold;   // the seven-day streak's sticker: on the face, and wrapped over the ridge at the back
+    { const pos = [], uv = [], idx = [], rows = rings.slice(4, 14), Ya = rows[0][0].y, Yb = rows[rows.length - 1][0].y;
+      for (const w of rows) for (let k = 5; k <= 9; k++) { const p = w[k]; pos.push(p.x * 1.002, p.y, p.z - 0.0016); uv.push((k - 5) / 4 * 0.78 + 0.11, 0.03 + 0.94 * (p.y - Yb) / (Ya - Yb)); }
+      for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < 4; k++) { const a = i * 5 + k; idx.push(a, a + 5, a + 1, a + 1, a + 5, a + 6); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+      const back = M(geo, gold); back.castShadow = false; back.name = 'goldBack'; back.visible = false; gold.side = T.DoubleSide; }
     return g;
   })();
   // A batting pad, in the space placeEq uses: the knee at 0, the ankle 0.44 below, the front of the leg along +z.
@@ -3696,6 +3704,7 @@ varying vec4 vFan;
           placeEq(o, kn, down, sf, L / 0.44, this.openerFit ? .92 : 1);
         }
         this.eqBat.visible = hasBat;
+        { const gold = !!ownOf(pr)?.goldBat; if (hasBat && !!this.goldBat !== gold) { this.goldBat = gold; const A = BATGEAR.userData; this.eqBat.traverse(o => { if (o.name === 'goldBack') o.visible = gold; else if (o.isMesh && (o.material === A.sticker || o.material === A.gold)) o.material = gold ? A.gold : A.sticker; }); } }
         if (hasBat && this.bat3) {   // the grip's one bat transform
           this.eqBat.matrix.compose(this.bat3.O, this.bat3.Bq, v3.set(1, 1, 1)); this.eqBat.matrixWorldNeedsUpdate = true;
         } else if (hasBat) {
