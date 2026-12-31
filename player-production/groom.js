@@ -13,6 +13,68 @@
     18:{sweep:-.64, lift: .011, curl:.48, beard:0, glasses:true},
     23:{sweep: .38, lift: .006, curl:.80, beard:.3, moustache:true}
   };
+  // Each player's own cut, in mm (31 December 2026, owner: everyone had the same
+  // hair, and it was missing at the sides). One hairline served all heads and ran
+  // from the forehead straight to behind the ear, with bare temples.
+  //  front  forehead hairline up (+) or down     temple  receding corners
+  //  burn   sideburns longer (+) or shorter      nape    neckline up (+) or down
+  //  fade   0 full sides .. 1 clipped to the skin
+  //  side, back, crown, quiff   volume over the ears, behind, on top, at the front
+  const cut=(front,temple,burn,nape,fade,side,back,crown,quiff)=>
+    ({front,temple,burn,nape,fade,side,back,crown,quiff});
+  study.cuts={
+    15:cut( 0, 2,  2,  4,.15, 0,-3, 4, 9),
+    16:cut( 3, 8,  8, -4,.10, 3, 2, 0, 3),
+    17:cut( 0, 3, 10,  8,.40,-3,-5, 3,10),
+    18:cut( 0, 2,  2,  0,.15, 2, 0, 2, 4),
+    19:cut(-1, 2, -2, 10,.40,-3,-6, 1, 5),
+    22:cut( 0, 2,  8, -6,.12, 6, 4, 9, 9),
+    23:cut( 1, 4,  6, 20,.95,-5,-8, 1, 6),
+    24:cut( 1, 6,  8,  2,.12, 1, 0,12, 9),
+    25:cut( 3, 7,  0, 14,.62,-4,-6, 5,14),
+    26:cut(-2, 0,  4, -8,.05,11, 7,13, 7),
+    27:cut( 0, 3,  9, 10,.42,-3,-5, 6, 7),
+    28:cut( 1, 3,  8, 18,.92,-5,-7, 8,17),
+    34:cut( 5,12,  4, -8,.00, 4, 4, 0, 2),
+    35:cut(-2, 2,  2, -2,.15, 4, 2, 7, 4),
+    46:cut( 2, 6,  2, -8,.00, 7, 3, 3, 9),
+    47:cut( 3, 9, -4, 12,.50,-3,-6, 0, 7),
+    48:cut( 1, 4,  6, 10,.35,-1,-4, 3,12),
+    49:cut( 5,13,  6, 12,.48,-3,-6,-1, 4),
+    50:cut( 0, 3,  0, -2,.20, 5, 2,10,12),
+    51:cut(-1, 1,  4, -8,.00, 7, 4, 6, 6),
+    52:cut( 2, 7,  6,-14,.00, 8, 7, 4, 5),
+    53:cut( 1, 4,  0,-16,.10, 5, 5, 4, 9),
+    54:cut( 1, 6, -4, 14,.42,-4,-7,-2, 1),
+    20:cut( 0, 6,  2,  8,.40,-2,-4, 2, 4),
+    21:cut( 0, 4,  4, 12,.50,-2,-5, 3,12),
+    29:cut( 0, 3,  2,  4,.25, 2, 0, 6, 8),
+    30:cut( 0, 3, 10,  2,.10, 1, 0, 2, 5),
+    31:cut(-1, 2,  4, 14,.70,-4,-6, 4,12),
+    32:cut( 0, 4,  8,  8,.40,-2,-3, 5,13),
+    33:cut(-1, 2,  4, 10,.45,-2,-4, 6, 5),
+    36:cut( 1, 5,  4, -4,.05, 4, 2, 2, 6),
+    37:cut( 1, 6,  8,  0,.10, 3, 1, 2, 5),
+    38:cut(-1, 1,  2, -8,.00, 7, 4, 9, 6),
+    39:cut( 1, 7,  2, 10,.45,-2,-4, 2, 8),
+    40:cut( 0, 2,  2, 18,.80,-6,-8,-1,-1),
+    41:cut( 0, 2,  0, 16,.60,-5,-7, 4, 2),
+    42:cut( 0, 5,  6, 14,.70,-5,-7, 1, 0),
+    43:cut(-1, 2,  2,  4,.20, 2, 0, 5, 7),
+    44:cut( 0, 3,  8,  0,.12, 4, 1, 6,12),
+    45:cut(-1, 2,  2, -4,.05, 6, 3, 7, 6)
+  };
+  // Height of the hairline (m) at a point on the head. The shader has the same
+  // function (hairLine), so the painted roots and the strands always agree.
+  function hairline(x,y,z,c) {
+    const mix=T.MathUtils.lerp;
+    const temple=.053+.25*Math.max(0,y-1.69);
+    const face=smooth(z,temple-.008,temple+.008);
+    const side=mix(mix(1.707,1.664-c.burn*.001,smooth(z,.014,.029)),
+      1.606+c.nape*.001,1-smooth(z,-.046,-.022));
+    const front=1.753+c.front*.001+c.temple*.001*smooth(Math.abs(x),.018,.05);
+    return mix(side,front,face)+.003*Math.cos(x*115+z*47);
+  }
   // In atlas pixels. The chin and cheek turn under the jaw, and the upper
   // edge of the moustache sweeps down from the philtrum at the centre.
   function zones(u,v) {
@@ -55,6 +117,15 @@
       if(bare){
         const trim=smooth(y,1.675,1.724)*(1-smooth(y,1.742,1.79))*smooth(a,.053,.09);
         x*=1-.062*trim;
+      }
+      if(bare && style.line){
+        const c=style.line, top=smooth(y,1.743,1.811), front=smooth(z,-.02,.084);
+        const over=smooth(y,1.703,1.722)*(1-smooth(y,1.785,1.82))*smooth(a,.045,.08)*(1-smooth(z,.045,.07));
+        x+=side*over*c.side*.001;
+        const behind=1-smooth(z,-.085,-.035);
+        z-=behind*smooth(y,1.635,1.70)*(1-smooth(y,1.775,1.82))*(1.5*c.back-3)*.001;
+        y+=top*(c.crown+c.quiff*front)*.001;
+        z+=top*front*c.quiff*.00045;
       }
       if(u>212&&u<556&&v<420&&z>.028){
         const cheek=peak(a,.046,.029)*peak(y,1.656,.028);
@@ -140,12 +211,13 @@
         if(bare&&y>1.589) {
           const rear=1-smooth(z,-.076,-.023);
           const front=smooth(z,.026,.098);
-          const edge=1.712+.041*front-.106*rear+.003*Math.cos(x*115+z*47);
+          const c=style.line, edge=hairline(x,y,z,c);
+          const clip=c.fade*(1-smooth(y,1.655,1.752));
           const distance=y-edge;
-          if(distance>.0025+.006*front && v<290 && (y>1.716||z<-.037||z>.032)){
+          if(distance>.0025+.006*front && v<290 && (y>1.716||z<-.037||(z>.02&&ax<.087))){
             const top=smooth(y,1.71,1.779);
             const fade=smooth(distance,-.005,.036);
-            if(rand()>.18+.82*fade)continue;
+            if(rand()>.18+.82*fade || rand()<clip*.9)continue;
             const N=V(x*1.42,y-1.694,z-.001).normalize();
             const wave=Math.sin(92*x+31*z)*Math.cos(69*z-15*x);
             const D=V(style.sweep*(top+.52*front)+.49*style.curl*wave,
@@ -168,6 +240,10 @@
                 height+=style.cut.y*.37;
               }
             }
+            // Sideburns grow down in front of the ear; clipped sides stay short.
+            if(z>.016 && z<.07 && y<1.735)D.set(.05*wave*sign,-1,-.35);
+            length*=1-.62*clip; height*=1-.8*clip;
+            if(z<-.02 && y<1.70)length=Math.min(length,Math.max(.004,distance*.8));
             const width=(.0009+.0031*rough)*(.6+.4*top);
             const shade=style.cut ? .56+.42*rand() : .63+.57*rand();
             ribbon(p,N,D,ref,-.00175,width,length,height,.35+.58*style.curl,true,shade);
@@ -202,20 +278,36 @@
   }
 
   const models=new WeakMap(), defaultCut=V(0,0,0);
+  function fitted(base,style,bare,id) {
+    if(!models.has(base))models.set(base,{});
+    const pair=models.get(base), key=(bare?'bare':'covered')+(id===18&&study.photo?'Photo':'');
+    return pair[key]??=comb(sculpt(base,style,bare),style,bare,id);
+  }
+  const styleOf=id=>{
+    const style=study.squad?.[id] || profiles[id];
+    if(style)style.line ||= study.cuts[id] || cut(0,3,2,0,.2,0,0,0,0);
+    return style;
+  };
+  // Grow a head's hair ahead of time (render3d.js, warmTeams).
+  study.prepare=(base,bare)=>{
+    const id=Number(base.name.split(' ').pop()), style=styleOf(id);
+    if(style)fitted(base,style,bare,id);
+  };
   study.apply=(head,base,bare,size)=>{
     const u=head.material.userData.u;
     const id=base && Number(base.name.split(' ').pop());
-    const style=study.squad?.[id] || profiles[id];
+    const style=styleOf(id);
     u.uStyle.value.set(0,0,0,0);
     if(!style || size>1.9)return;
-    if(!models.has(base))models.set(base,{});
-    const pair=models.get(base), key=(bare?'bare':'covered')+(id===18&&study.photo?'Photo':'');
-    head.geometry=pair[key]??=comb(sculpt(base,style,bare),style,bare,id);
+    const line=style.line;
+    head.geometry=fitted(base,style,bare,id);
     u.uStyle.value.set(1,style.beard,style.glasses?1:0,style.moustache?1:0);
     u.uLocks.value.copy(style.hair || defaultHair);
     u.uWhiskers.value.copy(style.scruff || defaultBeard);
     u.uIris.value.copy(style.iris || defaultEye);
     u.uCut.value.copy(style.cut || defaultCut);
+    u.uLine.value.set(line.front,line.temple,line.burn,line.nape).multiplyScalar(.001);
+    u.uFade.value=line.fade;
     u.uCrown.value.set(0,0,0);
     u.uBeard.value.set(0,0,0,0);
   };
@@ -225,14 +317,21 @@
   const defaultHair=V(.024,.017,.014), defaultBeard=V(.036,.021,.014), defaultEye=V(.112,.047,.024);
   study.material=m=>{
     Object.assign(m.userData.u, {uCut:{value:defaultCut.clone()},uLocks:{value:defaultHair.clone()},
-      uWhiskers:{value:defaultBeard.clone()},uIris:{value:defaultEye.clone()}});
+      uWhiskers:{value:defaultBeard.clone()},uIris:{value:defaultEye.clone()},uLine:{value:new T.Vector4()},uFade:{value:0}});
     m.defaultAttributeValues={strand:[0,0,0,0]};
     const setup=m.onBeforeCompile;
     m.onBeforeCompile=shader=>{
       setup(shader);
       shader.vertexShader='attribute vec4 strand; varying vec4 vStrand;\n'+shader.vertexShader
         .replace('vScalp = position;', 'vScalp = position; vStrand = strand;');
-      shader.fragmentShader='uniform vec4 uStyle; uniform vec3 uLocks,uWhiskers,uIris,uCut; varying vec4 vStrand;\n'+shader.fragmentShader
+      shader.fragmentShader=`uniform vec4 uStyle,uLine; uniform float uFade; uniform vec3 uLocks,uWhiskers,uIris,uCut; varying vec4 vStrand;
+float hairLine(vec3 P){
+  float t=.053+.25*max(0.,P.y-1.69);
+  float side=mix(mix(1.707,1.664-uLine.z,smoothstep(.014,.029,P.z)),1.606+uLine.w,1.-smoothstep(-.046,-.022,P.z));
+  float front=1.753+uLine.x+uLine.y*smoothstep(.018,.05,abs(P.x));
+  return mix(side,front,smoothstep(t-.008,t+.008,P.z))+.003*cos(P.x*115.+P.z*47.);
+}
+`+shader.fragmentShader
         .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
   vec2 atlas = vUv * 768.;
   float cover = 0.;
@@ -266,14 +365,21 @@
       beard=max(beard,(1.-smoothstep(7.,22.,abs(x-147.)))*smoothstep(194.,242.,y)*(1.-smoothstep(303.,356.,y)));
       beard=max(beard,(1.-smoothstep(0.,11.,abs(y-335.)))*(1.-smoothstep(0.,22.,x)));
       float strength=max(beard*uStyle.y,moustache*max(uStyle.y,uStyle.w));
-      float rear=1.-smoothstep(-.076,-.023,P.z);
-      float front=smoothstep(.026,.098,P.z);
-      float edge=1.712+.041*front-.106*rear+.003*cos(P.x*115.+P.z*47.);
+      float edge=hairLine(P);
       float scalp=smoothstep(-.009,.013,P.y-edge+salt*.002);
       float ear=smoothstep(.09,.10,abs(P.x))*(1.-smoothstep(1.686,1.714,P.y));
       scalp*=1.-ear;
       float grey=dot(texel,vec3(.26,.62,.12));
       scalp=max(scalp,smoothstep(1.637,1.695,P.y)*(1.-smoothstep(.035,.064,P.z))*(1.-smoothstep(.018,.086,grey)));
+      // Clipped sides let the skin through, more toward the bottom.
+      float height=smoothstep(1.62,1.758,P.y);
+      float clipped=scalp*uFade*(1.-height);
+      // Skin below the neckline, where the base texture still has hair.
+      float shaved=(1.-smoothstep(-.004,.008,P.z))*(1.-smoothstep(.0,.014+.03*uFade,P.y-edge))*smoothstep(1.53,1.56,P.y)*(1.-smoothstep(1.678,1.697,P.y));
+      shaved*=1.-smoothstep(.083,.089,abs(P.x))*smoothstep(-.04,-.03,P.z)*smoothstep(1.62,1.635,P.y);
+      vec3 cropped=mix(uComplexion*uSkin*.6,uLocks*1.15,clamp(.66+.3*height+.5*salt*antialias,0.,1.));
+      vec3 napeSkin=uComplexion*uSkin*(.62+.05*salt);
+      scalp*=1.-.8*clipped;
       cover=max(scalp,strength);
       vec3 tint=vec3(.022,.015,.012);
       if(uCut.z>.5){
@@ -292,6 +398,8 @@
       diffuseColor.rgb=mix(diffuseColor.rgb,tint,min(.92,scalp*.77+strength*.81));
       float templeFade=smoothstep(103.,145.,x)*(1.-smoothstep(145.,180.,x))*smoothstep(200.,224.,y)*(1.-smoothstep(296.,344.,y));
       diffuseColor.rgb=mix(diffuseColor.rgb,tint,templeFade*uStyle.y*.34);
+      // The base texture has dark hair painted here: bring the skin back.
+      diffuseColor.rgb=mix(mix(diffuseColor.rgb,cropped,min(1.,clipped*2.2)),napeSkin,shaved);
       float stubble=strength*(1.-smoothstep(.32,.51,uStyle.y));
       diffuseColor.rgb*=1.+stubble*1.28*salt*antialias;
       // Blend the existing atlas into the temples and the cheekbones.
@@ -313,7 +421,7 @@
       }
     }else{
       float t=vStrand.z, span=vStrand.y;
-      float sheen=.70+.38*sin(3.14*t);
+      float sheen=.62+.95*pow(max(0.,sin(3.14*t)),3.);
       float threads=sin(10.*span+vStrand.x*14.+2.*t);
       float edgeLight=smoothstep(.15,.96,abs(span));
       float grain=1.+.45*threads*(1.-smoothstep(.06,.34,fwidth(span)))-.16*edgeLight;
@@ -324,7 +432,7 @@
   }`)
         .replace('#include <output_fragment>',`
         if (uStyle.x>.5) {
-          outgoingLight=mix(outgoingLight,clamp(outgoingLight,diffuseColor.rgb*.56,diffuseColor.rgb*2.1+.003),cover);
+          outgoingLight=mix(outgoingLight,clamp(outgoingLight,diffuseColor.rgb*.56,diffuseColor.rgb*(vStrand.w>.5?3.4:2.1)+.003),cover);
           outgoingLight+=vec3(eyeSpec);
         }
         #include <output_fragment>`);

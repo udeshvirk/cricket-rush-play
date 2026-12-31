@@ -258,6 +258,17 @@
   .myp-face.on { border-color:var(--amber); box-shadow:0 0 0 2px rgba(255,176,46,.35); }
   .chal-name { display:flex; flex-direction:column; gap:6px; max-width:320px; }
   #chalBtns .btn { flex:1; }
+  /* a lost challenge: how near you got, and Try again right under it (endChase()) */
+  #chaseBar .track { position:relative; height:26px; border-radius:8px; background:rgba(243,239,228,.1); box-shadow:inset 0 0 0 1px rgba(243,239,228,.22); }
+  #chaseBar .track i { position:absolute; inset:0 auto 0 0; min-width:6px; border-radius:8px; background:linear-gradient(90deg,#c9822c,#ffc268); animation:chaseFill .7s ease-out both; }
+  #chaseBar .track em { position:absolute; top:-5px; bottom:-5px; width:3px; margin-left:-1px; border-radius:2px; background:var(--chalk); box-shadow:0 0 0 2px var(--night); }
+  #chaseBar p { margin:10px 0 0; font-size:15px; font-variant-numeric:tabular-nums; }
+  @keyframes chaseFill { from { width:0; } }
+  @media (prefers-reduced-motion: reduce) { #chaseBar .track i { animation:none; } }
+  #end.retry #endStats { order:2; }
+  #end.retry .stats:empty, #end.retry .tabs:empty, #end.retry .scard:empty { display:none; }
+  @media (max-height:460px) { #end.retry .result { font-size:38px; margin:-46px 0 0 104px; } #end.retry #again { flex:1; padding:11px 18px; } #chaseBar .track { height:20px; } #chaseBar p { margin-top:7px; font-size:14px; } }
+  #end.retry #again { flex:1 1 100%; font-size:18px; padding:16px 20px; }
   #mypview { background:none; align-items:end; justify-items:center; pointer-events:none; }
   #mypview .mypview-bar { pointer-events:auto; display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:center; background:var(--panel);
     padding:10px 14px; border-radius:12px; margin-bottom:env(safe-area-inset-bottom, 0px); }
@@ -792,7 +803,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #menu .menu-primary::after, #menu .levels > *, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-12d6f3a">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-3b4bccd">
 </head>
 <body>
 
@@ -1250,6 +1261,7 @@
       <div id="trophy" hidden></div>
       <div class="result" id="endTitle">YOU WON</div>
       <div class="tag" id="endSub"></div>
+      <div id="chaseBar" hidden><div class="track"><i></i><em hidden></em></div><p></p></div>
       <div class="stats" id="endStats"></div>
       <div class="stats" id="endAwards" aria-label="Player awards"></div>
       <p class="how" id="seriesChoice" hidden></p>
@@ -1260,6 +1272,7 @@
       </div>
       <div class="row">
         <button class="btn" id="again" type="button">Play again</button>
+        <button class="btn ghost" id="dailyShare" type="button" hidden>Share result</button>
         <button class="btn ghost" id="winningBall" type="button" hidden>Watch winning ball</button>
         <button class="btn ghost" id="finishSeries" type="button" hidden>Finish series</button>
         <button class="btn ghost" id="endRematch" type="button" hidden>Rematch (standalone)</button>
@@ -1271,47 +1284,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-12d6f3a"></script>
-<script src="franchise-teams.js?v=cricket-rush-12d6f3a"></script>
-<script src="vendor/three.min.js?v=cricket-rush-12d6f3a"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-12d6f3a"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-12d6f3a"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-12d6f3a"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-12d6f3a" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-12d6f3a"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-12d6f3a"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-12d6f3a"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/config.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/motion.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-12d6f3a"></script>
-<script src="commentary.js?v=cricket-rush-12d6f3a"></script>
-<script src="identity-migration.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/groom.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/surface.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/profiles.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/fit.js?v=cricket-rush-12d6f3a"></script>
-<script src="player-production/drive.js?v=cricket-rush-12d6f3a"></script>
-<script src="render3d.js?v=cricket-rush-12d6f3a"></script>
+<script src="tournament.js?v=cricket-rush-3b4bccd"></script>
+<script src="franchise-teams.js?v=cricket-rush-3b4bccd"></script>
+<script src="vendor/three.min.js?v=cricket-rush-3b4bccd"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-3b4bccd"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-3b4bccd"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-3b4bccd"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-3b4bccd" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-3b4bccd"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-3b4bccd"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-3b4bccd"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/config.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/motion.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-3b4bccd"></script>
+<script src="commentary.js?v=cricket-rush-3b4bccd"></script>
+<script src="identity-migration.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/groom.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/surface.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/profiles.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/fit.js?v=cricket-rush-3b4bccd"></script>
+<script src="player-production/drive.js?v=cricket-rush-3b4bccd"></script>
+<script src="render3d.js?v=cricket-rush-3b4bccd"></script>
 <script>
 (() => {
 'use strict';
@@ -3767,6 +3780,21 @@ function previewPeople() {
   if (CLIPS) j = mixJ(j, placeClip(clipAt('idle', t * 0.8), pos, ang), 0.5);
   return [{ j, at: pos, team: 'bat', bare: !mypPrev.helmet, pid: 'myp:' + mypPrev.own.name, own: mypPrev.own, look: mypPrev.look || null }];
 }
+// One of everybody (batters with and without a helmet, keeper, bowler and fielders, umpires), drawn once out of sight behind the
+// menu so the first ball doesn't wait for Safari to build them (render3d.js, warmUp).
+function warmCast() {
+  const at = k => [(k % 5 - 2) * 2, 0, 6 + 2 * Math.floor(k / 5)], out = [];
+  for (let k = 0; k < 15; k++) {
+    const pos = at(k), j = figure(pos, Math.PI, { seed: k }), T = TEAMS[k < 4 ? 0 : 1], p = T.players[k % 11];
+    const pr = { j, at: pos, pid: p.key || p.name, look: null };
+    if (k < 4) Object.assign(pr, { team: 'bat', helmet: helmetCol(), gloves: true, helmOff: k === 3,
+      bat: { carry: k > 1, carryHand: 'r', hands: j.handR, tip: add(j.handR, [0, -.8, .1]) } });
+    else if (k > 12) Object.assign(pr, { team: 'ump', umpire: true, faceKey: k });
+    else Object.assign(pr, { team: 'bowl', keeper: k === 4, bare: k === 5 });
+    out.push(pr);
+  }
+  return out;
+}
 function previewCam() {
   const pr = previewPeople()[0], j = pr.j, a = sub(j.shR, j.shL), fl = Math.hypot(a[0], a[2]) || 1, f = [a[2] / fl, 0, -a[0] / fl];
   const t = clock - mypPrev.t0, turn = Math.sin(t * 0.45) * 0.75, c = Math.cos(turn), s2 = Math.sin(turn), d = [f[0] * c - f[2] * s2, 0, f[0] * s2 + f[2] * c];
@@ -5899,7 +5927,9 @@ function updateScore() {
   const chips = $('overchips');
   const stand = match && !inningsOver() && i.over.every(legalChip) && partnership(i);
   if (stand && (stand.balls || stand.runs)) chips.dataset.stand = 'Stand ' + stand.runs + ' (' + stand.balls + ')';
+  else if (ghostText(i)) { chips.dataset.stand = ghostText(i); chips.dataset.race = ghostText(i, true); }
   else delete chips.dataset.stand;
+  if (match || !chips.dataset.stand) delete chips.dataset.race;
   chips.textContent = '';
   const legal = i.over.filter(legalChip).length;
   const shown = i.over.slice();
@@ -6057,6 +6087,7 @@ function finishBall(o, line) {
   const battingPair = [i.striker, i.non];   // Keep the delivery roles through the result animation.
   recMark(o, line);
   recordBall(o, ball);
+  if (chaseMode) { (inn.marks ||= []).push(inn.over[inn.over.length - 1]); if (!o.wide && !o.noBall) (inn.track ||= [])[inn.balls - 1] = inn.runs; }
   rec.decidingInnings = i.target && inningsOver() && !quiet && !ff && !M.autoplay ? i : null;
   if (o.noBall && i.freeHit) line += ' · free hit next';
   else if (o.wide && i.freeHit) line += ' · still a free hit';
@@ -6585,8 +6616,10 @@ function endChase() {
   if (res === 'won') { t.textContent = 'YOU WON'; t.className = 'result win';
     s.textContent = 'Won by ' + plural(wl, 'wicket') + (left ? ', with ' + plural(left, 'ball') + ' to spare' : ' off the last ball') + '.'; }
   else if (res === 'tie') { t.textContent = 'TIED'; t.className = 'result'; s.textContent = 'Scores level. One more run would have done it.'; }
-  else { t.textContent = 'SO CLOSE'; t.className = 'result lose';
-    s.textContent = 'Lost by ' + plural(need - 1, 'run') + (i.wkts >= level.wickets ? ', all out.' : '.'); }
+  else {   // "so close" only when it was
+    t.textContent = i.runs / i.target >= 0.8 ? 'SO CLOSE' : 'YOU LOST'; t.className = 'result lose';
+    s.textContent = plural(need, 'more run') + ' would have won it. ' + (i.wkts >= level.wickets ? 'All out' + (left ? ' with ' + plural(left, 'ball') + ' left.' : '.') : 'Out of balls.'); }
+  const before = bestTry(level);   // his best before this one
   const sr = i.balls ? Math.round(i.runs / i.balls * 100) : 0;
   $('endStats').innerHTML = [[i.runs + '/' + i.wkts, 'Score'], [i.fours, 'Fours'], [i.sixes, 'Sixes'], [sr, 'Strike rate']]
     .map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('');
@@ -6594,13 +6627,26 @@ function endChase() {
   $('again').textContent = 'Rematch'; $('chalNote').hidden = true; $('chalBtns').hidden = true;
   $('endAwards').textContent = ''; $('seriesChoice').hidden = true; $('finishSeries').hidden = true; $('endRematch').hidden = true;
   if (level.daily) {
-    const n = saveDaily(level, res === 'won', i.runs, left);
-    s.textContent += res === 'won' ? (n >= 2 ? ' 🔥 ' + n + ' days in a row!' : ' Daily challenge done.') + ' A new one tomorrow.' : ' Try the daily challenge again.';
-  } else if (res === 'won') saveBest(level.id, left);
+    const n = saveDaily(level, res === 'won', i.runs, left, i.track), today = level.daily === dayKey();
+    setDailyShare(level, i, res, today ? n : 0);
+    s.textContent += res === 'won' && today ? (n >= 2 ? ' 🔥 ' + n + ' days in a row!' : ' Daily challenge done.') + ' A new one tomorrow.' : '';
+  } else { saveTry(level.id, i.runs); if (res === 'won') saveBest(level.id, left); }
   if (res === 'won' && !quiet) buzz('win');
   renderLevels();
+  $('dailyShare').hidden = !level.daily; $('dailyShare').textContent = 'Share result'; $('dailyShare').classList.toggle('ghost', res !== 'won');
+  $('chaseBar').hidden = res === 'won'; $('end').classList.toggle('retry', res !== 'won');
+  if (res !== 'won') {
+    const pct = r => Math.min(99, Math.floor(r / i.target * 100)), mark = $('chaseBar').querySelector('em'), beat = i.runs > before.runs;
+    $('chaseBar').querySelector('i').style.width = pct(i.runs) + '%';
+    mark.hidden = !before.runs || before.won || i.runs === before.runs; mark.style.left = pct(before.runs) + '%';
+    $('chaseBar').querySelector('p').textContent = i.runs + ' of ' + i.target + ' · ' + pct(i.runs) + '% there' +
+      (before.won ? ' · you have won this one before' : !before.tries ? '' : beat ? ' · your best try yet' : i.runs === before.runs ? ' · level with your best' : ' · your best is ' + before.runs);
+    $('again').textContent = 'Try again';
+  }
   showScreen('end');
 }
+// Try again: the same challenge, ground and weather, straight into the first ball (he has just pressed a button: no "YOUR TURN" wait).
+function retryChase() { startChase({ ...level, cond: M?.cond || level.cond }); holdBall = false; }
 
 // ----------------------------------------------------------------------- scorecards
 function partnership(i) {
@@ -6878,7 +6924,7 @@ function renderTabs(tabsId, cardId, sel) {
 
 // ----------------------------------------------------------------------- screens
 const SCREENS = ['howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
-function showScreen(id) { if (id !== 'end') $('winningBall').hidden = true;
+function showScreen(id) { if (id !== 'end') { $('winningBall').hidden = true; $('chaseBar').hidden = true; $('dailyShare').hidden = true; $('end').classList.remove('retry'); }
   // a screen opens at its top (it kept the old scroll: Resume and Back were off screen; breaker playtest, 22 December 2026)
   if (id && $(id)?.hidden) $(id).scrollTop = 0;
   for (const s of SCREENS) $(s).hidden = s !== id; if (id === 'menu') renderQuickLine(); syncWake(id); }
@@ -7278,7 +7324,7 @@ function rematch(standalone = false) {
   const cfg = !chase && {a:TEAMS.indexOf(M.teams[0]),b:TEAMS.indexOf(M.teams[1]),overs:M.overs,
     diff:Math.max(0,DIFFS.indexOf(M.diff)),autoBowl:M.autoBowl,series:0,tournament:false,league:M.teams[0].league==='ipl'?'ipl':'international'};
   RP = null; held.clear(); pending = null; clearMatch(); toMenu();
-  if (chase) return startChase(level);
+  if (chase) { M = previous; return retryChase(); }
   Object.assign(setup,cfg);
   const keep = series; series = sr || null; startToss(); series = keep;
   M.autoBowl = previous.autoBowl; M.noBall = previous.noBall || 0;
@@ -7548,6 +7594,7 @@ function startChase(lv) {
   M = { mode: 'chase', overs: lv.balls / 6, teams: [YOU, CHASE_OPP], innings: [], cur: 0, autoplay: null,
         diff: { id: lv.id, name: lv.name, win: lv.win, catchAI: lv.catchSkill, userCatch: 0.86, aiBat: 1, aiBowl: 1, speed: lv.speed }, cond: lv.cond ? { ...lv.cond } : rollCond() };
   M.innings = [newInnings(YOU, CHASE_OPP, lv.balls, lv.wickets, lv.target, true)];
+  if (lv.daily) M.innings[0].ghost = loadDaily().days[lv.daily]?.track || null;
   startInnings(0);
 }
 
@@ -7655,6 +7702,14 @@ function loadBest() { try { return JSON.parse(localStorage.getItem('boundary-rus
 function saveBest(id, spare) {
   try { const b = loadBest(); if (b[id] === undefined || spare > b[id]) { b[id] = spare; localStorage.setItem('boundary-rush-best', JSON.stringify(b)); } } catch (e) {}
 }
+// the most runs made in each challenge, won or not ('cricket-rush-chase-tries'; the daily one keeps its own)
+const TRY_KEY = 'cricket-rush-chase-tries';
+function loadTries() { try { return JSON.parse(localStorage.getItem(TRY_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function saveTry(id, runs) { try { const t = loadTries(); if (!(t[id] >= runs)) { t[id] = runs; localStorage.setItem(TRY_KEY, JSON.stringify(t)); } } catch (e) {} }
+function bestTry(lv) {
+  if (lv.daily) { const e = loadDaily().days[lv.daily]; return { runs: e?.best || 0, won: !!e?.won, tries: !!e }; }
+  const r = loadTries()[lv.id]; return { runs: r || 0, won: loadBest()[lv.id] !== undefined, tries: r !== undefined };
+}
 function loadRecord() { try { return JSON.parse(localStorage.getItem('boundary-rush-record') || '{"played":0,"won":0}'); } catch (e) { return { played: 0, won: 0 }; } }
 function saveRecord(won) { try { const r = loadRecord(); r.played++; if (won) r.won++; localStorage.setItem('boundary-rush-record', JSON.stringify(r)); } catch (e) {} }
 const renderRecord = renderMatchLine;
@@ -7686,8 +7741,9 @@ function dailyStreak(d) {   // a streak only counts while it reaches today or ye
   return d.streak.last === dayKey() || d.streak.last === dayKey(y) ? d.streak.n : 0;
 }
 // records one try at a day's challenge; returns the streak after it
-function saveDaily(lv, won, runs, spare) {
+function saveDaily(lv, won, runs, spare, track) {
   const d = loadDaily(), e = d.days[lv.daily] || (d.days[lv.daily] = { tries: 0, won: false, spare: 0, best: 0 });
+  if (track?.length && (won ? !e.won || spare > e.spare : !e.won && runs > e.best)) e.track = track;   // the try to race against
   e.tries++; e.best = Math.max(e.best, runs);
   if (won) { if (!e.won || spare > e.spare) e.spare = spare;
     if (!e.won && lv.daily === dayKey()) { const prev = dailyStreak(d); d.streak = { n: d.streak.last === dayKey() ? prev : prev + 1, last: dayKey() }; }
@@ -7697,24 +7753,63 @@ function saveDaily(lv, won, runs, spare) {
   renderDailyLine();
   return dailyStreak(d);
 }
+// Race your best (owner, 31 December 2026): during the daily challenge, how the score compares with your best try after as many balls.
+function ghostText(i, short) {
+  if (!i.ghost?.length || !i.balls) return '';
+  const d = i.runs - i.ghost[Math.min(i.balls, i.ghost.length) - 1];
+  if (short) return (d > 0 ? '+' + d : d < 0 ? '−' + -d : 'level') + ' v best';
+  return d ? Math.abs(d) + (d > 0 ? ' ahead of' : ' behind') + ' your best' : 'Level with your best';
+}
+// Share a daily result: the score ball by ball and a link (#d=yyyy-mm-dd) that opens the same day's challenge. Nothing personal in it.
+const dayName = day => { const [, m, d] = day.split('-').map(Number); return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]; };
+let dailyShareText = '', dailyShareUrl = '';
+function setDailyShare(lv, i, res, streak) {
+  let line = '', n = 0;
+  for (const v of i.marks || []) { line += (line ? ' ' : '') + (v === '0' ? '·' : v); if (legalChip(v) && ++n % 6 === 0 && n < i.balls) line += ' |'; }
+  const left = lv.balls - i.balls;
+  dailyShareText = 'Stumpflare daily · ' + dayName(lv.daily) + '\n' +
+    (res === 'won' ? 'Chased ' + lv.target + (left ? ' with ' + plural(left, 'ball') + ' to spare' : ' off the last ball') + (streak >= 2 ? ' 🔥 ' + streak + ' days in a row' : '')
+      : res === 'tie' ? 'One short! ' + i.runs + ' chasing ' + lv.target : 'Made ' + i.runs + ' chasing ' + lv.target) + '\n' + (line ? line + '\n' : '') +
+    (res === 'won' ? 'Can you beat it?' : 'Can you get them?');
+  dailyShareUrl = chalUrl('d', lv.daily);
+}
+async function shareDaily() {
+  if (navigator.share) { try { await navigator.share({ title: 'Stumpflare daily challenge', text: dailyShareText, url: dailyShareUrl }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const all = dailyShareText + '\n' + dailyShareUrl;
+  try { await navigator.clipboard.writeText(all); $('dailyShare').textContent = 'Copied!'; } catch (e) { prompt('Copy this:', all); }
+}
+$('dailyShare').addEventListener('click', shareDaily);
+// a shared link: Challenges opens with that day's chase at the top (above today's, if it is another day)
+let friendDay = '';
+function dailyFromHash() {
+  const m = /^#d=(\d{4}-\d\d-\d\d)$/.exec(location.hash || ''); if (!m) return;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const [y, mo, d] = m[1].split('-').map(Number); if (dayKey(new Date(y, mo - 1, d)) !== m[1]) return;   // not a real date
+  friendDay = m[1] === dayKey() ? '' : m[1];
+  if (M) toMenu();
+  renderLevels(); showScreen('chaseMenu');
+}
+window.addEventListener('hashchange', dailyFromHash);
 function dailyStatus(lv) {
   const d = loadDaily(), e = d.days[lv.daily], n = dailyStreak(d);
   const st = n >= 2 ? ' · 🔥 ' + n + ' days in a row' : '';
-  if (e && e.won) return '✓ Done today' + (e.spare ? ', ' + plural(e.spare, 'ball') + ' to spare' : '') + st;
+  if (e && e.won) return (lv.daily === dayKey() ? '✓ Done today' : '✓ Won') + (e.spare ? ', ' + plural(e.spare, 'ball') + ' to spare' : '') + st;
   if (e) return 'Best ' + e.best + ' · ' + e.tries + (e.tries === 1 ? ' try' : ' tries') + st;
-  return 'New today' + st;
+  return (lv.daily === dayKey() ? 'New today' : 'Not played yet') + st;
 }
 function renderDailyLine() { const el = document.querySelector('#goChase .best'); if (!el) return; const lv = dailyLevel(), e = loadDaily().days[lv.daily];
   el.textContent = e && e.won ? 'Daily challenge ✓' : 'Daily: ' + lv.desc; }
 function renderLevels() {
   const best = loadBest(), box = $('levels');
   box.textContent = '';
-  const dl = dailyLevel(), db = document.createElement('button');
-  db.className = 'level daily'; db.type = 'button'; db.id = 'level-daily';
-  db.innerHTML = '<span class="n">Daily challenge</span><span class="d">' + dl.desc + '</span><span class="s">' + esc(dl.sub) +
-    '</span><span class="best">' + esc(dailyStatus(dl)) + '</span>';
-  db.addEventListener('click', () => { audio(); startChase(dl); });
-  box.appendChild(db);
+  for (const dl of friendDay ? [dailyLevel(friendDay), dailyLevel()] : [dailyLevel()]) {
+    const db = document.createElement('button'), shared = dl.daily === friendDay;
+    db.className = 'level daily'; db.type = 'button'; db.id = shared ? 'level-shared' : 'level-daily';
+    db.innerHTML = '<span class="n">' + (shared ? 'Friend\'s challenge · ' + dayName(dl.daily) : 'Daily challenge') + '</span><span class="d">' + dl.desc + '</span><span class="s">' + esc(dl.sub) +
+      '</span><span class="best">' + esc(dailyStatus(dl)) + '</span>';
+    db.addEventListener('click', () => { audio(); startChase(dl); });
+    box.appendChild(db);
+  }
   const fb = document.createElement('button');
   fb.className = 'level daily'; fb.type = 'button'; fb.id = 'level-friend';
   fb.innerHTML = '<span class="n">Challenge a friend</span><span class="d">Bat first, then send the link</span><span class="s">They chase your score on their phone or computer</span><span class="best"></span>';
@@ -7725,7 +7820,7 @@ function renderLevels() {
     b.className = 'level'; b.type = 'button'; b.id = 'level-' + lv.id;
     const bs = best[lv.id];
     b.innerHTML = '<span class="n">' + lv.name + '</span><span class="d">' + lv.desc + '</span><span class="s">' + lv.sub +
-      '</span><span class="best">' + (bs !== undefined ? 'Won' + (bs ? ' with ' + plural(bs, 'ball') + ' to spare' : '') : '') + '</span>';
+      '</span><span class="best">' + (bs !== undefined ? 'Won' + (bs ? ' with ' + plural(bs, 'ball') + ' to spare' : '') : bestTry(lv).runs ? 'Best try ' + bestTry(lv).runs + ' of ' + lv.target : '') + '</span>';
     b.addEventListener('click', () => { audio(); startChase(lv); });
     box.appendChild(b);
   });
@@ -10190,9 +10285,24 @@ window.addEventListener('keydown', e => {
   } else { endReplay(); if (e.code === 'Escape' || e.code === 'KeyP') openPause(); }   // Esc during a replay pauses too (it only skipped the replay)
 }, true);
 
+// Safari's frame clock wobbles by a few ms although the screen refreshes evenly, so the ball moved in uneven steps on an iPad.
+// Follow the screen's own steady rate and feed the difference back slowly: total time stays right, each step is even.
+const beat = { step: 1 / 60, owed: 0 };
+function evenStep(elapsed) {
+  if (elapsed <= 0 || elapsed > .05) { beat.owed = 0; return elapsed; }
+  const n = Math.max(1, Math.round(elapsed / beat.step));
+  if (Math.abs(elapsed / n - beat.step) > beat.step * .35) {   // another refresh rate (120 Hz, low-power 30): learn it, no smoothing yet
+    beat.step = lerp(beat.step, clamp(elapsed / n, 1 / 145, 1 / 28), .2); beat.owed = 0; return elapsed;
+  }
+  beat.step = clamp(beat.step + (elapsed / n - beat.step) * .04, 1 / 145, 1 / 28);
+  beat.owed += elapsed - n * beat.step;
+  const back = clamp(beat.owed * .12, -.0015, .0015);
+  beat.owed -= back;
+  return n * beat.step + back;
+}
 function frame(now) {
   commentary.setSuspended(paused||document.hidden||ff);
-  const elapsed = Math.max(0,(now-last)/1000), dt = Math.min(.05,elapsed); last = now;
+  const elapsed = evenStep(Math.max(0,(now-last)/1000)), dt = Math.min(.05,elapsed); last = now;
   // slow motion: drops to 30% at the hit, then eases back to full speed
   let s = 1;
   if (slowmo > 0) { if (RP || paused) slowmo = 0; else { slowmo -= dt; s = slowmo > 0.45 ? 0.3 : lerp(1, 0.3, smooth(clamp(slowmo / 0.45, 0, 1))); } }
@@ -10470,6 +10580,7 @@ $('netsExit').addEventListener('click', toMenu);
 $('goChase').addEventListener('click', () => { audio(); renderLevels(); showScreen('chaseMenu'); });
 renderDailyLine();
 chalFromHash();   // opened from a challenge or result link
+dailyFromHash();   // opened from a shared daily result
 progFromHash();   // opened from a Move my progress link
 $('setupBack').addEventListener('click', toMenu);
 $('chaseBack').addEventListener('click', toMenu);
@@ -10592,7 +10703,7 @@ $('settingsHowto').addEventListener('click', () => openHowto());
 function howtoSeen() {
   try { return !!localStorage.getItem(HOWTO_KEY) || !!localStorage.getItem(CAREER_KEY); } catch (e) { return true; }
 }
-const PLAY_BTNS = ['goQuick', 'goMatch', 'goSeries', 'goTournament', 'goNets', 'goChase', 'goResume'];
+const PLAY_BTNS = ['goQuick', 'goMatch', 'goSeries', 'goTournament', 'goNets', 'goChase', 'goResume', 'level-daily', 'level-shared'];
 document.addEventListener('click', e => {   // the first game on this device: the guide first, then on to what was picked
   const b = e.target.closest && e.target.closest('button');
   if (!b || !PLAY_BTNS.includes(b.id) || howtoSeen()) return;
@@ -10609,7 +10720,7 @@ $('again').addEventListener('click', () => {
   if (M && M.mode === 'match') {
     if (M.series && seriesState(M.series).done) { Object.assign(setup, { series: M.series.n, a: M.series.a, b: M.series.b, overs: M.series.overs, diff: M.series.diff }); newSeries(); }
     if (M.series) startToss(); else rematch(true);
-  } else startChase(level);
+  } else retryChase();
 });
 $('toMenu').addEventListener('click', toMenu);
 document.addEventListener('gesturestart', e => e.preventDefault());   // no pinch zoom on iPad
@@ -10622,6 +10733,7 @@ try {
     get allowPortraitFocus() { return !!RP || !M || !!mypPrev || tossOn() || ['wait','pick','result','break'].includes(phase); },
     get qualityBreak() { return !RP && !paused && (phase === 'pick' || phase === 'break' ||
       ((phase === 'wait' || phase === 'aim') && inn?.balls % 6 === 0)); },
+    warmCast, get settled() { return tossOn() || phase === 'pick' || phase === 'break'; }, get quiet() { return paused || tossOn() || !RP && ['wait', 'pick', 'aim', 'break', 'over'].includes(phase); },
     get poseTime() { return RP ? RP.t : clock; }, get poseSequence() { return RP || ball; },
     crowdSection, crowdAisle, crowdShirts, crowdSkins, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
     get ball() { return RP ? RP.snap : ball; }, get stumps() { return stumpsNow(); }, get W() { return W; }, get H() { return H; }, get camShift() { return camShift; }, viewZoom, get projectionFocal() { return focal; },

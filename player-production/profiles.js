@@ -5,9 +5,32 @@
   const linear=hex=>new T.Vector3(...new T.Color().fromArray(hex.match(/../g)
     .map(c=>parseInt(c,16)/255)).convertSRGBToLinear().toArray());
   study.squad={};
-  for(const p of profiles){
+  // Fitted heads in the other eight squads. They keep the beards in their own
+  // textures; the hair is grown here. Cuts are in groom.js.
+  const other=(id,hair,sweep,curl,length,lift,fringe,bulk,iris='452811')=>
+    ({id,hair,scruff:hair,iris,beard:0,moustache:false,sweep,lift,curl,length,fringe,bulk});
+  const others=[
+    other(20,'1c1715',-.5,.5,.7,8,0,0),
+    other(21,'6b4a31',.9,.5,.85,9,0,0,'56707c'),
+    other(29,'201917',.7,1.1,.9,11,0,2),
+    other(30,'1a1513',.35,.5,1,7,0,0),
+    other(31,'1a1614',-.9,.35,.9,9,0,0),
+    other(32,'1d1715',.95,.6,1.1,12,0,1),
+    other(33,'191514',-.4,.9,.8,9,4,0),
+    other(36,'4a3324',-.8,.5,1,8,2,1,'566877'),
+    other(37,'2b1f18',.6,.7,.95,8,0,1,'56665e'),
+    other(38,'1d1817',-1,1.3,1.15,11,8,3),
+    other(39,'3d2b20',.9,.5,.85,8,0,0,'566265'),
+    other(40,'151211',.1,1.5,.42,5,0,-2,'35200f'),
+    other(41,'141110',-.1,1.5,.5,6,0,-2,'35200f'),
+    other(42,'161312',.2,1.5,.45,6,0,-1,'35200f'),
+    other(43,'1b1614',-.8,.45,1,10,5,0),
+    other(44,'221a16',1,.8,1.05,11,0,2),
+    other(45,'211a17',-.6,1.2,1.05,10,5,2)
+  ];
+  for(const p of [...profiles,...others]){
     study.squad[p.id]={sweep:p.sweep,lift:p.lift*.001,curl:p.curl,length:p.length,
-      roots:32000,volume:Math.sqrt(p.length),hair:linear(p.hair),scruff:linear(p.scruff),
+      roots:32000,volume:Math.sqrt(p.length),hair:linear(p.hair).multiplyScalar(1.12).addScalar(.0035),scruff:linear(p.scruff),
       iris:linear(p.iris),moustache:p.moustache,beard:p.beard,cut:new T.Vector3(p.fringe*.001,p.bulk*.001,3)};
   }
   // Give neighbouring strands a common wave, so the silhouette changes
@@ -106,6 +129,7 @@
           vec3 neck=uComplexion*uSkin*(.58+.19*smoothstep(-.011,.062,P.z)-.09*smoothstep(.045,.07,abs(P.x)));
           fitted=mix(neck,fitted,smoothstep(1.534,1.563,P.y));
         }
+        fitted=mix(mix(fitted,cropped,min(1.,clipped*2.2)),napeSkin,shaved);
         diffuseColor.rgb=fitted;
         roughnessFactor=.7+.13*cover;
       }`);

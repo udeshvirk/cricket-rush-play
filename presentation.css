@@ -275,6 +275,11 @@ body:not(.touchui) .touchonly,body.touchui .keysonly{display:none}
 @media(max-width:410px) {
   #tvbar #overchips[data-stand]::after {display:none}
 }
+/* the daily challenge: ahead of or behind your best try (ghostText()); a short form on phones */
+#tvbar #overchips[data-race*="−"]::after {color:var(--amber)}
+@media(max-width:520px),(max-height:460px) {
+  #tvbar #overchips[data-race]::after {display:block;content:attr(data-race);font-size:11px}
+}
 
 /* Replay transport stays independent of live match controls. */
 #replayTools {

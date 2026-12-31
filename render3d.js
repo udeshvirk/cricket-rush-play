@@ -4004,11 +4004,111 @@ varying vec4 vFan;
     });
   }
 
+  // ---------------------------------------------------------------- warm-up (31 December 2026, owner: not smooth on an M3 iPad)
+  // Safari builds each shader the first time it is drawn and stops the game while it does: seconds at the start of a match and
+  // a third of a second with a ball in the air. So everything a match needs is built behind the menu, in parallel where the
+  // browser can, and drawn once out of sight. ?warm=0 compares.
+  const gl = renderer.getContext(), parallel = gl.getExtension('KHR_parallel_shader_compile');
+  renderer.debug.checkShaderErrors = renderQuery.get('gldebug') === '1';   // asking for errors waits for every single shader
+  const warm = { stage: renderQuery.get('warm') === '0' ? 9 : 0, t: 0, queue: null, teams: '' };
+  const programsReady = () => !parallel || (warm.programs || []).every(p => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR));
+  const settle = () => { if (warm.undo) { warm.undo(); warm.undo = null; } };
+  // three.js asks each new shader for its inputs, which waits for that one to finish: 25 of them in a row froze the menu for
+  // 5 s. So a rehearsal first: three.js starts them all without asking, the browser builds them side by side, and then they are
+  // made for real from the browser's own cache.
+  function rehearse() {
+    if (!parallel) return;
+    const ask = gl.getProgramParameter, seen = new Set();
+    warm.programs = [];
+    gl.getProgramParameter = function (p, what) {
+      if (what === gl.ACTIVE_UNIFORMS || what === gl.ACTIVE_ATTRIBUTES) return 0;
+      return ask.call(this, p, what);
+    };
+    const link = gl.linkProgram;
+    gl.linkProgram = function (p) { warm.programs.push(p); return link.call(this, p); };
+    const before = new Set(renderer.info.programs.map(p => p.program));
+    try { buildShaders(m => seen.add(m)); } finally { delete gl.getProgramParameter; delete gl.linkProgram; }
+    warm.programs = warm.programs.filter(p => !before.has(p));
+    warm.undo = () => { for (const m of seen) m.dispose(); warm.effects = false; };   // the rehearsed ones know nothing of their inputs
+  }
+  function buildShaders(note) {
+    if (note) scene.traverse(o => { for (const m of [].concat(o.material || [])) note(m); });
+    if (composer) renderer.setRenderTarget(composer.inputBuffer);   // the encoding of what it draws into is part of the shader
+    renderer.compile(scene, camera);
+    if (composer && !warm.effects) {
+      warm.effects = true;
+      const inner = new Set(), last = composer.passes[composer.passes.length - 1];
+      const add = m => { if (m?.isShaderMaterial && m !== last.fullscreenMaterial) inner.add(m); };
+      for (const pass of composer.passes) {
+        add(pass.fullscreenMaterial);
+        for (const effect of pass.effects || []) for (const v of Object.values(effect)) if (v && typeof v === 'object') {
+          add(v); add(v.fullscreenMaterial); add(v.downsamplingMaterial); add(v.upsamplingMaterial);
+        }
+      }
+      const screen = new T.Scene(), sheet = new T.PlaneGeometry(2, 2);
+      if (note) { inner.forEach(note); note(last.fullscreenMaterial); }
+      for (const m of inner) screen.add(new T.Mesh(sheet, m));
+      renderer.compile(screen, camera);
+      renderer.setRenderTarget(null);
+      renderer.compile(new T.Scene().add(new T.Mesh(sheet, last.fullscreenMaterial)), camera);
+    }
+    renderer.setRenderTarget(null);
+  }
+  // Draw every object once, whatever the camera sees, so the graphics driver has met them all before the first ball.
+  function drawAll() {
+    const undo = [];
+    scene.traverse(o => {
+      if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.frustumCulled) { o.frustumCulled = false; undo.push(() => { o.frustumCulled = true; }); }
+      if (!o.visible) { o.visible = true; undo.push(() => { o.visible = false; }); }
+    });
+    if (composer) composer.render(); else renderer.render(scene, camera);
+    for (const f of undo) f();
+  }
+  const castReady = () => window.CR_MODEL_READY && (window.CR_FACES_READY || window.CR_FACES_FAILED) && (!study || study.ready) && (!GRIP3 || GRIP3.ready !== false);
+  // True while the 3D picture should wait. Never holds up a match or the player viewer: those draw at once, as before.
+  function warmUp() {
+    if (warm.stage >= 4) return false;
+    // tapped Play already: the toss (or choosing a bowler) is the last quiet place to finish
+    if ((G.M && !(warm.stage > 1 && G.settled)) || G.preview) { settle(); warm.stage = Math.max(warm.stage, 2); if (warm.cast) { warm.cast = null; warm.n = 0; warm.stage = 2; } return false; }
+    const now = performance.now();
+    if (warm.stage === 0) { rehearse(); warm.stage = 1; warm.t = now; return true; }
+    if (warm.stage === 1) { if (!programsReady() && now - warm.t < 15000) return true; settle(); warm.stage = 2; warm.t = now; return false; }
+    if (warm.stage === 2) {
+      if (!castReady() && now - warm.t < 12000) return false;
+      // one player a frame: dressing all fifteen at once was a pause of its own
+      warm.cast ||= G.warmCast(); warm.n = warm.n || 0;
+      if (warm.n < warm.cast.length) { pool[warm.n].set(warm.cast[warm.n]); pool[warm.n].g.visible = false; if (pool[warm.n].model) pool[warm.n].model.visible = false; warm.n++; return false; }
+      setCast(); rehearse(); setCast(true); warm.stage = 3; warm.t = now; return false;
+    }
+    if (!programsReady() && now - warm.t < 15000) return false;
+    settle(); setCast(); drawAll(); setCast(true); warm.stage = 4; warm.cast = null; window.CR_WARM = true;
+    return false;   // the ordinary picture is drawn over it in the same frame
+  }
+  function setCast(hide) {
+    pool.forEach((p, i) => { if (!hide && i < warm.cast.length) p.set(warm.cast[i]); else { p.g.visible = false; if (p.model) p.model.visible = false; } });
+  }
+  // The two sides' own heads, hair and faces, one piece at a time in the quiet moments, not when each is first seen close up.
+  function warmTeams() {
+    const teams = G.M?.teams; if (!teams || !RIG.originalFaces || warm.stage === 9) return;
+    const key = teams.map(t => t.id).join();
+    if (warm.teams !== key) { warm.teams = key; warm.queue = teams.flatMap(t => t.players).flatMap(p => [[p, 0], [p, 1], [p, 2]]); warm.queue.sort((a, b) => a[1] - b[1]); }
+    if (!warm.queue.length || !G.quiet) return;
+    const head = pool.find(p => p.baseHead); if (!head) return;
+    const [p, step] = warm.queue[0], id = p.key || p.name;
+    if (step && RIG.originalFaces.has(id) && !RIG.originalFaces.get(id) && window.CR_ORIGINAL_PLAYER_FACES?.[id]?.image) return;   // its picture is still decoding
+    warm.queue.shift();
+    const face = portraitHead(id, head.baseHead);
+    if (step && face) { if (step === 1) renderer.initTexture(face.map); portraits?.prepare(face.geometry, step === 2); }
+  }
+
   function render3d() {
     const perfStart = perf ? performance.now() : 0;
     quality(performance.now());
     size();
     applyCond();
+    loadModel(); loadEquipment(); loadGrip(); loadProduction();
+    if (warmUp()) return;
+    warmTeams();
     // Concentrate texels on the crease only for the narrow broadcast lens.
     // Restore the entire boundary on field cuts, returns and wide replays.
     if (!PRODUCTION?.reference && renderer.shadowMap.enabled) {
