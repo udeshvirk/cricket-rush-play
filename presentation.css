@@ -659,3 +659,7 @@ body.touchui #settings .opt {min-height:42px}
 .jnat.again{min-height:44px;margin-left:8px;border:1px solid #ffffff30;font:700 14px var(--ui)}.jcaps{margin:14px 0 0;font:600 15px/1.4 var(--ui);color:#c9d2ff}.jcaps b{color:#fff;font-size:18px}.jside.was{cursor:default}.jside.was em{font:800 22px var(--display);color:#c6ff3d}
 .lggrp{margin:18px 0 0;font:800 19px/1.1 var(--display)}.lggrp+.lgtab{margin-top:4px}
 @media(max-width:1000px){#jTabs{gap:4px}#jTabs button{flex:1 1 auto;padding:6px 3px;font-size:16px;white-space:nowrap}}
+
+/* 3, 2, 1 after a pause in the middle of a ball */
+#resumeIn { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); z-index: 30; pointer-events: none; font: italic 800 120px/1 'Barlow Condensed', 'Barlow', sans-serif; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, .7); }
+#resumeIn[hidden] { display: none; }
