@@ -789,13 +789,10 @@
   /* the menu: one big PLAY button, tiles that slide in, a shine on the title */
   @keyframes sweep { 0% { background-position: 150% 0; } 40%, 100% { background-position: -150% 0; } }
   @keyframes tileIn { from { opacity: 0; transform: translateY(14px); } }
-    /* the pause menu: Resume stands out, the rest are smaller */
-  #pause .row .btn.ghost { font-size: 14px; padding: 8px 12px; }
-  #pause #resume { min-width: 180px; }
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-c5d9a1a">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-88130e2">
 </head>
 <body>
 
@@ -1289,35 +1286,32 @@
     <div class="row"><button class="btn" id="askYes" type="button"></button><button class="btn ghost" id="askNo" type="button">Cancel</button></div>
   </div></div>
   <div id="resumeIn" role="status" hidden></div>
-  <div id="pause" class="screen" hidden>
-    <div class="card">
-      <div class="title sm">PAUSED</div>
-      <div class="tag" id="pauseText"></div>
-      <div class="row">
-        <button class="btn" id="resume" type="button">Resume</button>
-        <button class="btn ghost" id="netsPauseRepeat" type="button" hidden>Repeat last ball</button>
+  <div id="pause" class="screen gscreen" hidden>
+    <div class="gwrap">
+      <div class="phead"><h2>Paused</h2><p id="pauseText"></p></div>
+      <div class="pcols">
+        <div class="pcol">
+          <button class="gbtn" id="resume" type="button"><span>Resume</span></button>
+          <button class="pbtn" id="netsPauseRepeat" type="button" hidden>Repeat last ball</button>
+          <div class="prow" id="pauseSkips">
+            <button class="pbtn" id="autoOver" type="button">Skip this over</button>
+            <button class="pbtn" id="autoInn" type="button">Skip innings</button>
+          </div>
+          <div class="pseg" id="pauseBowl" role="group" aria-label="When we bowl"><span>When we bowl</span><button type="button" data-v="1">Computer</button><button type="button" data-v="">Me</button></div>
+          <ul class="pgoals" id="pauseGoal" aria-label="Goals" hidden></ul>
+        </div>
+        <div class="pcol">
+          <details class="pscore" id="pauseScore"><summary>Scorecard</summary><div class="tabs" id="pauseTabs"></div><div class="scard" id="pauseCard"></div></details>
+          <div class="prow">
+            <button class="pbtn" id="pauseSettings" type="button">Settings</button>
+            <button class="pbtn" id="pauseHowto" type="button">How to play</button>
+          </div>
+          <div class="prow pend">
+            <button class="pbtn" id="restartMatch" type="button">Restart</button>
+            <button class="pbtn" id="quit" type="button">Save and quit</button>
+          </div>
+        </div>
       </div>
-      <div class="glist" id="pauseGoal" hidden></div>
-      <details class="pause-options" open><summary>Match options</summary><div class="row">
-        <button class="btn ghost" id="autoOver" type="button">Auto-play this over</button>
-        <button class="btn ghost" id="autoInn" type="button">Simulate this innings</button>
-        <button class="btn ghost" id="autoBowlToggle" type="button">Computer bowls for me</button>
-        <button class="btn ghost" id="pauseSettings" type="button">Settings</button>
-        <button class="btn ghost" id="pauseHowto" type="button">How to play</button>
-        <button class="btn ghost" id="restartMatch" type="button">Rematch</button>
-        <button class="btn ghost" id="quit" type="button">Quit match</button>
-      </div>
-      </details>
-      <div class="tabs" id="pauseTabs"></div>
-      <div class="scard" id="pauseCard"></div>
-      <details class="pause-controls"><summary>Controls</summary>
-        <p class="keysonly"><b>Batting</b> · Hold arrows and press S to hit. S alone defends. Hold Shift to loft. Press D to step out or A to leave. Move across with left or right before the run-up.</p>
-        <p class="touchonly"><b>Batting</b> · Pick DEFEND, SHOT or LOFT, then swipe in your chosen direction as the ball arrives. ◀ ▶ move across the crease; STEP OUT charges the bowler.</p>
-        <p class="keysonly"><b>Running yourself</b> · D to run, A to cancel, W to dive.</p>
-        <p class="touchonly"><b>Running yourself</b> · Tap RUN for each run, CANCEL to send him back, DIVE near the crease.</p>
-        <p class="keysonly"><b>Bowling</b> · Click the pitch or use arrows to aim. Number keys pick a variation or change effort. Space starts the run-up; press it again to stop the needle in the green.</p>
-        <p class="touchonly"><b>Bowling</b> · Tap the pitch to aim and pick a variation. Tap BOWL to run in, then tap BOWL again to stop the needle in the green.</p>
-      </details>
     </div>
   </div>
 
@@ -1354,47 +1348,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-c5d9a1a"></script>
-<script src="franchise-teams.js?v=cricket-rush-c5d9a1a"></script>
-<script src="vendor/three.min.js?v=cricket-rush-c5d9a1a"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-c5d9a1a"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-c5d9a1a"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-c5d9a1a"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-c5d9a1a" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-c5d9a1a"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-c5d9a1a"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-c5d9a1a"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/config.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/motion.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-c5d9a1a"></script>
-<script src="commentary.js?v=cricket-rush-c5d9a1a"></script>
-<script src="identity-migration.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/groom.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/surface.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/profiles.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/fit.js?v=cricket-rush-c5d9a1a"></script>
-<script src="player-production/drive.js?v=cricket-rush-c5d9a1a"></script>
-<script src="render3d.js?v=cricket-rush-c5d9a1a"></script>
+<script src="tournament.js?v=cricket-rush-88130e2"></script>
+<script src="franchise-teams.js?v=cricket-rush-88130e2"></script>
+<script src="vendor/three.min.js?v=cricket-rush-88130e2"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-88130e2"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-88130e2"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-88130e2"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-88130e2" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-88130e2"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-88130e2"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-88130e2"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/config.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/motion.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-88130e2"></script>
+<script src="commentary.js?v=cricket-rush-88130e2"></script>
+<script src="identity-migration.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/groom.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/surface.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/profiles.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/fit.js?v=cricket-rush-88130e2"></script>
+<script src="player-production/drive.js?v=cricket-rush-88130e2"></script>
+<script src="render3d.js?v=cricket-rush-88130e2"></script>
 <script>
 (() => {
 'use strict';
@@ -5962,7 +5956,7 @@ function aiField(k) {
 }
 // an unfinished match is kept at the start of every over, so a long one can be carried on later (menu: Continue match)
 const MATCH_KEY = 'cricket-rush-match';
-const ownBowl = () => M.handBack || M.autoBowl === (setup.autoBowl !== false) ? undefined : M.autoBowl;   // who bowls, when changed for this match only
+const ownBowl = (on = M.autoBowl) => M.handBack || on === (setup.autoBowl !== false) ? undefined : on;   // who bowls, when changed for this match only
 function saveMatch(cur = M?.cur) {   // cur: at a break, the innings about to start
   if (!M || M.mode !== 'match' || quiet) return;
   try {
@@ -6357,8 +6351,9 @@ function setShot(k) {
   shotType = k;
   for (const b of $('shotSel').querySelectorAll('button')) b.classList.toggle('on', b.dataset.k === k);
 }
+function keepBowl(on) { if (!quiet) try { const d = JSON.parse(localStorage.getItem(MATCH_KEY)); if (d) { d.ab = ownBowl(on); localStorage.setItem(MATCH_KEY, JSON.stringify(d)); } } catch (e) {} }   // (in the saved match)
 function setAutoBowl(on) {
-  M.autoBowl = on; if (!quiet) try { const d = JSON.parse(localStorage.getItem(MATCH_KEY)); if (d) { d.ab = ownBowl(); localStorage.setItem(MATCH_KEY, JSON.stringify(d)); } } catch (e) {}   // this match only: Settings ("When your team bowls") keeps the player's own choice for the next match
+  M.autoBowl = on; keepBowl(on);   // this match only: Settings ("When your team bowls") keeps the player's own choice for the next match
   if (phase === 'pick') { $('pick').hidden = true; if (on) return startOver(); }
   if (phase === 'aim' && on) { $('delivery').classList.remove('show'); phase = 'wait'; phaseT = -0.3; }   // this ball goes to the computer
   showControls();
@@ -7437,7 +7432,7 @@ function syncWake(id) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && wakeWant) syncWake(SCREENS.find(s => !$(s).hidden) ?? null); });
 function toMenu() {
   firstTidy(); goalClear(); hl = null; hlSeed = 0; hlTag();
-  M = null; inn = null; ball = null; phase = 'menu'; paused = false; countStop(); setFF(false); holdBall = false;
+  M = null; inn = null; ball = null; phase = 'menu'; paused = false; bowlWant = null; countStop(); setFF(false); holdBall = false;
   $('pick').hidden = true; $('meter').hidden = true; $('batline').hidden = true;
   hideBanner(); $('delivery').classList.remove('show'); $('timing').classList.remove('show');
   $('batpad').hidden = false; $('bowlpad').hidden = true;
@@ -8824,8 +8819,8 @@ function openPause() {
   if (!M || !ACTIVE.has(phase) || paused && !countTimer) return; countStop();
   paused = true;
   const nets = M.mode === 'nets';
-  restartArmed = false; $('restartMatch').textContent = nets ? 'Restart practice' : 'Rematch';
-  $('quit').textContent = nets ? 'Quit net practice' : 'Quit match';
+  restartArmed = false; $('restartMatch').textContent = nets ? 'Restart practice' : 'Restart';
+  $('quit').textContent = nets ? 'Quit net practice' : M.mode === 'match' ? 'Save and quit' : 'Quit';
   commentary.setSuspended(true);
   const i = inn;
   const liveNet = nets && ['runup','flight','play'].includes(phase);
@@ -8833,14 +8828,12 @@ function openPause() {
     : plural(i.balls, 'ball') + ' faced';
   $('pauseText').textContent = nets ? 'Batting nets · ' + netsProgress : i.bat.name + ' ' + i.runs + '/' + i.wkts + ' after ' + ovWords(i.balls) +
     (i.target && !inningsOver() ? ', need ' + Math.max(0, i.target - i.runs) + ' off ' + (i.maxBalls - i.balls) + '.' : '.');
-  goalList('pauseGoal', 'live');
+  { const gs = M.mode === 'match' && i.userBats && !i.superOver && M.goals; $('pauseGoal').hidden = !gs;   // only while you bat: they can't be met when you bowl
+    if (gs) $('pauseGoal').innerHTML = gs.map(g => '<li class="t' + g.tier + (g.done ? ' done' : '') + '"><i>' + (g.done ? '✓' : '') + '</i><span>' + esc(goalText(g)) + '</span>' + (!g.done && g.n > 1 ? '<b>' + Math.min(g.c, g.n) + '/' + g.n + '</b>' : '') + '</li>').join(''); }
   const match = M.mode === 'match', solo = match && !M.chal;   // a challenge innings must be your own batting: no auto-play or simulating
   $('netsPauseRepeat').hidden = M.mode !== 'nets' || !M.nets.history.length;
-  $('autoOver').hidden = !solo; $('autoInn').hidden = !solo;
-  $('autoOver').textContent = i.balls % 6 && !i.overDone ? 'Auto-play the rest of this over' : 'Auto-play this over';
-  $('autoInn').textContent = i.userBats ? 'Simulate the rest of your innings' : 'Simulate the rest of their innings';
-  $('autoBowlToggle').hidden = !solo;
-  $('autoBowlToggle').textContent = M.autoBowl ? 'Let me bowl' : 'Computer bowls for me';
+  $('pauseSkips').hidden = $('pauseBowl').hidden = !solo; $('pauseScore').hidden = !match; pauseBowls();
+  $('pauseScore').open = innerWidth >= 900 && innerHeight >= 600;   // room for it beside the buttons
   if (match) renderTabs('pauseTabs', 'pauseCard', M.cur); else { $('pauseTabs').textContent = ''; $('pauseCard').textContent = ''; }
   showScreen('pause');
 }
@@ -8851,7 +8844,10 @@ function resumeCount() {
   countStop(); showScreen(null); const el = $('resumeIn'); el.hidden = false; let n = 3;
   const step = () => { if (!n) return resume(); el.textContent = n--; countTimer = setTimeout(step, 600); }; step();
 }
-function resume() { countStop(); paused = false; showScreen(null); last = performance.now(); if (phase === 'pick') $('pick').hidden = false; }
+function resume() { countStop(); paused = false; showScreen(null); last = performance.now(); if (phase === 'pick') $('pick').hidden = false; const w = bowlWant; bowlWant = null; if (w != null && M && w !== M.autoBowl) setAutoBowl(w); }
+// Who bowls for your team, in the pause menu: shown at once and saved, used when play goes on
+let bowlWant = null;
+function pauseBowls() { const on = bowlWant ?? M.autoBowl; for (const b of $('pauseBowl').querySelectorAll('button')) b.setAttribute('aria-pressed', !!b.dataset.v === on); }
 const simLoss = () => M.club != null ? 'points or XP' : M.event ? 'tokens' : M.journey != null ? (jOneNext(jStageOf(M.journey)) ? 'the result' : 'stars or a win') : 'XP or count for your daily streak';
 function requestAuto(mode) {
   if (M?.mode === 'match' && inn?.userBats && !M.simBat) return ask('Let the computer bat?', 'This match won\'t earn ' + simLoss() + ' if you do.', 'Computer bats', () => { M.simBat = true; requestAuto(mode); });
@@ -11880,12 +11876,14 @@ $('tournamentNew').addEventListener('click',()=>{setup.tournament=true;setup.ser
 renderTournamentLine();
 $('breakGo').addEventListener('click', () => { audio(); nextInnings(); });
 $('pickGo').addEventListener('click', pickGo);
-$('pickPause').addEventListener('click', () => { $('pick').hidden = true; openPause(); });
+$('pickPause').addEventListener('click', () => { $('pick').hidden = true; openPause(); $('pauseScore').open = true; });
 $('pickAuto').addEventListener('click', () => { audio(); setAutoBowl(true); });
-$('autoBowlToggle').addEventListener('click', () => { const on = !M.autoBowl; resume(); setAutoBowl(on); });
+$('pauseBowl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); bowlWant = !!b.dataset.v; keepBowl(bowlWant); pauseBowls(); });
 $('resume').addEventListener('click', resumeCount);
 $('autoOver').addEventListener('click', () => requestAuto('over'));
-$('autoInn').addEventListener('click', () => ask('Simulate the rest?', M?.mode === 'match' && inn?.userBats ? 'The computer bats for you, so this match won\'t earn ' + simLoss() + '.' : 'The computer plays out the rest of this innings in a moment.', 'Simulate', () => { if (M?.mode === 'match' && inn?.userBats) M.simBat = true; requestAuto('innings'); }));
+$('autoInn').addEventListener('click', () => {   // the same as the SKIP INNINGS button while the computer bowls; batting asks in requestAuto()
+  if (inn?.userBats && !M.simBat) return requestAuto('innings');
+  const go = () => requestAuto(autoBowling() ? 'skip' : 'innings'); if (autoBowling()) go(); else ask('Skip this innings?', 'The computer plays the rest of it.', 'Skip', go); });
 $('quit').addEventListener('click', () => {
   if (M?.mode === 'nets') return ask('Quit net practice?', 'This practice session will end.', 'Quit practice', toMenu);
   if (M?.mode === 'match' && phase !== 'break' && inn && inningsOver() && inn.target && (inn.runs >= inn.target || inn.runs < inn.target - 1)) {   // decided (not level: a Super Over would follow)
@@ -11948,7 +11946,7 @@ window.addEventListener('popstate', e => {
   goBack();
 });
 for (const id of SCREENS) {
-  if (id === 'menu') continue;
+  if (id === 'menu' || id === 'pause') continue;   // (pause: Resume is the way back)
   const card = $(id).querySelector(':scope > .card');
   const existing = card?.querySelector('#setupBack, #statsBack, #mypListBack, #mypBack, #chaseBack');
   const b = existing || document.createElement('button');

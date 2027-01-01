@@ -115,10 +115,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 #chaseMenu .level.daily .best{color:#ffd58a}
 
 #minimap.milestone-map{visibility:hidden}
-#winningBall,.pause-controls summary{color:var(--teal)}
-.pause-controls{font-size:14px;line-height:1.45;text-align:left}
-.pause-controls summary{cursor:pointer;font-weight:700}
-.pause-controls p{margin:8px 0}
+#winningBall{color:var(--teal)}
 #game:has(#minimap.milestone-map) #tvcard{visibility:hidden}
 /* Give the announcement and stats the same lower corner throughout the camera move. */
 #batcard.milestone, #banner.bmil {
@@ -172,8 +169,8 @@ body:not(.touchui) .touchonly,body.touchui .keysonly{display:none}
 .screen .stats span { font-size:11px; letter-spacing:.025em }
 #statsBody .sc + .sc { margin-top:20px }
 #statsBody caption { text-align:left; color:var(--chalk); font:700 20px/1.25 var(--display); padding-bottom:6px }
-#settings .settings-extra > .setsec, .pause-options[open] > .row { margin-top:12px }
-#pause :is(.pause-options,.pause-controls) summary, #settings .settings-extra summary { font-size:14px }
+#settings .settings-extra > .setsec { margin-top:12px }
+#settings .settings-extra summary { font-size:14px }
 #tvcard .c { color:var(--chalk); font-weight:600; font-variant-numeric:tabular-nums }
 #tvcard .weakness { margin-top:4px; color:var(--amber); font-size:12px; line-height:1.35 }
 .sc .dismissal { display:none }
@@ -356,7 +353,7 @@ body.touchui #btnBowl small {display:none}
   #tvbar .chip {font-size:10px;min-width:17px;height:17px}
 }
 /* Settings and pause buttons: comfortable touch targets */
-body.touchui .pause-options .btn {min-height:44px}
+
 body.touchui #settings .opt {min-height:42px}
 /* Fast-forward tag: under the score panel on upright phones (the taller panel covered it; owner, 22 December 2026) */
 @media (max-width:720px) and (orientation:portrait) {
@@ -663,3 +660,20 @@ body.touchui #settings .opt {min-height:42px}
 /* 3, 2, 1 after a pause in the middle of a ball */
 #resumeIn { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); z-index: 30; pointer-events: none; font: italic 800 120px/1 'Barlow Condensed', 'Barlow', sans-serif; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, .7); }
 #resumeIn[hidden] { display: none; }
+
+/* ===== Pause menu (UX review, 1 January 2027): Resume, skips, who bowls, goals in a line each; restart and quit apart at the bottom */
+#pause .gwrap{width:min(520px,100%);gap:20px}.phead{display:flex;flex-direction:column;gap:10px}.phead p{margin:0;font:600 18px/1.35 var(--ui);color:#dfe5ff}
+.pcols,.pcol{display:flex;flex-direction:column;gap:12px;min-width:0}#pause .gbtn{align-self:stretch}
+.prow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.prow[hidden],.pseg[hidden],.pgoals[hidden],.pbtn[hidden]{display:none}
+.pbtn,.pseg button{min-height:50px;padding:8px 12px;border:1.5px solid #ffffff38;border-radius:9px;background:#0a0f3a99;color:#fff;font:700 17px/1.15 var(--ui);cursor:pointer}
+.pbtn:active,.pseg button:active{background:#ffffff24}.pend{margin-top:8px;padding-top:18px;border-top:1px solid #ffffff24}.pend .pbtn{background:none;color:#c9d2ff}
+.pseg{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0;font:600 17px/1.2 var(--ui);color:#dfe5ff}
+.pseg button{border-radius:9px 0 0 9px}.pseg button:last-child{border-radius:0 9px 9px 0;border-left:0;min-width:72px}.pseg button[aria-pressed=true]{background:#c6ff3d;color:#0d1433;border-color:#c6ff3d}
+.pgoals{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;font:600 16px/1.25 var(--ui);color:#fff}.pgoals li{display:flex;align-items:center;gap:10px}
+.pgoals i{flex:none;width:20px;height:20px;border-radius:5px;background:linear-gradient(145deg,var(--g1),var(--g2));color:var(--gi);font:800 15px/20px var(--ui);text-align:center}.pgoals b{margin-left:auto;color:#c9d2ff}.pgoals .done span{opacity:.65}
+.pscore{border:1.5px solid #ffffff38;border-radius:9px;background:#0a0f3a99}#pause .pscore{margin:0;padding:0 12px}#pause .pscore[open]{padding-bottom:12px}#pause .pscore>summary{min-height:50px;margin:0;padding:0;display:flex;align-items:center;justify-content:space-between;font:700 17px/1 var(--ui);color:#fff;cursor:pointer;list-style:none}
+.pscore>summary::-webkit-details-marker{display:none}.pscore>summary::after{content:'';width:9px;height:9px;margin-right:4px;border:solid #c9d2ff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.pscore[open]>summary::after{transform:rotate(-135deg)}.pscore .tabs{margin-bottom:10px}
+#pause :is(.gbtn,.pbtn,.pseg button,summary):focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
+@media (min-width:900px) and (min-height:600px){#pause .gwrap{width:min(980px,100%)}.pcols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}.pscore[open]{max-height:calc(100vh - 340px);overflow-y:auto}}
+@media (max-height:460px) and (min-width:600px){#pause .gwrap{width:100%;gap:10px}.phead{flex-direction:row;align-items:baseline;gap:18px}.phead p{font-size:16px}.pcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.pcol{gap:9px}
+  .pbtn,.pseg button,#pause .pscore>summary{min-height:44px;font-size:16px}.pend{margin-top:2px;padding-top:11px}.pgoals{gap:5px;font-size:15px;margin-top:0}}
