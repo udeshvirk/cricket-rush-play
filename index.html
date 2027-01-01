@@ -782,7 +782,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-78194e0">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-58b07ed">
 </head>
 <body>
 
@@ -1194,7 +1194,7 @@
   <div id="journey" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2>Journey</h2><button type="button" class="gpurse" id="jStore" aria-label="Store"><i></i><b id="jCoins">0</b><span>Store</span></button></div>
       <div class="jgrid">
-        <section class="jpath"><div id="jTabs"></div><div class="jhead"><h3 id="jStage"></h3><span id="jStars"></span></div><div class="jbar"><i></i></div><p class="gsub" id="jNote"></p><div id="jSides"></div></section>
+        <section class="jpath"><div id="jTabs"></div><div class="jban"><div class="jhead"><h3 id="jStage"></h3><span id="jStars"></span></div><div class="jbar"><i></i></div><p class="gsub" id="jNote"></p></div><div id="jSides"></div></section>
         <div class="jcol">
           <section class="jcard"><div class="jwho"><span id="jFace"></span><div><h3 id="jName"></h3><small id="jInfo"></small></div><button class="btn ghost" id="jEdit" type="button">Edit</button></div><div id="jSkills"></div></section>
           <section class="jcard"><h3>Daily streak</h3><div id="jDays"></div><p class="gsub" id="jDayNote"></p></section>
@@ -1207,11 +1207,13 @@
       <div class="gtop"><h2 id="cName">My Club</h2><button type="button" class="btn ghost" id="cEdit">Edit</button></div>
       <form id="cForm" class="jcard" hidden><p class="gsub" id="cWelcome">Build a team, climb three divisions. You start with eleven basic players and three free mystery cards. Better players come from cards.</p>
         <label class="lbl2" for="cInput">Club name</label><input id="cInput" maxlength="16" autocomplete="off" placeholder="Riverside Kings"><div class="lbl2">Colour</div><div id="cCols" role="radiogroup" aria-label="Colour"></div><p class="gsub" id="cErr" role="alert"></p><button class="gbtn" id="cGo" type="submit">Start</button></form>
-      <div id="cMain"><section class="jcard cplay"><div><div class="jhead"><h3 id="cDiv"></h3><span id="cPts"></span></div><div class="jbar"><i></i></div><p class="gsub" id="cNote"></p><p class="cvs" id="cVs"></p></div><div class="cbtns"><button type="button" class="gbtn" id="cPlay">Play</button><button type="button" class="btn" id="cCards"></button></div></section>
-        <section class="jcard cfriend"><div><h3>Play a friend</h3><p class="gsub">Your club against theirs.</p><ul id="cRivals"></ul></div><div class="cbtns"><button type="button" class="gbtn" id="cWait" hidden></button><button type="button" class="btn" id="cChal">Challenge a friend</button></div></section>
-        <div class="jhead ctop"><h3>Your team <small id="cStr"></small></h3><button type="button" class="btn ghost" id="cBest">Pick best team</button></div><p class="gsub" id="cMsg" role="status"></p><div class="cset" id="cXI"></div>
-        <div class="jhead ctop"><h3>Other players <small id="cHave"></small></h3></div><div class="cset" id="cBench"></div></div>
-  </div></div>
+      <div id="cMain"><div class="ctabs" role="group" aria-label="My Club"><button type="button" id="cTabM" aria-pressed="true">Match</button><button type="button" id="cTabT" aria-pressed="false">Team <b id="cTabS"></b></button></div>
+        <div class="chome"><section class="jcard cplay"><div class="jhead"><h3 id="cDiv"></h3><span id="cPts"></span></div><div class="jbar"><i></i></div><p class="gsub" id="cNote"></p><div class="cvs" id="cVs"></div><button type="button" class="gbtn" id="cPlay">Play</button></section>
+        <button type="button" class="cpacks" id="cCards"></button>
+        <section class="jcard cfriend"><div><h3>Play a friend</h3><p class="gsub">Your club against theirs.</p><ul id="cRivals"></ul></div><div class="cbtns"><button type="button" class="gbtn" id="cWait" hidden></button><button type="button" class="btn" id="cChal">Challenge a friend</button></div></section></div>
+        <div class="cteam"><div class="jhead ctop"><h3>Your team <small id="cStr"></small></h3><button type="button" class="btn ghost" id="cBest">Pick best team</button></div><p class="gsub" id="cMsg" role="status"></p><div class="cfield"><div class="cset" id="cXI"></div></div>
+        <div class="jhead ctop"><h3>Other players <small id="cHave"></small></h3></div><div class="cset" id="cBench"></div></div></div>
+  </div><div id="cSwap" role="dialog" aria-labelledby="cSwapH" hidden><div class="cswh"><h3 id="cSwapH"></h3><button type="button" id="cSwapX" aria-label="Close">✕</button></div><div class="cswl" id="cSwapL"></div></div></div>
   <div id="event" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2 id="evName"></h2><div class="tpurse"><i></i><b id="evTokens">0</b></div></div>
       <section class="jcard cplay evhead"><div><p class="cvs" id="evRule"></p><p class="gsub" id="evNote"></p><p class="gsub" id="evMsg" role="status"></p></div><button type="button" class="gbtn" id="evPlay">Play</button></section>
@@ -1225,7 +1227,7 @@
   <div id="xp" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2>XP &amp; cards</h2><b id="xpTotal"></b></div>
       <div class="jbar"><i></i></div><p class="gsub" id="xpNext"></p>
-      <div id="xpStage"><button type="button" id="xpCard"><span class="fback"><b>?</b></span><span class="ffront"></span></button><div><h3 id="xpHead"></h3><p class="gsub" id="xpSay" role="status"></p><button type="button" class="gbtn" id="xpOpen"></button></div></div>
+      <div id="xpStage"><button type="button" id="xpCard"><span class="fback"></span><span class="ffront"></span></button><div><h3 id="xpHead"></h3><p class="gsub" id="xpSay" role="status"></p><button type="button" class="gbtn" id="xpOpen"></button></div></div>
       <button type="button" class="btn ghost" id="xpClub" hidden></button>
       <div id="xpSets"></div>
       <details class="xphow"><summary>How it works</summary><p class="gsub">You get XP for matches, series and tournaments, even when you lose. Longer matches, wins, goals and Hard give more. After five matches in a day you get half. Matches the computer bats for you give none.</p>
@@ -1341,47 +1343,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-78194e0"></script>
-<script src="franchise-teams.js?v=cricket-rush-78194e0"></script>
-<script src="vendor/three.min.js?v=cricket-rush-78194e0"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-78194e0"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-78194e0"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-78194e0"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-78194e0" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-78194e0"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-78194e0"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-78194e0"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/config.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/motion.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-78194e0"></script>
-<script src="commentary.js?v=cricket-rush-78194e0"></script>
-<script src="identity-migration.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/groom.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/surface.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/profiles.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/fit.js?v=cricket-rush-78194e0"></script>
-<script src="player-production/drive.js?v=cricket-rush-78194e0"></script>
-<script src="render3d.js?v=cricket-rush-78194e0"></script>
+<script src="tournament.js?v=cricket-rush-58b07ed"></script>
+<script src="franchise-teams.js?v=cricket-rush-58b07ed"></script>
+<script src="vendor/three.min.js?v=cricket-rush-58b07ed"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-58b07ed"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-58b07ed"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-58b07ed"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-58b07ed" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-58b07ed"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-58b07ed"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-58b07ed"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/config.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/motion.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-58b07ed"></script>
+<script src="commentary.js?v=cricket-rush-58b07ed"></script>
+<script src="identity-migration.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/groom.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/surface.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/profiles.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/fit.js?v=cricket-rush-58b07ed"></script>
+<script src="player-production/drive.js?v=cricket-rush-58b07ed"></script>
+<script src="render3d.js?v=cricket-rush-58b07ed"></script>
 <script>
 (() => {
 'use strict';
@@ -5054,11 +5056,11 @@ const bowlQ = () => !M || M.mode !== 'match' || !inn || inn.bowler === null ? 0 
 // November 2026, owner: "still I am able to hit the same shots with a bowler", like Cricket 07 the batter's own rating must decide it.
 // The timing window follows YOU_BAT.win (rating → share of a top batter's window; on Easy the gap is softened, YOU_BAT.easy),
 // a lofted shot by a weaker batter goes up more often (YOU_BAT.sky) and travels less (youPower: 0.89 at 25, 1.01 at 90).
-const YOU_BAT = { win: [[25, 0.45], [45, 0.6], [60, 0.73], [75, 0.88], [90, 1.03], [100, 1.08]], easy: 0.6, sky: 0.3, plo: 0.84, pk: 0.19 };
+const YOU_BAT = { win: [[25, 0.45], [45, 0.6], [60, 0.73], [75, 0.88], [90, 1.03], [100, 1.08]], easy: 0.6, sky: 0.3 };
 const lerpTable = (tb, x) => { if (x <= tb[0][0]) return tb[0][1]; for (let i = 1; i < tb.length; i++) if (x <= tb[i][0]) { const [a, b] = [tb[i - 1], tb[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return tb[tb.length - 1][1]; };
 const youBatWin = bat => { const f = lerpTable(YOU_BAT.win, bat); return (M && M.diff && M.diff.plan === 0) ? 1 - (1 - f) * YOU_BAT.easy : f; };
 const youSky = () => !M || M.mode !== 'match' || !inn ? 0 : YOU_BAT.sky * clamp((80 - batterP(inn.striker).bat) / 55, 0, 1);
-const youPower = () => !M || M.mode !== 'match' || !inn ? 1 : clamp(YOU_BAT.plo + YOU_BAT.pk * (batterP(inn.striker).pow ?? batterP(inn.striker).bat) / 100, 0.85, 1.02);
+const youPower = () => !M || M.mode !== 'match' || !inn ? 1 : M.diff?.plan === 0 ? 1 - (1 - ratePower()) * YOU_BAT.easy : ratePower();
 const userWin = () => M.diff.win * (M.mode === 'chase' ? 1 : youBatWin(batterP(inn.striker).bat) * (1 - BOWL_YOU.win * bowlQ()));
 
 // aim: null (timing decides the direction, as in Stick Cricket), { angle } (degrees, + = leg side) or { defend: true }
@@ -5766,14 +5768,15 @@ function clearsStandRoof(path) {
 function nearestTo(p) { let b = null, d = 1e9; for (const f of fielders) { const x = dist2(f.pos, p); if (x < d) { d = x; b = f; } } return b; }
 
 // where the ball goes off the bat (no drawing; also used to simulate)
-// how hard the striker hits it, from his batting rating: full power at 85 and over, about 81% for a number 11 (12), so a
-// tail-ender's middled slog mostly comes down inside the rope. Not in quick chases (everyone there is the same 'you').
-const POWER = { lo: 0.78, k: 0.26, min: 0.8, max: 1.02 };
+// how hard the striker hits it, from his batting rating (his Power skill in Journey), yours and the computer's alike. Steep between 60 and 90
+// (owner, 1 January 2027: "a player with 60 should not be able to hit boundaries compared to 80-90, then only getting higher player makes sense";
+// before, a 60 found the rope with 50% of lofted shots and a 90 with 63%). Not in quick chases (everyone there is the same 'you').
+const POWER = [[25, .78], [45, .84], [60, .89], [70, .94], [80, .985], [90, 1.025], [100, 1.05]], ratePower = () => lerpTable(POWER, batterP(inn.striker).pow ?? batterP(inn.striker).bat);
 // Only the centre of the "Perfect" window qualifies. The boost has to clear
 // all three roof rings in flight before it counts against the innings limit.
 const MEGA_TEST = typeof location !== 'undefined' && /[?&]mega=1/.test(location.search);
 const MEGA = { q: .90, p: .50, max: 2, slow: 1.6 };
-const batPower = () => !M || M.mode !== 'match' || !inn ? 1 : clamp(POWER.lo + POWER.k * (batterP(inn.striker).pow ?? batterP(inn.striker).bat) / 100, POWER.min, POWER.max);
+const batPower = () => !M || M.mode !== 'match' || !inn ? 1 : ratePower();
 function strike() {
   const d = ball.decision, atBat = ball.contactPoint || samplePath(ball.path, ball.contactT), pw = d && d.you ? youPower() : batPower();
   let v, angle, elev, airborne;
@@ -5805,7 +5808,7 @@ function strike() {
       const yk = ball.length === 'Yorker';
       if (d.q < sky + (yk ? YORKER.sky : 0)) { d.skied = true; v = rand(15, 21); elev = rand(50, 63); }
       else { v = ((17 + 16 * d.q) * pw * (1 - BOWL_YOU.power * (M?.diff?.loftPow ?? 1) * Math.max(0, ub)) + rand(-1.2, 1.2) + (d.fam === 'hook' ? 2 : 0)) * (yk ? YORKER.power : 1); elev = rand(24, 34); }
-      if (inn && !quiet && (MEGA_TEST || (d.you && d.q >= MEGA.q && !yk && (inn.mega || 0) < MEGA.max && Math.random() < MEGA.p))) {
+      if (inn && !quiet && (MEGA_TEST || (d.you && d.q >= MEGA.q && !yk && (inn.mega || 0) < MEGA.max && pw > .96 && Math.random() < MEGA.p))) {
         // About 125–150 m with drag. Keep the low end above the far roof
         // even from a low contact point or a stride down the pitch.
         v = 39.5 + 2.5 * (MEGA_TEST ? 1 : Math.random() ** 2);
@@ -8035,7 +8038,7 @@ function showJourney() {
   if (M) { hl = null; toMenu(); }
   const sv = loadMatch(), going = sv?.journey ?? -1; if (jView === null || jView > jLast()) jView = jLast();
   const j = journey, st = jView, S = JSTAGES[st], part = jPart(st), n = jTotal(st), purse = coins(), final = S.final;
-  $('jTabs').innerHTML = JSTAGES.map((x, i) => '<button type="button" data-st="' + i + '"' + (i > jLast() ? ' disabled' : '') + ' aria-pressed="' + (i === st) + '">' + esc(x.tab) + (i > jLast() ? ' <em aria-hidden="true">🔒</em>' : jPart(i).done ? ' ✓' : '') + '</button>').join('');
+  $('jTabs').innerHTML = JSTAGES.map((x, i) => '<button type="button" data-st="' + i + '" data-n="' + (i + 1) + '"' + (i <= jLast() && jPart(i).done ? ' class="won"' : '') + (i > jLast() ? ' disabled' : '') + ' aria-pressed="' + (i === st) + '">' + esc(x.tab) + (i > jLast() ? ' <em aria-hidden="true">🔒</em>' : jPart(i).done ? ' ✓' : '') + '</button>').join('');
   $('jCoins').textContent = purse; $('jStage').textContent = jYou(st).name; $('jStars').innerHTML = '<b>' + n + '</b> / ' + S.stars + ' ★';
   $('journey').querySelector('.jbar i').style.width = Math.min(100, 100 * n / S.stars) + '%';
   const lg = S.league && jLg(st); if (lg) { const r = lgRows(lg).find(x => !x.id); $('jStars').innerHTML = (lg.n > 1 ? '<small>' + (S.world ? 'Cup ' : 'Season ') + lg.n + ' · </small>' : '') + '<b>' + nth(lgPos(lg)) + '</b> · ' + plural(r.pts, 'point'); $('journey').querySelector('.jbar i').style.width = 100 * r.p / (S.world ? 4 : 6) + '%'; }
@@ -8047,7 +8050,7 @@ function showJourney() {
   $('jSides').innerHTML = lg ? lgHTML(st, going) : T ? tourHTML(st, going) : S.sides.map((x, k) => { const open = jOpen(st, k), fin = k === final;
     return '<button type="button" class="jside' + (open ? '' : ' shut') + (k === at ? ' next' : '') + '" data-k="' + (st * 10 + k) + '"' + (open ? '' : ' disabled') + ' style="--c:' + x[2] + '"><b>' + (fin ? 'F' : k + 1) + '</b><span><strong>' + (fin ? 'Final: ' : '') + esc(x[0]) + '</strong><small>' +
     (st * 10 + k === going ? '<b class="jgo">In progress · tap to carry on</b>' : open ? 'Strength ' + x[4] + ' · ' + S.overs + ' overs' : fin ? S.stars + ' stars, one off every club' : 'Win a star against ' + esc(S.sides[k - 1][0])) + '</small></span>' +
-    (!open ? '<em aria-hidden="true">🔒</em>' : fin ? '<span class="jcup' + (part.done ? ' on' : '') + '" role="img" aria-label="' + S.cup + (part.done ? ' won' : ' not won yet') + '">🏆</span>' : starRow(part.stars[k] || 0)) + '</button>'; }).join('');
+    (!open ? '<em aria-hidden="true">🔒</em>' : fin ? '<span class="jcup' + (part.done ? ' on' : '') + '" role="img" aria-label="' + S.cup + (part.done ? ' won' : ' not won yet') + '">🏆</span>' : starRow(part.stars[k] || 0)) + (open && k === at ? '<em class="lgplay">Play</em>' : '') + '</button>'; }).join('');
   jFace();
   $('jName').textContent = j.name; $('jInfo').textContent = j.played ? j.played + (j.played === 1 ? ' match' : ' matches') + ' · ' + j.won + ' won · best ' + j.best : 'Not played yet';
   $('jSkills').innerHTML = JSKILLS.map(([id, name, what]) => { const v = j[id], full = v >= jCap(), cost = trainCost(v), can = purse >= cost;
@@ -8153,6 +8156,7 @@ function xpEnd(k) {   // on the end screen: XP for a normal match, and any cards
     (xp.cards ? '<button type="button" class="btn" id="endOpen">Open ' + plural(xp.cards, 'card') + '</button>' : ''); renderXpLine();
 }
 const artId = c => 'art-' + c.id, artStops = c => c.c.map((v, i) => '<stop offset="' + i / (c.c.length - 1) + '" stop-color="' + v + '"/>').join('');
+const FOIL = '<span class="foil"><i></i><img src="brand/stumpflare-mark.svg" alt=""><b>Stumpflare</b><small>Mystery card</small></span>';
 function cardArt(c) {
   if (c.k === 'player') return clubArt(c.id);
   if (c.k === 'mate') return '<span class="cface">' + mypThumb({ name: c.name, face: c.face[0], tone: c.face[1] }) + '</span>';
@@ -8169,15 +8173,15 @@ function wearCard(id) {   // tap to use, tap again to stop. Three team-mates at 
   else if (cardOn(c)) delete xp.on[c.k]; else xp.on[c.k] = id;
   saveXp();
 }
-// With a club, seven cards in ten are players and one in a hundred is elite (CLUB_ODDS); the free first three are all players, the last one silver or better
-const CLUB_ODDS = [70, 24, 5, 1];
+// With a club, seven cards in ten are players (CLUB_ODDS); the free first three are all players, the last one silver or better
+const CLUB_ODDS = [50, 41, 8, 1], SILVER_LOW = .7;   // owner, 1 January 2027: "always bronze"; 60-69 should be common, higher ones rare. SILVER_LOW: the share of silver cards rated 60-69
 function drawPlayer() {   // null: this card is a look or a team-mate after all
   let x = Math.random() * 100, r = 0; while (r < 3 && x >= CLUB_ODDS[r]) x -= CLUB_ODDS[r++];
   if (club.gift) { if (club.gift === 1 && !r) r = 1; club.gift--; } else if (Math.random() >= CLUB_SHARE) return null;
   return givePlayer(r);
 }
 function givePlayer(r, legend) {
-  const from = [...CLUBBERS.values()].filter(c => c.r === r && !c.special && !c.id.startsWith('s:') && (!legend || c.id.startsWith('l:'))), c = from[Math.random() * from.length | 0], n = club.own[c.id] = (club.own[c.id] || 0) + 1, full = n > CLUB_UP + 1;
+  const low = r === 1 && Math.random() < SILVER_LOW, from = [...CLUBBERS.values()].filter(c => c.r === r && !c.special && !c.id.startsWith('s:') && (!legend || c.id.startsWith('l:')) && (r !== 1 || cardRate(c.p) < 70 === low)), c = from[Math.random() * from.length | 0], n = club.own[c.id] = (club.own[c.id] || 0) + 1, full = n > CLUB_UP + 1;
   xp.cards--; if (full) { club.own[c.id] = CLUB_UP + 1; coins([10, 20, 40, 100][r]); } if (!club.played) club.xi = clubBest('me'); saveXp(); saveClub(); return { c, dup: n > 1, full };   // before the first match the best eleven is picked for you
 }
 function drawCard() {   // rarity first (CARD_ODDS), then one you don't have; a repeat only when you own all of that rarity
@@ -8188,18 +8192,18 @@ function drawCard() {   // rarity first (CARD_ODDS), then one you don't have; a 
   xp.cards--; if (dup) coins(CARD_DUP[r]); else { xp.has.push(c.id); if (c.k === 'mate' ? xp.mates.length < MATES_MAX : !xp.on[c.k]) wearCard(c.id); }   // the first of a kind goes straight on
   saveXp(); return { c, dup };
 }
-let xpFrom = 'menu', xpShown = null;
+let xpFrom = 'menu', xpShown = null; $('xpCard').firstChild.innerHTML = FOIL;
 function renderXp() {
   const L = xpLevel(xp.total), n = xp.cards, x = xpShown;
   $('xpTotal').textContent = 'Level ' + L.n; $('xp').querySelector('.jbar i').style.width = 100 * L.left / L.need + '%';
   $('xpNext').textContent = xpWord(xp.total) + ' · ' + (L.need - L.left) + ' more for level ' + (L.n + 1) + ' and a card';
   $('xpCard').className = (x ? 'flip r' + cardKind(x.c) : '') + (n || x ? '' : ' none'); $('xpCard').disabled = !n || !!x; $('xpCard').setAttribute('aria-label', x ? x.c.name : 'Open a mystery card');
-  if (x) $('xpCard').querySelector('.ffront').innerHTML = cardArt(x.c) + '<b>' + esc(x.c.name) + '</b><small>' + RARITY[cardKind(x.c)] + '</small>';
+  if (x) { $('xpCard').querySelector('.ffront').innerHTML = packFace(x.c); $('xpCard').classList.toggle('special', !!x.c.special); }
   $('xpHead').textContent = x ? x.c.name : n ? plural(n, 'mystery card') : 'No cards to open';
   $('xpSay').textContent = x && x.c.k === 'player' ? (x.c.special ? x.c.special + '. ' : '') + clubRole(x.c.id) + (x.c.from ? ', ' + x.c.from.name : '') + '. ' + (x.full ? 'He is already as good as he gets: +' + [10, 20, 40, 100][x.c.r] + ' coins.' : x.dup ? 'You have him already, so he gets better.' : club.xi.includes(x.c.id) ? 'He is in your team.' : 'He joins your club.') : x ? (x.dup ? 'You already have every ' + RARITY[x.c.r].toLowerCase() + ' card. +' + CARD_DUP[x.c.r] + ' coins.' : cardWhat(x.c) + (x.c.k === 'mate' ? cardOn(x.c) ? ', in your Journey side from the next match.' : ' for your Journey side.' : cardOn(x.c) ? ', on from your next ball.' : '. Use it from your cards.')) : n ? 'Tap the card to open it.' : 'XP comes from normal matches and My Club.';
   $('xpOpen').hidden = !n; $('xpOpen').textContent = x ? 'Open next (' + n + ')' : 'Open';
   $('xpClub').hidden = !club; $('xpClub').textContent = 'My Club: pick your team ›';
-  $('xpOdds').textContent = club ? 'Seven cards in ten are players for My Club: Bronze 70%, Silver 24%, Gold 5%, Elite 1%. The rest are looks and team-mates: Bronze 60%, Silver 30%, Gold 10%. A player you already have gets 1 better, up to 5.' : 'Each card is Bronze 60%, Silver 30%, Gold 10%. Start My Club and cards bring players too.';
+  $('xpOdds').textContent = club ? 'Seven cards in ten are players for My Club: Bronze 50%, Silver 41% (mostly 60 to 69), Gold 8%, Elite 1%. The rest are looks and team-mates: Bronze 60%, Silver 30%, Gold 10%. A player you already have gets 1 better, up to 5.' : 'Each card is Bronze 60%, Silver 30%, Gold 10%. Start My Club and cards bring players too.';
   $('xpSets').innerHTML = Object.entries(KINDS).map(([k, name]) => { const l = CARDS.filter(c => c.k === k), have = l.filter(c => xp.has.includes(c.id)).length;
     return '<section><h3>' + name + ' <small>' + have + ' / ' + l.length + (k === 'mate' ? journey ? ' · up to ' + MATES_MAX + ' in your Journey side' : ' · found once you start Journey' : '') + '</small></h3><div class="fset">' + l.map(c => { const own = xp.has.includes(c.id), on = own && cardOn(c);
       return own ? '<button type="button" class="fitem r' + c.r + '" data-id="' + c.id + '" aria-pressed="' + on + '">' + cardArt(c) + '<b>' + esc(c.name) + '</b><small>' + (on ? k === 'mate' ? '✓ In the side' : '✓ In use' : k === 'mate' ? c.what : 'Tap to use') + '</small></button>'
@@ -8215,13 +8219,13 @@ function xpFlip() { if (!xp.cards) return; audio(); xpShown = null; renderXp(); 
 // elite, stopping at its own kind, so a better card takes longer; then it bursts open. A tap skips ahead. Starting a club deals out your first eleven.
 const pack = { id: 0, on: false, open: false, dots: [], raf: 0, col: '' }, PACK_COL = ['#e08a4a', '#dfe8f2', '#ffc93c', '#d06bff'], packCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function packFace(c) { const p = c.k === 'player' ? clubP(c.id) : null, up = p ? Math.min(CLUB_UP, club.own[c.id] - 1) : 0;
-  return '<q class="tier">' + RARITY[cardKind(c)] + '</q>' + (p ? '<em>' + cardRate(p) + (up > 0 ? '<i>+' + up + '</i>' : '') + '</em>' : '') + '<span class="pkart">' + cardArt(c) + '</span><b>' + esc(c.name) + '</b><small>' + (c.special || (p ? c.from ? c.from.name : c.id.startsWith('l:') ? 'Legend' : 'Club player' : cardWhat(c))) + '</small>' + (p ? '<small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small>' : ''); }
+  return '<q class="tier">' + RARITY[cardKind(c)] + '</q>' + (p ? '<em>' + cardRate(p) + (up > 0 ? '<i>+' + up + '</i>' : '') + '<small>' + (c.kp ? 'WK' : clubPos(c.id)) + '</small></em>' : '') + '<span class="pkart">' + (p ? figArt(c.id) : '<span class="look">' + cardArt(c) + '</span>') + '</span><b>' + esc(c.name) + '</b><small>' + (c.special || (p ? c.from ? c.from.name : c.id.startsWith('l:') ? 'Legend' : 'Club player' : cardWhat(c))) + '</small>' + (p ? '<small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small>' : ''); }
 function packShow(cls) { walkEnd(); pack.id++; pack.on = true; pack.open = false; pack.dots = []; $('pack').className = cls; $('pack').hidden = false; $('packBtns').classList.remove('on'); cancelAnimationFrame(pack.raf); const cv = $('packFx'); cv.width = innerWidth; cv.height = innerHeight; return pack.id; }
 addEventListener('resize', () => { if (!pack.on) return; const cv = $('packFx'); cv.width = innerWidth; cv.height = innerHeight; pack.dots = []; });
 const packAt = (id, ms, f) => setTimeout(() => { if (pack.on && pack.id === id) f(); }, ms);
 function packOpen(x) {
   if (quiet) return; const r = cardKind(x.c), id = packShow('charge'), step = packCalm() ? 0 : 430;
-  $('packHead').textContent = $('packSay').textContent = ''; $('packMain').innerHTML = '<div class="pkrays"></div><div class="pkcard ' + cardCls(x.c) + '"><span class="pkback"><b>?</b></span><span class="pkfront">' + packFace(x.c) + '</span></div>';
+  $('packHead').textContent = $('packSay').textContent = ''; $('packMain').innerHTML = '<div class="pkrays"></div><div class="pkcard ' + cardCls(x.c) + '"><span class="pkback">' + FOIL + FOIL + '</span><span class="pkfront">' + packFace(x.c) + '</span></div>';
   $('packNext').hidden = !xp.cards; $('packNext').textContent = 'Open next (' + xp.cards + ')'; $('packDone').textContent = 'Done'; pack.x = x;
   const glow = k => { $('pack').style.setProperty('--pk', pack.col = PACK_COL[k]); $('pack').style.setProperty('--shake', 1 + k * 1.3); if (step) { sndWhoosh(.35 + k * .2); buzz('perfect'); if (k) packBurst(10 + k * 8, .5); } };
   const top = Math.min(r, step ? 1 : 3);   // gold and elite: it only climbs to silver, then the lights go out (packWalk)
@@ -8277,7 +8281,7 @@ function walkCam() {
 }
 function packReveal() {
   if (pack.open || !pack.x) return; walkEnd(); pack.open = true; const { c } = pack.x, r = cardKind(c), id = pack.id;
-  $('pack').style.setProperty('--pk', pack.col = PACK_COL[r]); $('pack').className = 'open k' + r; $('packMain').querySelectorAll('.wkdark,.wkbeam,.wksay').forEach(e => e.remove()); if (!$('packMain').firstChild) $('packMain').innerHTML = '<div class="pkrays"></div><div class="pkcard slam ' + cardCls(c) + '"><span class="pkback"><b>?</b></span><span class="pkfront">' + packFace(c) + '</span></div>'; $('packHead').textContent = c.name; $('packSay').textContent = $('xpSay').textContent;
+  $('pack').style.setProperty('--pk', pack.col = PACK_COL[r]); $('pack').className = 'open k' + r; $('packMain').querySelectorAll('.wkdark,.wkbeam,.wksay').forEach(e => e.remove()); if (!$('packMain').firstChild) $('packMain').innerHTML = '<div class="pkrays"></div><div class="pkcard slam ' + cardCls(c) + '"><span class="pkback">' + FOIL + FOIL + '</span><span class="pkfront">' + packFace(c) + '</span></div>'; $('packHead').textContent = c.name; $('packSay').textContent = $('xpSay').textContent;
   if (r) sndStinger(r > 1 ? 'win' : 'six'); else sndPerfect(); buzz(r > 1 ? 'six' : 'four'); if (!packCalm()) packBurst([40, 70, 130, 200][r], 1 + r * .22);
   if (r > 1 && !packCalm()) for (const t of [350, 750, 1200].slice(0, r)) packAt(id, t, () => packBurst(60, 1.1));
   packAt(id, packCalm() ? 0 : 500, () => { $('packBtns').classList.add('on'); (xp.cards ? $('packNext') : $('packDone')).focus({ preventScroll: true }); });
@@ -8310,7 +8314,7 @@ $('endXp').addEventListener('click', e => { if (e.target.closest('#endOpen')) { 
 let flipAt = -1e4; for (const id of ['xpCard', 'xpOpen']) $(id).addEventListener('click', e => { if (tooSoon(e, flipAt, 700)) return; flipAt = performance.now(); xpFlip(); });
 $('xpSets').addEventListener('click', e => { const b = e.target.closest('button.fitem'); if (!b) return; audio(); wearCard(b.dataset.id); const y = $('xp').scrollTop; renderXp(); $('xp').scrollTop = y; });
 // ---- My Club screen
-let clubTap = null, clubSay = '';
+let clubTap = null, clubSay = '', clubTab = false;
 const clubRole = id => { const p = clubP(id), f = clubFlat(id), kp = CLUBBERS.get(id)?.kp; return kp ? 'Keeper' : !p.type || !f && p.bat > p.bowl + 10 ? 'Batter' : f ? 'All-rounder' : { F: 'Fast bowler', M: 'Medium pacer', O: 'Off spinner', L: 'Leg spinner' }[p.type]; };
 const clubFlat = id => { const p = clubP(id); return p.type && Math.min(p.bat, p.bowl) >= 55; };
 function clubArt(id) {   // a shirt in his side's colours: no photos on cards
@@ -8318,8 +8322,32 @@ function clubArt(id) {   // a shirt in his side's colours: no photos on cards
   const c = CLUBBERS.get(id), top = c.r === 3 && !c.from, A = top ? '#24103f' : c.from ? c.from.col : CLUB_COLS[club?.col ?? 0], B = top ? '#ffcf4a' : c.from ? c.from.dark : '#1b2350', ini = c.name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
   return '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M28 8 L10 18 L4 38 L18 42 L20 34 V74 H60 V34 L62 42 L76 38 L70 18 L52 8 Q40 20 28 8Z" fill="' + A + '" stroke="' + B + '" stroke-width="3" stroke-linejoin="round"/><path d="M28 8 Q40 20 52 8 L47 7 Q40 14 33 7Z" fill="' + B + '"/><text x="40" y="54" text-anchor="middle" font-family="Rush Display,Impact,sans-serif" font-weight="900" font-size="26" fill="' + onCol(A) + '">' + esc(ini) + '</text></svg>';
 }
+// The players on the cards: six poses of our own 3D players (tools/cards/figures.py), coloured here for each side and skin tone. Never a real player's face:
+// the faces are the game's own, one to a pose. Until a picture is ready (or if it can't be made) the shirt shows.
+const FIG = { w: 480, h: 600, grey: 138, src: {}, url: new Map(), todo: [], busy: false }, FIG_TONES = { aus: [1, .96], eng: [1, .96], nz: [1, .96], ire: [1], wi: [.62, .55], sa: [1, .7, .96], rsa: [1, .7], zim: [.66, 1], '': [.84, .76, .9] };
+function figKey(id) {
+  const me = id === 'me', c = CLUBBERS.get(id), p = me ? jYou(0).players[0] : c.p, h = Math.floor(nameFrac(p.key || p.name) * 997), own = CLUB_COLS[club?.col ?? 0], top = !me && c.r === 3 && !c.from;
+  const pose = c?.kp ? 'keep' : p.type && Math.min(p.bat, p.bowl) >= 55 ? 'all' : !p.type || p.bat > p.bowl + 10 ? h % 2 ? 'bat' : 'drive' : /[FM]/.test(p.type) ? 'pace' : 'spin';
+  const T = c?.from ? FIG_TONES[c.from.id] || FIG_TONES[''] : null, tone = me ? MYP_TONES[journey.tone]?.v ?? 1 : T ? T[h % T.length] : p.face?.[1] ?? [1, .85, .68, .76][h % 4];
+  return [pose, me || !top ? c?.from ? c.from.col : own : '#3a1a66', c?.from ? c.from.dark : top ? '#d9a93a' : '#1b2350', tone, p.left ? 1 : 0].join('|');
+}
+function figArt(id) { const k = figKey(id), u = FIG.url.get(k); if (!u && !FIG.todo.includes(k)) { FIG.todo.push(k); figNext(); }
+  return '<span class="fig' + (u ? ' on" style="background-image:url(' + u + ')' : '') + '" data-fig="' + esc(k) + '">' + (id === 'me' ? '' : clubArt(id)) + '</span>'; }
+function figNext() { if (FIG.busy || !FIG.todo.length) return; FIG.busy = true; const k = FIG.todo[0];
+  figMake(k).then(u => { FIG.url.set(k, u); document.querySelectorAll('.fig').forEach(e => { if (e.dataset.fig === k) { e.style.backgroundImage = 'url(' + u + ')'; e.classList.add('on'); } }); }, () => { FIG.url.set(k, ''); })
+    .then(() => { FIG.todo.shift(); FIG.busy = false; setTimeout(figNext, 0); }); }
+async function figMake(k) {
+  const [pose, A, B, tone, flip] = k.split('|'), { w, h } = FIG, img = await (FIG.src[pose] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'icons/cards/' + pose + '.webp'; }));
+  const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const all = g.getImageData(0, 0, w * 2, h).data, out = g.createImageData(w, h), d = out.data;
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / FIG.grey), a = rgb(A), b = rgb(B).map(v => Math.max(v, .13)), s = [1, 1.22, 1.5].map(e => Math.pow(+tone, e));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w * 2 + x) * 4, al = all[i + 3]; if (!al) continue; const o = (y * w + (flip === '1' ? w - 1 - x : x)) * 4, m = i + w * 4, R = all[m] / 255, G = all[m + 1] / 255, S = all[m + 2] / 255;
+    for (let q = 0; q < 3; q++) d[o + q] = all[i + q] * (1 + R * (a[q] - 1) + G * (b[q] - 1) + S * (s[q] - 1)); d[o + 3] = al; }
+  cv.width = w; g.putImageData(out, 0, 0); return URL.createObjectURL(await new Promise((ok, no) => cv.toBlob(x => x ? ok(x) : no(), 'image/png')));
+}
+const crest = (name, A, B) => '<svg class="crest" viewBox="0 0 80 92" aria-hidden="true"><path d="M40 3 74 13V46Q74 74 40 89 6 74 6 46V13Z" fill="' + B + '" stroke="#ffe9a3" stroke-width="3.500" stroke-linejoin="round"/><path d="M40 11 67 19V46Q67 68 40 80 13 68 13 46V19Z" fill="' + A + '"/><path d="M40 11 67 19V46Q67 68 40 80Z" fill="#0003"/><text x="40" y="56" text-anchor="middle" font-family="Rush Display,Impact,sans-serif" font-weight="800" font-style="italic" font-size="31" fill="' + onCol(A) + '">' + esc(name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase()) + '</text></svg>';
+const clubPos = id => ({ Keeper: 'WK', Batter: 'BAT', 'All-rounder': 'ALL' })[clubRole(id)] || 'BOWL';
 function clubTile(id, k) { const c = CLUBBERS.get(id), p = clubP(id), up = c ? Math.min(CLUB_UP, club.own[id] - 1) : 0;
-  return '<button type="button" class="ctilep ' + (c ? cardCls(c) : 'r' + tierOf(p)) + '" data-id="' + esc(id) + '" aria-pressed="' + (clubTap === id) + '"><em>' + cardRate(p) + (up ? '<i>+' + up + '</i>' : '') + '</em><q class="tier">' + RARITY[c ? kindOf(id) : tierOf(p)] + '</q>' + clubArt(id) + '<b>' + esc(p.name) + '</b>' + (c?.special ? '<small class="cspec">' + c.special + '</small>' : '') + '<small>' + clubRole(id) + '</small><small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small></button>'; }
+  return '<button type="button" class="ctilep ' + (c ? cardCls(c) : 'r' + tierOf(p)) + '" data-id="' + esc(id) + '" aria-pressed="' + (clubTap === id) + '"><em>' + cardRate(p) + (up ? '<i>+' + up + '</i>' : '') + '<small>' + clubPos(id) + '</small></em><q class="tier">' + RARITY[c ? kindOf(id) : tierOf(p)] + '</q>' + figArt(id) + (id === 'me' ? clubArt(id) : '') + '<b>' + esc(p.name) + '</b>' + (c?.special ? '<small class="cspec">' + c.special + '</small>' : '') + '<small class="crole">' + clubRole(id) + '</small><small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small></button>'; }
 function clubStrength(xi) { return teamRating({ players: xi.map(clubP) }).overall; }
 function renderClubLine() { const el = $('clubLine'); if (el) el.textContent = club ? club.name + ' · ' + CLUB_DIVS[club.div].name + ' · ' + club.pts + '/' + CLUB_NEED[club.div] : 'Collect players, build a team'; }
 let clubCol = 0;
@@ -8335,16 +8363,22 @@ function showClub() {
   $('cForm').hidden = true; $('cMain').hidden = false; $('cEdit').hidden = going; $('cName').textContent = club.name; $('cDiv').textContent = D.name; $('cPts').innerHTML = '<b>' + club.pts + '</b> / ' + CLUB_NEED[club.div] + ' points';
   $('club').querySelector('.jbar i').style.width = 100 * club.pts / CLUB_NEED[club.div] + '%';
   $('cNote').textContent = 'A win is 3 points, a tie 1. At ' + CLUB_NEED[club.div] + ': ' + (CLUB_DIVS[club.div + 1] ? CLUB_DIVS[club.div + 1].name + ' and a card.' : club.champ ? 'champions again, and a card.' : 'champions, and a legend.');
-  $('cVs').textContent = going ? 'You have an unfinished match.' : 'Next: ' + opp.name + ' · strength ' + teamRating(opp).overall + ' (you ' + mine + ')'; $('cPlay').textContent = going ? 'Carry on' : 'Play';
-  $('cCards').hidden = !xp.cards; $('cCards').textContent = 'Open ' + plural(xp.cards, 'card'); $('cStr').textContent = 'strength ' + mine;
+  $('cVs').innerHTML = '<div>' + crest(club.name, CLUB_COLS[club.col], '#1b2350') + '<b>' + esc(club.name) + '</b><strong>' + mine + '</strong></div><span>' + (going ? 'Carry on' : 'Next') + '<i>V</i>strength</span><div>' + crest(opp.name, opp.col, opp.dark) + '<b>' + esc(opp.name) + '</b><strong>' + teamRating(opp).overall + '</strong></div>'; $('cTabS').textContent = mine; $('cMain').classList.toggle('team', clubTab); $('cTabM').setAttribute('aria-pressed', !clubTab); $('cTabT').setAttribute('aria-pressed', clubTab); $('cPlay').textContent = going ? 'Carry on' : 'Play';
+  $('cCards').hidden = !xp.cards; $('cCards').innerHTML = FOIL + '<span><b>Open ' + plural(xp.cards, 'card') + '</b><small>New players for your team</small></span>'; $('cStr').textContent = 'strength ' + mine;
   const by = l => l.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))), xi = club.xi.slice().sort((a, b) => clubP(b).bat - clubP(a).bat), bench = by(clubAll().filter(id => !club.xi.includes(id)));
   $('cXI').innerHTML = xi.map(clubTile).join(''); $('cBench').innerHTML = bench.length ? bench.map(clubTile).join('') : '<p class="gsub">Open mystery cards to find more players.</p>';
   const found = Object.keys(club.own).filter(id => /^[plb]:/.test(id)).length; $('cHave').textContent = found + ' of ' + (TEAMS.filter(t => t.league !== 'ipl').length * 11 + LEGENDS.length + BRONZE.length) + ' found'; { const top = clubStrength(clubBest('me')); $('cBest').hidden = top <= mine; $('cBest').textContent = 'Pick best team (+' + (top - mine) + ')'; }
-  $('cMsg').classList.toggle('on', !!(clubSay || clubTap)); $('cMsg').textContent = clubSay || (clubTap ? 'Now tap who he swaps with.' : bench.length ? 'To swap, tap a player in your team and one below.' : ''); clubSay = '';
-  ccPanel(); if ($('club').hidden) showScreen('club');
+  $('cMsg').classList.toggle('on', !!(clubSay || clubTap)); $('cMsg').textContent = clubSay || (clubTap ? 'Now tap who he swaps with.' : bench.length ? 'Tap a player to swap him.' : ''); clubSay = '';
+  clubSwap(mine); ccPanel(); if ($('club').hidden) showScreen('club');
 }
-const clubStay = () => { const y = $('club').scrollTop, id = document.activeElement?.dataset.id; showClub(); $('club').scrollTop = y; refocus('club', id);
-  if (clubTap) { const to = $(club.xi.includes(clubTap) ? 'cBench' : 'cXI'), a = to.getBoundingClientRect(), b = $('club').getBoundingClientRect(); if (to.children.length && (a.top > b.bottom - 150 || a.bottom < b.top + 150)) to.scrollIntoView({ block: 'start', behavior: 'smooth' }); } };   // on a phone the other list is off the screen
+const clubStay = () => { const y = $('club').scrollTop, id = document.activeElement?.dataset.id; showClub(); $('club').scrollTop = y; if (clubTap) $('cSwapL').querySelector('button')?.focus({ preventScroll: true }); else refocus('club', id); };
+// Tap a player and everyone he could swap with comes up from the bottom, those who do the same job first, each with what the swap does to the team
+function clubSwap(mine) {
+  const id = clubTap, box = $('cSwap'); box.hidden = !id; if (!id) return; const inA = club.xi.includes(id), job = clubPos(id), val = x => cardRate(clubP(x));
+  const list = clubAll().filter(x => club.xi.includes(x) !== inA).map(x => { const xi = club.xi.map(y => y === (inA ? id : x) ? inA ? x : id : y); return { x, ok: clubXIok(xi) && (!club.xi.some(y => CLUBBERS.get(y)?.kp) || xi.some(y => CLUBBERS.get(y)?.kp)), d: clubStrength(xi) - mine, same: clubPos(x) === job }; })
+    .sort((a, b) => b.ok - a.ok || b.same - a.same || b.d - a.d || val(b.x) - val(a.x));
+  $('cSwapH').textContent = clubP(id).name + (inA ? ': who comes in?' : ' comes in for…'); $('cSwapL').innerHTML = list.length ? list.map(({ x, ok, d }) => '<div class="csw' + (ok ? '' : ' no') + '">' + clubTile(x) + '<small class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + (!ok ? 'Can\'t swap' : d ? 'Team ' + (d > 0 ? '+' : '−') + Math.abs(d) : 'Team the same') + '</small></div>').join('') : '<p class="gsub">Open mystery cards to find more players.</p>'; $('cSwapL').scrollLeft = 0;
+}
 function clubPick(id) {   // two taps swap a player in the team with one outside it
   const a = clubTap, inA = club.xi.includes(a), inB = club.xi.includes(id); if (!a || a === id || inA === inB) { clubTap = a === id ? null : id; return clubStay(); }
   const out = inA ? a : id, into = inA ? id : a, xi = club.xi.map(x => x === out ? into : x); clubTap = null;
@@ -8383,7 +8417,7 @@ function shopTile(it, have, bought, cur) {   // one thing for sale
   const c = it.id === 'card' ? null : cardOf(it.id) || CLUBBERS.get(it.id), player = c?.k === 'player', p = player && (club ? clubP(it.id) : c.p), left = it.n - (bought[it.id] || 0), owned = c && !player && xp.has.includes(c.id), locked = player && !club;
   const why = player && club?.own[c.id] > CLUB_UP ? 'At his best' : left <= 0 && !c ? 'Sold out' : left <= 0 || owned ? 'Yours' : locked ? 'Start My Club' : '', name = c ? c.name : 'Mystery card';
   return '<button type="button" class="ctilep ' + (c ? cardCls(c) : 'pck') + '" data-id="' + esc(it.id) + '"' + (why && !locked ? ' disabled' : '') + ' aria-label="' + esc(name) + ', ' + (why || it.price + ' ' + cur) + '">' + (p ? '<em>' + cardRate(p) + '</em>' : '') + (c ? '<q class="tier">' + RARITY[cardKind(c)] + '</q>' : '') +
-    (c ? player ? clubArt(c.id) : cardArt(c) : '<span class="minicard">?</span>') + '<b>' + esc(name) + '</b><small' + (c?.special ? ' class="cspec">' + c.special + (club?.own['p:' + c.p.key] ? ' · you have the normal one' : '') : '>' + (c ? player ? c.from?.name || 'Club player' : cardWhat(c) : left > 0 && it.n > 1 ? left + ' left' : '')) + '</small>' +
+    (c ? player ? figArt(c.id) : '<span class="look">' + cardArt(c) + '</span>' : FOIL) + '<b>' + esc(name) + '</b><small' + (c?.special ? ' class="cspec">' + c.special + (club?.own['p:' + c.p.key] ? ' · you have the normal one' : '') : '>' + (c ? player ? c.from?.name || 'Club player' : cardWhat(c) : left > 0 && it.n > 1 ? left + ' left' : '')) + '</small>' +
     (player ? '<small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small>' : '') + '<span class="price' + (why ? ' off' : have < it.price ? ' short' : '') + '">' + (why || '<i class="' + (cur === 'tokens' ? 'tok' : 'coin') + '"></i>' + it.price) + '</span></button>';
 }
 function shopBuy(list, id, cur, have, bought, pay, done) {
@@ -8400,13 +8434,13 @@ function showEvent(say) {
   $('event').style.setProperty('--e1', E.col); $('event').style.setProperty('--e2', E.col2); $('evName').textContent = E.name; $('evTokens').textContent = ev.tokens; $('evRule').textContent = E.overs + ' overs each. ' + E.rule.replace('Two overs each. ', '') + ' Win ' + EV_PAY[1] + ', lose ' + EV_PAY[.5] + ', 5 for each goal.';
   $('evNote').textContent = (club ? club.name + ' play. ' : TEAMS[setup.a].name + ' play. ') + (free ? 'Tokens for ' + plural(free, 'more match').replace('matchs', 'matches') + ' today.' : 'You have today\'s tokens. Play on for fun, or come back tomorrow.'); $('evPlay').textContent = saved ? saved === E.id ? 'Carry on' : 'Finish ' + EVENTS[saved].name : 'Play';
   $('evMsg').textContent = say || (evBack ? 'Last week\'s tokens became ' + plural(evBack, 'coin') + '.' : ''); evBack = 0; $('evMsg').hidden = !$('evMsg').textContent;
-  $('evShop').innerHTML = evShop(E).map(it => shopTile(it, ev.tokens, ev.bought, 'tokens')).join('') + (xp.cards ? '<button type="button" class="ctilep openc"><span class="minicard">?</span><b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
+  $('evShop').innerHTML = evShop(E).map(it => shopTile(it, ev.tokens, ev.bought, 'tokens')).join('') + (xp.cards ? '<button type="button" class="ctilep openc">' + FOIL + '<b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
   $('evNext').textContent = 'Ends in ' + plural(E.left, 'day') + '. Every ' + EV_BACK + ' tokens left over become a coin, and everything here comes back another time. Next: ' + E.next + '.';
   if ($('event').hidden) showScreen('event');
 }
 function showStore(say) {
   if (M) toMenu(); const list = storeNow(); $('stCoins').textContent = coins(); $('stMsg').textContent = say || ''; $('stMsg').hidden = !say;
-  $('stShop').innerHTML = list.map(it => shopTile(it, coins(), store.bought, 'coins')).join('') + (xp.cards ? '<button type="button" class="ctilep openc"><span class="minicard">?</span><b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
+  $('stShop').innerHTML = list.map(it => shopTile(it, coins(), store.bought, 'coins')).join('') + (xp.cards ? '<button type="button" class="ctilep openc">' + FOIL + '<b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
   if ($('store').hidden) showScreen('store');
 }
 function evPlay(gs) {
@@ -8453,7 +8487,8 @@ $('cPlay').addEventListener('click', () => { audio(); clubPlay(); });
 $('cCards').addEventListener('click', () => { audio(); openXp(); });
 $('xpClub').addEventListener('click', () => { audio(); if (M) toMenu(); clubTap = null; showClub(); });
 $('cBest').addEventListener('click', () => { audio(); club.xi = clubBest('me'); saveClub(); clubTap = null; clubSay = 'Best team picked.' + (journey ? ' Your Journey player stays in.' : ''); clubStay(); });
-for (const id of ['cXI', 'cBench']) $(id).addEventListener('click', e => { const b = e.target.closest('.ctilep'); if (b) { audio(); clubPick(b.dataset.id); } });
+$('cTabM').addEventListener('click', () => { audio(); clubTab = false; clubTap = null; showClub(); }); $('cTabT').addEventListener('click', () => { audio(); clubTab = true; showClub(); }); $('cSwapX').addEventListener('click', () => { audio(); clubTap = null; clubStay(); });
+for (const id of ['cXI', 'cBench', 'cSwapL']) $(id).addEventListener('click', e => { const b = e.target.closest('.ctilep'); if (b) { audio(); clubPick(b.dataset.id); } });
 renderClubLine();
 queueMicrotask(renderHome);
 renderXpLine();
@@ -11991,7 +12026,7 @@ function goBack() {
   if (scr === 'xp') { xpClose(); return; }
   if (scr === 'store' && storeFrom === 'journey' && journey) return showJourney();
   if (scr === 'event' || scr === 'store') { showScreen('menu'); return; }
-  if (scr === 'club') { if (club && !$('cForm').hidden) showClub(); else showScreen('menu'); return; }
+  if (scr === 'club') { if (clubTap) { clubTap = null; clubStay(); } else if (club && !$('cForm').hidden) showClub(); else if (clubTab && innerWidth < 900) { clubTab = false; showClub(); $('club').scrollTop = 0; } else showScreen('menu'); return; }
   if (scr === 'myplayer' && !$('mypCrop').hidden) { $('mypCropCancel').click(); return; }
   const own = { journey: 'journeyBack', howto: 'howtoDone', stats: 'statsBack', settings: 'settingsBack', myplayers: 'mypListBack',
     myplayer: 'mypBack', mypview: 'mypViewBack', tournament: 'tournamentBack', nets: 'netsExit', chaseMenu: 'chaseBack',
