@@ -693,3 +693,8 @@ body.touchui #settings .opt {min-height:42px}
 @media (max-height:460px) and (min-width:600px){#setup .gwrap{width:100%;gap:10px}#setup .gtop{padding-top:0;padding-left:100px}#setup .scols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}#setup .pcol{gap:9px}.sseg .opt{min-height:42px;font-size:16px}
   #setup .tc{min-height:84px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}#setup .tc svg{width:30px;height:38px}#setup .tc .nm{font-size:20px}.slab{margin-bottom:5px}.sgo{bottom:-10px;margin:0 -16px -10px;padding:10px 16px}.sgo .gbtn{padding:11px}#setup .sfolds{display:grid;grid-template-columns:1.2fr 1.2fr .7fr;align-items:start}#setup .pscore[open]{grid-column:1/-1}#setup .tc .rt .sub{display:none}#setup :is(.pscore>summary,.sset){min-height:58px}#setup :is(.pscore>summary,.sset) small{font-size:13px}}
 @media (max-width:380px){.sseg .opt{font-size:15px;white-space:nowrap}#setup .tc .rt{font-size:13px}#setup .tc{min-height:132px}#setup .gwrap{gap:14px}}
+
+/* Home: a series or cup under way stands out; they start from New match (UX review, 1 January 2027) */
+.ht.on{border-color:#7fe8cf80;background:#12404acc}
+@media(min-width:901px) and (min-height:461px){.hmore{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(min-width:601px) and (max-width:900px) and (min-height:700px){.hmore{grid-template-columns:repeat(2,minmax(0,1fr))}}

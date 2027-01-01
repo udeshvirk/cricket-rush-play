@@ -782,7 +782,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-c65f2ec">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-cc1a414">
 </head>
 <body>
 
@@ -881,9 +881,9 @@
         <button class="ht duo jrnt" type="button" id="goJourney"><span class="art" id="homeMe"></span><span class="n">Journey</span><span class="d" id="journeyLine"></span></button>
       </div>
       <div class="hmore">
-        <button class="ht" type="button" id="goMatch"><span class="n">Custom match</span><span class="d">Teams and overs</span></button>
-        <button class="ht" type="button" id="goSeries"><span class="n">Mini series</span><span class="d">Best of 3 or 5</span><span class="best" id="seriesLine"></span></button>
-        <button class="ht" type="button" id="goTournament"><span class="n">Tournaments</span><span class="d">Two cups</span><span class="best" id="tournamentLine"></span></button>
+        <button class="ht on" type="button" id="goSeries" hidden><span class="n">Your series</span><span class="best" id="seriesLine"></span></button>
+        <button class="ht on" type="button" id="goTournament" hidden><span class="n">Your cup</span><span class="best" id="tournamentLine"></span></button>
+        <button class="ht" type="button" id="goMatch"><span class="n">New match</span><span class="d">Match, series or cup</span></button>
         <button class="ht" type="button" id="goChase"><span class="n">Challenges</span><span class="d">Daily and friends</span><span class="best"></span></button>
         <button class="ht" type="button" id="goNets"><span class="n">Nets</span><span class="d">Practise</span></button>
         <button class="ht" type="button" id="goMyp"><span class="n">My players</span><span class="d">Add your face</span></button>
@@ -916,6 +916,7 @@
           <div><div class="slab" id="oversLab">Overs</div><div class="sseg" id="oversPick" role="group" aria-labelledby="oversLab"></div></div>
           <div id="formatRow"><div class="slab" id="formatLab">Play</div><div class="sseg" id="formatPick" role="group" aria-labelledby="formatLab"></div></div>
           <p class="gsub" id="competitionInfo" hidden></p>
+          <button class="pbtn" id="lastCup" type="button" hidden>See your last cup</button>
           <label class="chal-name" id="chalNameRow" hidden><span class="lbl2">Your name (your friend sees it)</span><input id="chalName" class="myp-input" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Your name"></label>
         </div>
       </div>
@@ -1342,47 +1343,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-c65f2ec"></script>
-<script src="franchise-teams.js?v=cricket-rush-c65f2ec"></script>
-<script src="vendor/three.min.js?v=cricket-rush-c65f2ec"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-c65f2ec"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-c65f2ec"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-c65f2ec"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-c65f2ec" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-c65f2ec"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-c65f2ec"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-c65f2ec"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/config.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/motion.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-c65f2ec"></script>
-<script src="commentary.js?v=cricket-rush-c65f2ec"></script>
-<script src="identity-migration.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/groom.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/surface.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/profiles.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/fit.js?v=cricket-rush-c65f2ec"></script>
-<script src="player-production/drive.js?v=cricket-rush-c65f2ec"></script>
-<script src="render3d.js?v=cricket-rush-c65f2ec"></script>
+<script src="tournament.js?v=cricket-rush-cc1a414"></script>
+<script src="franchise-teams.js?v=cricket-rush-cc1a414"></script>
+<script src="vendor/three.min.js?v=cricket-rush-cc1a414"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-cc1a414"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-cc1a414"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-cc1a414"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-cc1a414" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-cc1a414"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-cc1a414"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-cc1a414"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/config.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/motion.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-cc1a414"></script>
+<script src="commentary.js?v=cricket-rush-cc1a414"></script>
+<script src="identity-migration.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/groom.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/surface.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/profiles.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/fit.js?v=cricket-rush-cc1a414"></script>
+<script src="player-production/drive.js?v=cricket-rush-cc1a414"></script>
+<script src="render3d.js?v=cricket-rush-cc1a414"></script>
 <script>
 (() => {
 'use strict';
@@ -6711,7 +6712,7 @@ const chalNames = t => t.players.map(p => p.name);
 function chalTeam(idx, names) { const t = TEAMS[idx]; return { ...t, players: t.players.map((p, k) => names && names[k] ? { ...p, name: String(names[k]).slice(0, 24) } : p) }; }
 const chalSay = (who, team) => esc(who) + ' (' + esc(team.name) + ')';
 // --- the setter: the setup in challenge mode, then one innings
-function chalOpenSetup() { chalSetup = true; setup.series = 0; setup.tournament = false; cupReplaceArmed = false; renderSetup(); showScreen('setup'); }
+function chalOpenSetup() { chalSetup = true; setup.series = 0; setup.tournament = false;renderSetup(); showScreen('setup'); }
 function chalStartSet() {
   const name = chalClean($('chalName').value);
   if (!name) { $('chalName').focus(); $('chalName').placeholder = 'Type your name first'; return; }
@@ -7503,6 +7504,7 @@ function renderSetup() {
   const squad=t=>'<table class="sc squad"><thead><tr><th>'+esc(t.name)+'</th><th>Bat</th><th>Bowl</th></tr></thead><tbody>'+t.players.map(p=>
     '<tr><td class="nm">'+esc(p.name)+'</td><td class="r'+(p.bat>=85?' hi':'')+'">'+p.bat+'</td><td class="r'+(p.bowl>=85?' hi':'')+'">'+(p.bowl||'–')+'</td></tr>').join('')+'</tbody></table>';
   $('squads').innerHTML='<div>'+squad(TEAMS[setup.a])+'</div>'+(setup.tournament?'':'<div>'+squad(TEAMS[setup.b])+'</div>');
+  $('lastCup').hidden=chalSetup||!setup.tournament||!tournament?.finished;
   $('competitionInfo').hidden=!setup.tournament&&setup.league!=='ipl';
   $('competitionInfo').textContent=(setup.tournament?(setup.league==='ipl'?'10 teams · play each opponent once · top four playoffs.':'10 teams in two groups of five · top two in each group to the semifinals, then the final.')+' Stronger teams win more often. ':'')+(setup.league==='ipl'?'Original kits and fictional squads.':'');
   optButtons('oversPick',[2,5,10,20,50].map(v=>({v,html:v===20?'T20':v===50?'ODI':String(v)})),it=>it.v===setup.overs,it=>{setup.overs=it.v;saveSetup();renderSetup();});
@@ -7545,13 +7547,13 @@ function openSettings(from){settingsFrom=from;renderSettings();$('progCopy').tex
 function closeSettings(){if(settingsFrom==='pause')showScreen('pause');else if(settingsFrom==='setup'){renderSetup();showScreen('setup');}else showScreen('menu');}
 // Tournament progress is separate from saved single matches and mini series.
 const CUP_KEY='cricket-rush-tournament';
-let tournament=null,cupReplaceArmed=false;
+let tournament=null;
 try { const saved=JSON.parse(localStorage.getItem(CUP_KEY)||'null');
   if(saved?.v===1&&['world','ipl'].includes(saved.kind)&&Array.isArray(saved.teamIds)&&saved.teamIds.every(id=>TEAMS[id])&&Array.isArray(saved.fixtures))tournament=saved;
   if(tournament&&!tournament.ratings)tournament.ratings=cupRatings(tournament.teamIds);   // saved before ratings: the rest of it follows them now
 } catch(e) {}
 function saveTournament(){try{localStorage.setItem(CUP_KEY,JSON.stringify(tournament));}catch(e){}renderTournamentLine();}
-function renderTournamentLine(){const el=$('tournamentLine');if(el)el.textContent=tournament&&!tournament.finished?'Continue '+(tournament.kind==='ipl'?'Club League':'Nations Cup')+' · '+TEAMS[tournament.userId].short:'';}
+function renderTournamentLine(){const el=$('tournamentLine');$('goTournament').hidden=!(tournament&&!tournament.finished);if(el)el.textContent=tournament&&!tournament.finished?(tournament.kind==='ipl'?'Club League':'Nations Cup')+' · '+TEAMS[tournament.userId].short:'';}
 function tournamentNext(){
   if(!tournament)return null;
   let fixture=CricketTournament.next(tournament),guard=0;
@@ -7560,11 +7562,11 @@ function tournamentNext(){
   }
   saveTournament();return fixture;
 }
-function newTournament(){
-  if(tournament&&!tournament.finished&&!cupReplaceArmed){cupReplaceArmed=true;$('toToss').textContent='Replace saved tournament? Tap again';return;}
+function newTournament(sure){
+  if(tournament&&!tournament.finished&&!sure)return ask('Start a new cup?','Your unfinished '+(tournament.kind==='ipl'?'Club League':'Nations Cup')+' will be replaced.','Start new',()=>newTournament(true));
   if(tournament&&loadMatch()?.tournamentId===tournament.id)clearMatch();
   tournament=CricketTournament.create({kind:setup.league==='ipl'?'ipl':'world',teamIds:teamPool(setup.league).map(x=>x.id),userId:setup.a,overs:setup.overs,diff:setup.diff,seed:Date.now()>>>0,ratings:cupRatings(teamPool(setup.league).map(x=>x.id))});
-  cupReplaceArmed=false;saveTournament();showTournament();
+  saveTournament();showTournament();
 }
 function fixtureLabel(f){return f.stage==='league'?(f.group!==undefined?'Group '+'AB'[f.group]:'League')+' · Round '+f.round:({sf1:'Semifinal 1',sf2:'Semifinal 2',q1:'Qualifier 1',eliminator:'Eliminator',q2:'Qualifier 2',final:'Final'}[f.stage]||f.stage);}
 function showTournament(){
@@ -8417,8 +8419,8 @@ function rematch(standalone = false) {
   if(keepCup){M.tournamentId=previous.tournamentId;M.fixtureId=previous.fixtureId;}
 }
 function renderSeriesLine() {
-  const el = $('seriesLine'); if (!el) return;
-  el.textContent = series && !seriesState(series).done ? 'Continue: ' + TEAMS[series.a].short + ' v ' + TEAMS[series.b].short + ', match ' + (series.games.length + 1) + ' of ' + series.n + ' · ' + seriesState(series).text : '';
+  const el = $('seriesLine'); if (!el) return; $('goSeries').hidden = !(series && !seriesState(series).done);   // (starting one: New match)
+  el.textContent = series && !seriesState(series).done ? TEAMS[series.a].short + ' v ' + TEAMS[series.b].short + ', match ' + (series.games.length + 1) + ' of ' + series.n + ' · ' + seriesState(series).text : '';
 }
 function startToss() {
   hideBanner();   // (the last match's winning FOUR! stayed behind the toss)
@@ -11829,9 +11831,9 @@ document.addEventListener('stumpflare-background',()=>{openPause();commentary.st
 $('pauseBtn').addEventListener('click', () => { if (paused && !countTimer) resumeCount(); else openPause(); });
 // PLAY NOW: straight to the toss with the last match's teams and overs (a single match)
 function renderQuickLine() { const a = TEAMS[setup.a], b = TEAMS[setup.b]; if (a && b) $('quickLine').textContent = a.name + ' v ' + b.name + ' · ' + (setup.overs === 50 ? 'ODI' : setup.overs === 20 ? 'T20' : setup.overs + ' overs'); }
-$('goQuick').addEventListener('click', () => { audio(); keepSaved(() => { setup.series = 0; setup.tournament = false; cupReplaceArmed = false; startTossOne(); }); });
+$('goQuick').addEventListener('click', () => { audio(); keepSaved(() => { setup.series = 0; setup.tournament = false;startTossOne(); }); });
 renderQuickLine();
-$('goMatch').addEventListener('click', () => { audio(); chalSetup = false; setup.series = 0; setup.tournament=false; cupReplaceArmed=false; renderSetup(); showScreen('setup'); });
+$('goMatch').addEventListener('click', () => { audio(); chalSetup = false; setup.series = 0; setup.tournament=false;renderSetup(); showScreen('setup'); });
 $('goNets').addEventListener('click', () => { audio(); netsMenu(false); });
 $('netsOptions').addEventListener('change', netsStrokeHint);
 $('netsNext').addEventListener('click', () => netsDelivery(false));
@@ -11863,10 +11865,11 @@ $('goSeries').addEventListener('click', () => {
   if (!setup.series) setup.series = 3;
   renderSetup(); showScreen('setup');
 });
-$('goTournament').addEventListener('click',()=>{audio();cupReplaceArmed=false;showTournament();});
+$('goTournament').addEventListener('click',()=>{audio();showTournament();});
+$('lastCup').addEventListener('click',()=>{audio();showTournament();});
 $('tournamentPlay').addEventListener('click',()=>{audio();playTournament();});
 $('tournamentBack').addEventListener('click',toMenu);
-$('tournamentNew').addEventListener('click',()=>{setup.tournament=true;setup.series=0;cupReplaceArmed=false;renderSetup();showScreen('setup');});
+$('tournamentNew').addEventListener('click',()=>{setup.tournament=true;setup.series=0;renderSetup();showScreen('setup');});
 renderTournamentLine();
 $('breakGo').addEventListener('click', () => { audio(); nextInnings(); });
 $('pickGo').addEventListener('click', pickGo);
