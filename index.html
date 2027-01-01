@@ -782,7 +782,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-cc1a414">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-78194e0">
 </head>
 <body>
 
@@ -868,27 +868,23 @@
   <div id="menu" class="screen">
     <div class="home">
       <header class="htop">
-        <img src="brand/stumpflare-mark.svg" width="64" height="64" alt=""><div class="title" aria-label="Stumpflare">STUMP<span>FLARE</span></div>
-        <button type="button" id="goXp" aria-label="XP and cards"></button><button type="button" id="goStore"></button>
+        <button type="button" id="goXp" aria-label="XP and cards"></button>
+        <button type="button" id="goStore"></button><button type="button" id="goTok"></button>
       </header>
-      <div class="hplay">
-        <button class="ht big" type="button" id="goResume" hidden><span class="n">Continue match</span><span class="d" id="resumeLine"></span><span class="go" aria-hidden="true">▶</span></button>
-        <button class="ht big" type="button" id="goQuick"><span class="n">Play now</span><span class="d" id="quickLine">Quick match</span><span class="go" aria-hidden="true">▶</span></button>
-        <button class="ht evt" type="button" id="goEvent"><small>This week</small><span class="n"></span><span class="d"></span><span class="tk"></span></button>
+      <nav class="hrail" aria-label="More"><button id="goSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.6 2.700 1.900 1.100 2.600-.8 1.700 2.900-2 1.900v2.200l2 1.900-1.700 2.900-2.600-.8-1.900 1.100-.6 2.700h-3.400l-.6-2.700-1.900-1.100-2.600.8-1.700-2.900 2-1.900v-2.200l-2-1.900 1.700-2.900 2.600.8 1.900-1.100z"/></svg><span>Settings</span></button><button id="goMyp" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20.500c.6-4 3.300-6 7-6 1.500 0 2.800.3 3.900.9M18.500 14v6M15.500 17h6"/></svg><span>My players</span></button><button id="goStats" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Stats</span></button><button id="goHowto" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 9a3.500 3.500 0 1 1 5.300 3c-1.200.7-1.800 1.300-1.800 2.700"/><path d="M12 18.800v.1"/></svg><span>Help</span></button><button id="fsMenu" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></nav>
+      <div class="title htitle" aria-label="Stumpflare">STUMP<span>FLARE</span></div>
+      <div class="hpanel">
+        <button class="hevt" type="button" id="goEvent"><span class="n"></span><span class="d"></span><span class="tk"></span></button>
+        <button class="gold" type="button" id="goResume" hidden><span class="n">Continue</span><span class="d" id="resumeLine"></span><i class="go" aria-hidden="true"></i></button>
+        <button class="gold" type="button" id="goQuick"><span class="n">Play now</span><span class="d" id="quickLine">Quick match</span><i class="go" aria-hidden="true"></i></button>
+        <div class="hon"><button class="hslim" type="button" id="goSeries" hidden><span class="n">Your series</span><span class="best" id="seriesLine"></span></button>
+        <button class="hslim" type="button" id="goTournament" hidden><span class="n">Your cup</span><span class="best" id="tournamentLine"></span></button></div>
+        <div class="hduo">
+          <button class="hcard clubt" type="button" id="goClub"><span class="art" id="homeXI"></span><span class="n">My Club</span><span class="d" id="clubLine"></span><span class="hbar"><i></i></span></button>
+          <button class="hcard jrnt" type="button" id="goJourney"><span class="art" id="homeMe"></span><span class="n">Journey</span><span class="d" id="journeyLine"></span><span class="hbar"><i></i></span></button>
+        </div>
       </div>
-      <div class="hduo">
-        <button class="ht duo clubt" type="button" id="goClub"><span class="art" id="homeXI"></span><span class="n">My Club</span><span class="d" id="clubLine"></span></button>
-        <button class="ht duo jrnt" type="button" id="goJourney"><span class="art" id="homeMe"></span><span class="n">Journey</span><span class="d" id="journeyLine"></span></button>
-      </div>
-      <div class="hmore">
-        <button class="ht on" type="button" id="goSeries" hidden><span class="n">Your series</span><span class="best" id="seriesLine"></span></button>
-        <button class="ht on" type="button" id="goTournament" hidden><span class="n">Your cup</span><span class="best" id="tournamentLine"></span></button>
-        <button class="ht" type="button" id="goMatch"><span class="n">New match</span><span class="d">Match, series or cup</span></button>
-        <button class="ht" type="button" id="goChase"><span class="n">Challenges</span><span class="d">Daily and friends</span><span class="best"></span></button>
-        <button class="ht" type="button" id="goNets"><span class="n">Nets</span><span class="d">Practise</span></button>
-        <button class="ht" type="button" id="goMyp"><span class="n">My players</span><span class="d">Add your face</span></button>
-      </div>
-      <nav class="hfoot"><button id="goHowto" type="button">How to play</button><button id="goStats" type="button">Stats</button><button id="goSettings" type="button">Settings</button><button id="fsMenu" type="button" hidden>Full screen</button></nav>
+      <nav class="hnav" aria-label="Play and collect"><button type="button" id="goMatch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9a3 3 0 0 1-4 0l-2-2a3 3 0 0 1 0-4z"/><path d="M17 7l4-4"/><circle cx="19" cy="18" r="2"/></svg><span>New match</span></button><button type="button" id="goChase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg><span>Challenges</span><span class="best"></span></button><button type="button" id="goNets"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V6l9-3 9 3v14M3 11h18M3 16h18M8 4.500V20M16 4.500V20"/></svg><span>Nets</span></button><button type="button" id="goCards"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.500L3.500 18a2 2 0 0 0 1.700 2.300L14 21.500"/><path d="M14 8l1 2.200 2.300.2-1.700 1.600.5 2.300-2.100-1.200-2.100 1.200.5-2.300-1.700-1.600 2.300-.2z"/></svg><span>Cards</span><b hidden></b></button><button type="button" id="goShop"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9"/><path d="M9.500 20v-5h5v5"/></svg><span>Store</span></button></nav>
     </div>
   </div>
   <div id="stats" class="screen" hidden>
@@ -1011,11 +1007,12 @@
       <div class="row"><button class="btn ghost" id="mypViewZoom" type="button">Whole player</button><button class="btn" id="mypViewBack" type="button">Back</button></div></div>
   </div>
   <div id="myplayer" class="screen" hidden>
-    <div class="card">
+    <div id="mypSheet"><div class="card">
       <div class="title sm">MY <span>PLAYER</span></div>
-      <div class="setsec">
+      <div class="setsec mypname"><div>
         <label class="sechead" for="mypName">Name</label>
-        <input id="mypName" class="myp-input" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Your player's name">
+        <input id="mypName" class="myp-input" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Your player's name"></div>
+        <div><label class="sechead" for="mypNum">Number</label><input id="mypNum" class="myp-input myp-num" type="number" min="1" max="99" inputmode="numeric"></div>
       </div>
       <div class="setsec jonly" id="mypUse"><div class="sechead">Use a player I made</div><div class="juse" id="mypUseList"></div></div>
       <div class="setsec notj">
@@ -1025,15 +1022,7 @@
           <div><span class="lbl2">In place of</span><button id="mypSlot" type="button" class="myp-input roster-trigger" aria-haspopup="dialog"></button></div>
         </div>
       </div>
-      <div class="setsec">
-        <div class="sechead">Game</div>
-        <div><div class="lbl2">Bats</div><div class="opts" id="mypHand"></div></div>
-        <div><div class="lbl2">Bowls</div><div class="opts" id="mypType"></div></div>
-        <div class="notj"><div class="lbl2" id="mypSkillLbl">Batting and bowling</div>
-          <input type="range" id="mypSkill" min="10" max="90" step="1" aria-describedby="mypSkillTxt">
-          <p class="how" id="mypSkillTxt"></p></div>
-      </div>
-      <div class="setsec">
+      <div class="setsec mypics">
         <div class="sechead">Look</div>
         <div class="myp-photo-sec"><div class="lbl2">Photo <span class="myp-note">optional · stays on this device</span></div>
           <div class="myp-photo-row"><img id="mypPhotoPrev" class="myp-photo" alt="Your player's photo" hidden>
@@ -1052,12 +1041,21 @@
           </div></div>
         <div class="lbl2">Face <span class="myp-note" id="mypFaceNote">hair and head shape</span></div>
         <div class="myp-faces" id="mypFaces" role="radiogroup" aria-label="Face"></div>
+        <button class="btn ghost" id="mypMore" type="button">More faces</button>
         <div><div class="lbl2">Skin tone</div><div class="opts" id="mypTone"></div></div>
-        <label><span class="lbl2">Shirt number</span><input id="mypNum" class="myp-input myp-num" type="number" min="1" max="99" inputmode="numeric"></label>
       </div>
+      <div class="setsec">
+        <div class="sechead">Game</div>
+        <div><div class="lbl2">Bats</div><div class="opts" id="mypHand"></div></div>
+        <div><div class="lbl2">Bowls</div><div class="opts" id="mypType"></div></div>
+        <div class="notj"><div class="lbl2" id="mypSkillLbl">Batting and bowling</div>
+          <input type="range" id="mypSkill" min="10" max="90" step="1" aria-describedby="mypSkillTxt">
+          <p class="how" id="mypSkillTxt"></p></div>
+      </div>
+      <button class="btn ghost jonly" id="mypLoad" type="button">Load a saved copy</button>
       <p class="how" id="mypMsg" aria-live="polite"></p>
-      <div class="row"><button class="btn" id="mypSave" type="button">Save player</button><button class="btn ghost" id="mypRemove" type="button" hidden>Remove player</button><button class="btn ghost jonly" id="mypLoad" type="button">Load a saved copy</button><button class="btn ghost" id="mypBack" type="button">Back</button></div>
-    </div>
+      <div class="row mypacts"><button class="btn" id="mypSave" type="button">Save player</button><button class="btn ghost" id="mypRemove" type="button" hidden>Remove player</button><button class="btn ghost" id="mypBack" type="button">Back</button></div>
+    </div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <filter id="tone0"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
       <filter id="tone1"><feColorMatrix type="matrix" values=".85 0 0 0 0 0 .82 0 0 0 0 0 .78 0 0 0 0 0 1 0"/></filter>
@@ -1343,47 +1341,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-cc1a414"></script>
-<script src="franchise-teams.js?v=cricket-rush-cc1a414"></script>
-<script src="vendor/three.min.js?v=cricket-rush-cc1a414"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-cc1a414"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-cc1a414"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-cc1a414"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-cc1a414" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-cc1a414"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-cc1a414"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-cc1a414"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/config.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/motion.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-cc1a414"></script>
-<script src="commentary.js?v=cricket-rush-cc1a414"></script>
-<script src="identity-migration.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/groom.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/surface.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/profiles.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/fit.js?v=cricket-rush-cc1a414"></script>
-<script src="player-production/drive.js?v=cricket-rush-cc1a414"></script>
-<script src="render3d.js?v=cricket-rush-cc1a414"></script>
+<script src="tournament.js?v=cricket-rush-78194e0"></script>
+<script src="franchise-teams.js?v=cricket-rush-78194e0"></script>
+<script src="vendor/three.min.js?v=cricket-rush-78194e0"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-78194e0"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-78194e0"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-78194e0"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-78194e0" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-78194e0"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-78194e0"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-78194e0"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/config.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/motion.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-78194e0"></script>
+<script src="commentary.js?v=cricket-rush-78194e0"></script>
+<script src="identity-migration.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/groom.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/surface.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/profiles.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/fit.js?v=cricket-rush-78194e0"></script>
+<script src="player-production/drive.js?v=cricket-rush-78194e0"></script>
+<script src="render3d.js?v=cricket-rush-78194e0"></script>
 <script>
 (() => {
 'use strict';
@@ -3938,16 +3936,16 @@ function renderMyp() {
     $('mypFaces').appendChild(button);
   }
   optButtons('mypTone', MYP_TONES.map(x => ({ html: x.name })), (it, k) => k === f.tone, (it, k) => { f.tone = k; renderMyp(); });
-  $('mypNum').value = f.num;
+  $('mypNum').value = f.num; mypFew(); if (f.journey && hero?.kind === 'me') heroSet('myplayer');
   $('myplayer').classList.toggle('jmode', !!f.journey); $('mypUse').hidden = !f.journey || !MYPS.length;
-  $('mypSave').textContent = f.journey ? (journey ? 'Save' : 'Start') : 'Save player';
+  $('mypSave').textContent = f.journey ? (journey ? 'Save' : 'Start Journey') : 'Save player';
   if (f.journey) $('mypUseList').innerHTML = MYPS.map((m, i) => '<button type="button" data-i="' + i + '">' + mypThumb(m) + '<span>' + esc(m.name) + '</span></button>').join('');
   $('mypLoad').hidden = !f.journey || !!journey;
   $('mypRemove').hidden = mypEdit < 0;
   $('mypPhotoPrev').hidden = !f.photo; if (f.photo) $('mypPhotoPrev').src = f.photo;
-  $('mypPhotoDel').hidden = !f.photo; $('mypPhotoAdd').textContent = f.photo ? 'Change photo' : 'Add photo';
+  $('mypPhotoDel').hidden = !f.photo; $('mypPhotoAdd').textContent = f.photo ? 'Change photo' : f.journey ? 'Use my photo' : 'Add photo';
   $('mypPhoto3dRow').hidden = !f.photo;
-  $('mypPreview').hidden = !(R3D && R3D.active()) || !!M;   // (not from a paused match: the picture there is frozen)
+  $('mypPreview').hidden = !(R3D && R3D.active()) || !!M || !!f.journey;   // (not from a paused match: the picture there is frozen)
   $('mypTone').parentElement.hidden = !!f.portraitId || !!(f.photo && f.photo3d !== false);   // the photo brings its own skin colour
   optButtons('mypPhoto3d', [{ v: true, html: 'Photo face' }, { v: false, html: 'Cards only' }], it => it.v === (f.photo3d !== false), it => { f.photo3d = it.v; if (it.v) delete f.portraitId; renderMyp(); });
   $('mypFaceNote').textContent = f.portraitId && portraitPresets[f.portraitId] ? portraitPresets[f.portraitId].label : f.photo && f.photo3d !== false ? 'hair, ears and head shape (your photo is the face)' : 'hair and head shape';
@@ -4092,6 +4090,76 @@ function previewPeople() {
   if (CLIPS) j = mixJ(j, placeClip(clipAt('idle', t * 0.8), pos, ang), 0.5);
   return [{ j, at: pos, team: 'bat', bare: !mypPrev.helmet, pid: 'myp:' + mypPrev.own.name, own: mypPrev.own, look: mypPrev.look || null }];
 }
+// The player standing in the floodlit ground behind the home screen and the Journey player editor (owner, 1 January 2027: "it doesn't look like a super
+// premium game, it looks like html/css"). Your Journey player when there is one. He hits a six now and
+// then. 3D only, and only once everything a match needs is built (render3d.js, warm.stage): 2D and the slowest devices show a picture (#game.still).
+let hero = null, heroView = null;
+const HERO = { z: PITCH / 2, dist: 4.2 }, heroCalm = matchMedia('(prefers-reduced-motion: reduce)');
+const heroLive = () => !!(R3D && R3D.active()) && !R3D.slow(), heroOn = () => !!hero && !M && !mypPrev && !quiet && heroLive();
+function heroLook(f) { return { name: (f.name || '').trim(), num: f.num, mine: true, portraitId: f.portraitId, face: [f.face, MYP_TONES[f.tone].v], ...(f.photo ? { photo: f.photo, photo3d: f.photo3d !== false, lm: f.lm, hair: f.hair, shape: f.shape } : {}) }; }
+function heroSet(id) {   // called for every screen that opens, and when the editor's form changes
+  const kind = id === 'menu' ? 'menu' : id === 'myplayer' && mypForm?.journey ? 'me' : null; heroView = null;
+  if (!kind) { hero = null; return; }
+  const was = hero, f = kind === 'me' ? mypForm : journey, L = LEGENDS[0];
+  hero = { kind, t0: was?.kind === kind ? was.t0 : null, bare: !!f, team: f ? jYou(journey ? jLast() : 0) : club ? clubTeam : TEAMS[setup.a] || TEAMS[0], own: f ? heroLook(f) : heroLook({ name: L[0], num: 7, face: L[4], tone: L[5] }) };
+  hero.pid = 'myp:' + hero.own.name; if (f?.photo) photoReady(f.photo);
+}
+// On the home screen he bats: the match's own guard, pick-up and lofted straight drive (recorded from real batting), one six every HIT.every seconds
+// (owner: "replace it with some other six hitting animation which is already perfected"). The match's own code draws him, from a made-up ball.
+const HIT = { first: 1.9, every: 10, back: 4.1, settle: .9, hold: .42, held: 1.3, turn: 38 * deg, slow: .55, target: [0, .52, 1.02] };   // seconds; back: after contact, when he goes back to his guard; hold, held: the high finish, and how long he admires it; turn: toward the viewer
+const heroBats = () => hero.kind === 'menu' && !heroCalm.matches;
+let hitSwing = null;
+function heroStriker(c) {   // the batter c seconds after contact (negative: before it)
+  const was = [phase, phaseT, ball, guard], T = .6, S = hitSwing ??= { t: 0, loft: true, defend: false, fam: 'drive', intent: 0, short: false, relaxVar: .4, target: HIT.target.slice() };
+  const age = SWING_LAG + (c < HIT.hold ? c : HIT.hold + .1 * clamp((c - HIT.hold) / HIT.held, 0, 1) + Math.max(0, c - HIT.hold - HIT.held)), fake = { t: T + c, Tstar: T, atBat: [0, .52, CONTACT_Z], length: 'Full', short: false, path: [], swing: null };
+  guard = 0;
+  try {
+    if (c < -.9 || c >= HIT.back) { phase = 'wait'; phaseT = 1; ball = null; }
+    else if (c < -WAIT.start) { phase = 'runup'; phaseT = RUNUP - .4 + .35 * (c + .9) / (.9 - WAIT.start); ball = null; }   // he gets ready, as when the bowler runs in
+    else { phase = 'flight'; phaseT = T + c; ball = fake;
+      if (age >= 0) { if (!S.visualStart) { fake.t = T - SWING_LAG; S.visualStart = batterPose(null).pose; fake.t = T + c; } S.t = age; fake.swing = S; } }
+    return livePeople()[0];
+  } finally { [phase, phaseT, ball, guard] = was; }
+}
+const hitTime = s => s < -.7 ? s + .7 * (1 - HIT.slow) : s > .8 ? s - .8 * (1 - HIT.slow) : s * HIT.slow;   // the shot itself a little slow, like a TV replay: at match speed it was a jerk
+function heroHit() {
+  const w = hero, now = performance.now() / 1000; w.t0 ??= now; let c = now - w.t0 - HIT.first; if (c > HIT.every - 3) c = (c + 3) % HIT.every - 3;
+  const f = hitFig(hitTime(c), HIT.turn); w.ball = f.ball;
+  return [{ ...f.pr, helmOff: w.bare, helmet: w.team.helmet || w.team.dark, pid: w.pid, own: w.own }];
+}
+// the batter c seconds after contact, turned `turned` toward the viewer, in the middle of the ground; and the ball
+function hitFig(c, turned) {
+  if (c < -1) hitSwing = null;
+  let pr = heroStriker(c);
+  if (c >= HIT.back && c < HIT.back + HIT.settle) {   // from his relaxed finish back to the guard: one foot, then the other, the bat with the hands
+    const u = (c - HIT.back) / HIT.settle, e = smooth(u), a = heroStriker(HIT.back - .001), j = mixJ(a.j, pr.j, e), d = CricketMotion.blendDirection(norm(sub(a.bat.tip, a.bat.hands)), norm(sub(pr.bat.tip, pr.bat.hands)), e);
+    for (const [s, from] of [['L', 0], ['R', .45]]) { const v = clamp((u - from) / .55, 0, 1), f = j['foot' + s] = add(lerp3(a.j['foot' + s], pr.j['foot' + s], smooth(v)), [0, .05 * Math.sin(Math.PI * v), 0]); j['knee' + s] = ik(j['hip' + s], add(f, [0, .07, 0]), LEG, LEG, sub(j['knee' + s], mul(add(j['hip' + s], f), .5))); }
+    const hands = lerp3(a.bat.hands, pr.bat.hands, e); pr = { ...pr, j, bat: { ...pr.bat, hands, tip: add(hands, mul(d, len(sub(pr.bat.tip, pr.bat.hands)))) } };
+  }
+  const cs = Math.cos(turned), sn = Math.sin(turned), turn = v => [v[0] * cs + v[2] * sn, v[1], v[2] * cs - v[0] * sn], place = v => { const q = turn([v[0] - .6, v[1], v[2] - .75]); return [q[0], q[1], q[2] + HERO.z]; };
+  const j = {}, B = { ...pr.bat }; for (const k in pr.j) j[k] = k.startsWith('footPitch') ? pr.j[k] : k.startsWith('footDir') ? turn(pr.j[k]) : place(pr.j[k]);
+  for (const k of ['hands', 'tip', 'contact']) if (Array.isArray(B[k])) B[k] = place(B[k]); if (Array.isArray(B.width)) B.width = turn(B.width);
+  const hit = add(HIT.target, [.6, 0, 0]), b = -Math.min(0, c), ball = c > -.5 && c < 2.5 ? place(c < 0 ? add(hit, [-.8 * b, b < .12 ? 4 * b : .48 + 3.2 * (b - .12), 26 * b]) : add(hit, [-3 * c, 17 * c - 4.9 * c * c, 24 * c])) : null;
+  return { ball, pr: { ...pr, j, bat: B, look: pr.look ? turn(pr.look) : turn([0, 0, 1]), at: [0, 0, HERO.z], team: 'bat', gloves: true } };
+}
+function heroPeople() {
+  if (heroBats()) return heroHit();
+  // the editor (and reduced motion): as he stands after a shot, both hands on the bat in front of him, his chest to us (never the bat on a shoulder: "like a hammer", owner)
+  const w = hero, now = performance.now() / 1000; w.t0 ??= now; const t = now - w.t0, calm = heroCalm.matches ? 0 : 1, { pr } = hitFig(HIT.back - .05, 72 * deg + Math.sin(t * .5) * .14 * calm), br = Math.sin(t * 1.7) * .006 * calm;
+  for (const k of ['neck', 'head', 'shL', 'shR', 'elL', 'elR', 'handL', 'handR']) pr.j[k] = add(pr.j[k], [0, br, 0]); for (const k of ['hands', 'tip']) pr.bat[k] = add(pr.bat[k], [0, br, 0]);   // breathing
+  return [{ ...pr, helmOff: w.bare, helmet: w.team.helmet || w.team.dark, pid: w.pid, own: w.own, look: norm(sub(cam.pos, pr.j.head)) }];
+}
+// Where he stands on the screen: above the panel on an upright one, left of it on a wide one (measured once for each size and screen)
+function heroCam() {
+  const key = W + 'x' + H + hero.kind;
+  if (heroView?.key !== key) {
+    const r = $(hero.kind === 'me' ? 'mypSheet' : 'menu').querySelector(hero.kind === 'me' ? '.card' : '.hpanel').getBoundingClientRect(), wide = r.width < W * .8 && r.left > W * .2, me = hero.kind === 'me';
+    const x = wide ? r.left / 2 / W : .5, top = me ? .15 : wide ? .24 : .2, foot = wide ? (me ? 1.05 : .95) : clamp(r.top / H, .3, .8), tall = wide ? (me ? 1.35 : 1.85) : me ? .95 : 1.25;   // metres of him seen between top and foot
+    heroView = { key, x, top, m: tall / Math.max(.15, foot - top) };
+  }
+  const v = heroView, shift = W / H < .8 ? .06 : 0, y = 1.85 - (.5 - shift - v.top) * v.m, x = (.5 - v.x) * W / H * v.m, sway = heroCalm.matches ? 0 : Math.sin(clock * .25) * .12;
+  cam.pos = [x + sway, y, HERO.z + HERO.dist]; cam.tgt = [x + sway * .2, y, HERO.z]; cam.fov = 2 * Math.atan(v.m * viewZoom(W / H) / 2 / HERO.dist) / deg;
+}
 // One of everybody (batters with and without a helmet, keeper, bowler and fielders, umpires), drawn once out of sight behind the
 // menu so the first ball doesn't wait for Safari to build them (render3d.js, warmUp).
 function warmCast() {
@@ -4125,6 +4193,14 @@ $('mypPreview').addEventListener('click', mypPreviewOpen);
 $('mypViewBack').addEventListener('click', () => { mypPrev = null; showScreen('myplayer'); });
 $('mypViewZoom').addEventListener('click', () => { if (!mypPrev) return; mypPrev.whole = !mypPrev.whole; $('mypViewZoom').textContent = mypPrev.whole ? 'Face' : 'Whole player'; });
 $('mypPhotoDel').addEventListener('click', () => { for (const k of ['photo', 'photo3d', 'lm', 'hair', 'shape']) delete mypForm[k]; renderMyp(); });
+// About 55 faces pushed Start far down the page: a handful first, with the chosen one always among them, and the rest behind More faces (UX review)
+let mypAll = false;
+function mypFew() {
+  const box = $('mypFaces'), all = [...box.children], on = all.findIndex(b => b.classList.contains('on')); if (on >= MYP_FEW) box.prepend(all[on]);
+  box.classList.toggle('few', !mypAll); [...box.children].forEach((b, k) => { b.hidden = !mypAll && k >= MYP_FEW; }); $('mypMore').hidden = all.length <= MYP_FEW; $('mypMore').textContent = mypAll ? 'Fewer faces' : 'More faces'; $('mypMore').setAttribute('aria-expanded', mypAll);
+}
+const MYP_FEW = 5;
+$('mypMore').addEventListener('click', () => { mypAll = !mypAll; renderMyp(); });
 function mypSkillText() { const r = mypRatings(mypForm);
   $('mypSkillTxt').textContent = mypForm.type ? 'Batting ' + r.bat + ' · bowling ' + r.bowl + '. Slide right to bat better and bowl worse.' : 'Batting ' + r.bat + '. He doesn\'t bowl.'; }
 function mypFreeSlot(team, prefer) { const t = TEAMS.find(t => t.id === team);
@@ -4135,7 +4211,7 @@ function openMyp(i) {
   else { const team = (TEAMS[setup.a] || TEAMS[0]).id;
     mypForm = { name: '', team, slot: Math.max(0, mypFreeSlot(team, 5)), left: false, type: '', bat: 75, face: 0, tone: 0, num: 7 }; }
   $('mypName').value = mypForm.name; $('mypMsg').textContent = '';
-  mypCropClose(); renderMyp(); showScreen('myplayer');
+  mypAll = false; mypCropClose(); renderMyp(); showScreen('myplayer');
 }
 $('mypOpen').addEventListener('click', () => openMypList('settings'));
 $('goMyp').addEventListener('click', () => openMypList('menu'));
@@ -4147,7 +4223,7 @@ $('mypBack').addEventListener('click', () => mypForm?.journey ? (journey ? showJ
 $('mypUseList').addEventListener('click', e => { const b = e.target.closest('button'), m = b && MYPS[b.dataset.i]; if (!m) return;   // his name, face, photo, hand, bowling and number
   mypForm = { journey: true, team: 'ind', slot: 0, bat: 75, name: m.name, left: m.left, type: m.type || 'M', num: m.num, face: m.face, tone: m.tone, ...(m.portraitId ? { portraitId: m.portraitId } : {}), ...(m.photo ? { photo: m.photo, photo3d: m.photo3d, lm: m.lm, hair: m.hair, shape: m.shape } : {}) };
   $('mypName').value = m.name; mypCropClose(); renderMyp(); $('mypMsg').textContent = ''; });
-$('mypName').addEventListener('input', () => { mypForm.name = $('mypName').value; });
+$('mypName').addEventListener('input', () => { mypForm.name = $('mypName').value; if (hero?.kind === 'me') heroSet('myplayer'); });
 $('mypSkill').addEventListener('input', () => { mypForm.bat = +$('mypSkill').value; mypSkillText(); });
 $('mypFaces').addEventListener('click', e => { const b = e.target.closest('.myp-face'); if (!b) return;
   if (b.dataset.portrait) {
@@ -7410,7 +7486,7 @@ const SCREENS = ['xp', 'event', 'store', 'club', 'journey', 'goals', 'lastover',
 function showScreen(id) { if (id !== 'end') { $('winningBall').hidden = true; $('chaseBar').hidden = true; $('dailyShare').hidden = true; $('end').classList.remove('retry'); }
   // a screen opens at its top (it kept the old scroll: Resume and Back were off screen; breaker playtest, 22 December 2026)
   if (id && $(id)?.hidden) $(id).scrollTop = 0;
-  for (const s of SCREENS) $(s).hidden = s !== id; if (id === 'menu') { renderQuickLine(); homeLines(); } syncWake(id); }
+  for (const s of SCREENS) $(s).hidden = s !== id; if (id === 'menu') { renderQuickLine(); homeLines(); } heroSet(id); $('game').classList.toggle('still', !!hero && !heroLive()); syncWake(id); }
 // Everything on the home screen that changes (coins, cards, tokens, places), drawn each time it opens: some ways back to it kept the old numbers (owner, 31 December 2026)
 function homeLines() { renderRecord(); renderSeriesLine(); renderTournamentLine(); renderJourneyLine(); renderXpLine(); renderClubLine(); renderHome(); }
 // Keep the screen awake while a match is on (owner, 22 November 2026: phones dimmed and locked mid-chase): during play, the toss
@@ -7986,7 +8062,7 @@ function showJourney() {
 function journeyNew() {
   let nm = ''; try { nm = localStorage.getItem('cricket-rush-name') || ''; } catch (e) {}
   mypEdit = -1; mypForm = { journey: true, team: 'ind', slot: 0, bat: 75, ...(journey || { name: nm.slice(0, 18), left: false, type: 'M', face: 0, tone: 1, num: 7 }), };
-  $('mypName').value = mypForm.name; $('mypMsg').textContent = ''; mypCropClose(); renderMyp(); showScreen('myplayer'); $('myplayer').scrollTop = 0;
+  mypAll = false; $('mypName').value = mypForm.name; $('mypMsg').textContent = ''; mypCropClose(); renderMyp(); showScreen('myplayer'); $('mypSheet').scrollTop = 0;
 }
 function journeyMade(m) {   // from the editor: the look is new, his progress stays
   const { bat, pow, bowl, stars, played, won, best, done, more } = journey || { bat: skillStart, pow: skillStart, bowl: skillStart, stars: {} };
@@ -8057,7 +8133,7 @@ function journeyRead(text) {
 // ---- XP screen: level, cards to open, everything you can collect
 const xpWord = n => n.toLocaleString('en') + ' XP';
 function renderXpLine() { const L = xpLevel(xp.total), el = $('goXp'); if (!el) return;
-  el.innerHTML = '<span><b>Level ' + L.n + '</b><span class="jbar"><i style="width:' + 100 * L.left / L.need + '%"></i></span></span>' + (xp.cards ? '<em>' + plural(xp.cards, 'card') + '</em>' : ''); el.setAttribute('aria-label', 'Level ' + L.n + ', XP and cards' + (xp.cards ? ', ' + xp.cards + ' to open' : '')); el.classList.toggle('has', !!xp.cards); }
+  el.innerHTML = '<i>' + L.n + '</i><span><b>Level ' + L.n + '</b><span class="jbar"><i style="width:' + 100 * L.left / L.need + '%"></i></span></span>' + (xp.cards ? '<em>' + plural(xp.cards, 'card') + '</em>' : ''); el.setAttribute('aria-label', 'Level ' + L.n + ', XP and cards' + (xp.cards ? ', ' + xp.cards + ' to open' : '')); el.classList.toggle('has', !!xp.cards); }
 function xpPay(k) {   // k: 1 won, .75 tied, .5 lost
   let v = (XP_PAY[M.overs] || 100) * k; const base = v;
   v += base * .1 * (M.goals || []).filter(g => g.done).length + (M.diff === DIFFS[2] ? base * .2 : 0);
@@ -8156,7 +8232,7 @@ function packOpen(x) {
 // staging, none of theirs). The lights go out, then his country, what he does and his rating one at a time. An elite player walks
 // out on the ground under the lights as this comes up and raises his bat (a bowler the ball), then the card lands. The first tap
 // skips the shaking, the next one the rest. Without the 3D view, or for looks, it is the clues only; reduced motion has none of it.
-const WALK_COND = { g: 0, t: 2, s: 0, p: 0 }, WALK = { from: PITCH / 2 - 4.2, dist: 4.2, go: .3, take: 3, up: 3.5 };
+const WALK_COND = { g: 0, t: 2, s: 0, p: 0 }, WALK = { from: PITCH / 2 - 4.2, dist: 4.2, go: .3, take: 3, up: 3.5, hit: 3.1 };
 function packNextStep() { if (pack.open || !pack.x) return; if (cardKind(pack.x.c) > 1 && !packCalm()) packWalk(); else packReveal(); }
 function packWalk() {
   if (pack.walk) return; const { c } = pack.x, r = cardKind(c), p = c.k === 'player' ? clubP(c.id) : null, id = packShow('walk k' + r); pack.walk = performance.now();
@@ -8185,14 +8261,14 @@ function packWalk() {
 function walkEnd() { pack.walk = 0; if (mypPrev?.walk) mypPrev = null; $('game').classList.remove('walkout'); }
 function walkFig() {
   const w = mypPrev, t = (performance.now() - pack.walk) / 1000, u = clamp((t - WALK.go) / WALK.take, 0, 1), d = WALK.dist * (u < .85 ? u / .925 : 1 - (1 - u) ** 2 / .3 / .925), at = [0, 0, WALK.from + d];
+  if (!w.bowls) { const f = hitFig(hitTime(t - WALK.hit), HIT.turn); w.ball = f.ball; return { ...f.pr, helmOff: true, helmet: '#1c2a5e', pid: w.pid }; }   // a batter hits a six
   const walking = clamp((t - WALK.go) / .3, 0, 1) * (1 - smooth(clamp((u - .84) / .16, 0, 1))), up = smooth(clamp((t - WALK.up) / .55, 0, 1)), P = (a, b, h) => [at[0] + b, h, at[2] + a];
   let j = figure(at, 0, { seed: 9 }); if (CLIPS) j = mixJ(j, placeClip(clipAt('idle', t * .8), at, 0), .4);
   j = runFig(j, at, 0, d, walking, 'walk', true);
   const wave = Math.sin(t * 4) * .05 * up, hR = lerp3(add(j.handR, [-.05, 0, 0]), P(.08, -.3 + wave, 2.08), up);
   armsTo(j, up ? lerp3(j.handL, P(.02, .3, .98), up) : j.handL, hR, [1, 0, 0]);
   w.ball = w.bowls ? add(hR, [0, .07, .03]) : null;
-  const a = lerp(-1.25, 1.4, up), pr = { j, at, team: 'bat', bare: true, pid: w.pid, look: norm(sub(cam.pos, j.head)) };
-  if (!w.bowls) pr.bat = { carry: true, carryHand: 'r', hands: hR, tip: add(hR, [-.1, .85 * Math.sin(a), .85 * Math.cos(a)]) };
+  const pr = { j, at, team: 'bat', bare: true, pid: w.pid, look: norm(sub(cam.pos, j.head)) };
   return pr;
 }
 function walkCam() {
@@ -8353,10 +8429,12 @@ function evEnd(k) {   // tokens: 30 / 22 / 15, 5 a goal, and the event's own bon
 }
 function renderHome() {   // the lines on the home screen that change
   const E = evNow(), el = $('goEvent'); el.style.setProperty('--e1', E.col); el.style.setProperty('--e2', E.col2); el.querySelector('.n').textContent = E.name; el.querySelector('.d').textContent = plural(E.left, 'day') + ' left' + (ev.games < EV_FULL ? '' : ' · done for today');
-  el.querySelector('.tk').innerHTML = '<i class="tok"></i>' + ev.tokens; $('goStore').innerHTML = '<small>Store</small><span><i class="coin"></i>' + (coins() > 9999 ? Math.floor(coins() / 100) / 10 + 'k' : coins()) + '</span>'; $('goStore').setAttribute('aria-label', 'Store, ' + coins() + ' coins');
+  el.querySelector('.tk').textContent = 'This week'; $('goTok').innerHTML = '<i class="tok"></i>' + ev.tokens; $('goTok').setAttribute('aria-label', ev.tokens + ' event tokens'); { const b = $('goCards').querySelector('b'); b.hidden = !xp.cards; b.textContent = xp.cards; $('goCards').setAttribute('aria-label', 'Cards' + (xp.cards ? ', ' + xp.cards + ' to open' : '')); } $('goStore').innerHTML = '<span><i class="coin"></i>' + (coins() > 9999 ? Math.floor(coins() / 100) / 10 + 'k' : coins()) + '</span>'; $('goStore').setAttribute('aria-label', 'Store, ' + coins() + ' coins');
   $('homeXI').innerHTML = club ? club.xi.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))).filter(id => id !== 'me').slice(0, 3).map(clubArt).join('') : ''; $('homeMe').innerHTML = journey ? mypThumb(journey) : '';
-  $('goClub').classList.toggle('has', !!club); $('goJourney').classList.toggle('has', !!journey);
+  $('goClub').classList.toggle('has', !!club); $('goJourney').classList.toggle('has', !!journey); $('menu').classList.toggle('going', !$('goResume').hidden);
+  const bar = (id, v) => { $(id).querySelector('.hbar i').style.width = clamp(v, 0, 1) * 100 + '%'; }; if (club) bar('goClub', club.pts / CLUB_NEED[club.div]); if (journey) bar('goJourney', (jLast() + (jPart(jLast()).done ? 1 : 0)) / JSTAGES.length);
 }
+$('goCards').addEventListener('click', () => $('goXp').click()); $('goShop').addEventListener('click', () => $('goStore').click()); $('goTok').addEventListener('click', () => $('goEvent').click());
 $('goEvent').addEventListener('click', () => { audio(); showEvent(); });
 let storeFrom = 'menu';
 $('goStore').addEventListener('click', () => { audio(); storeFrom = 'menu'; showStore(); });
@@ -9231,7 +9309,7 @@ function update(dt) {
 }
 
 // where the ball is now
-function ballPos() { if (mypPrev) return mypPrev.walk && mypPrev.ball || null; if (tossOn()) return null; const b = RP ? RP.ball : liveBallPos(); return MIR < 0 ? mx(b) : b; }
+function ballPos() { if (heroOn()) return heroBats() && hero.ball || null; if (mypPrev) return mypPrev.walk && mypPrev.ball || null; if (tossOn()) return null; const b = RP ? RP.ball : liveBallPos(); return MIR < 0 ? mx(b) : b; }
 // The striker's stumps as drawn: lean of each stump and the flying bails, mirrored for a left-hander
 function stumpsNow() {
   const b = RP ? RP.snap : ball;
@@ -9290,8 +9368,9 @@ function renderMirrored() {
   setupCamera();
   if (R3D && R3D.active()) {   // the 3D view draws the world; this canvas only adds the guides on top
     ctx.clearRect(0, 0, W, H);
+    if (hero && !M && !mypPrev && R3D.slow()) return;   // the picture is over it: save a slow phone the work
     R3D.render();
-    if (mypPrev?.walk) return;
+    if (mypPrev?.walk || heroOn()) return;
     if (RP) { renderMap(ballPos()); return; }
     drawAimGuide(); drawBounceMark(); drawSwipe(); drawTimingAid();
     renderMap(ballPos());
@@ -9354,7 +9433,7 @@ function renderMirrored() {
 }
 
 // everyone on the field this frame: joints (world metres), team ('bat' | 'bowl'), bat, keeper; `at` = where they stand
-function people() { const p = RP ? RP.people : mypPrev ? previewPeople() : tossOn() ? tossPeople() : livePeople(); return MIR < 0 ? p.map(mirrorPerson) : p; }
+function people() { const p = RP ? RP.people : mypPrev ? previewPeople() : heroOn() ? heroPeople() : tossOn() ? tossPeople() : livePeople(); return MIR < 0 ? p.map(mirrorPerson) : p; }
 // --- left-handers. The rules, physics and computer players all work for a right-hander. When a left-hander is on strike,
 // the picture is mirrored instead: everything that moves (players, ball, camera, marks on the pitch, the mini-map) has its x
 // negated, and each body's left and right are swapped so it isn't drawn inside out. The controls are mirrored too, so left
@@ -11534,6 +11613,8 @@ function tick(dt, elapsed = dt) {
 }
 function update0(dt) {   // behind the menus: slow drift of the camera (the toss has its own)
   if (mypPrev) return previewCam();
+  if (hero && !M) $('game').classList.toggle('still', !heroLive());
+  if (heroOn()) return heroCam();
   if (tossOn()) return tossCam(dt);
   const a = clock * 0.05;
   cam.pos = [Math.sin(a) * 40, 16, Math.cos(a) * 40 + 8]; cam.tgt = [0, 0, 8]; cam.fov = 42;
@@ -12013,10 +12094,11 @@ try {
       ((phase === 'wait' || phase === 'aim') && inn?.balls % 6 === 0)); },
     warmCast, get look() { return inn?.userBats && !tossOn() ? { bat: cardOf(xp.on.bat), glove: cardOf(xp.on.glove) } : null; }, get settled() { return tossOn() || phase === 'pick' || phase === 'break'; }, get quiet() { return paused || tossOn() || !RP && ['wait', 'pick', 'aim', 'break', 'over'].includes(phase); },
     get poseTime() { return RP ? RP.t : clock; }, get poseSequence() { return RP || ball; },
-    crowdSection, crowdAisle, crowdShirts, crowdSkins, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get inn() { return mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return mypPrev?.walk ? WALK_COND : cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
+    crowdSection, crowdAisle, crowdShirts, crowdSkins, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get hero() { return heroOn(); }, get inn() { return heroOn() ? { bat: hero.team, bowl: hero.team } : mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return mypPrev?.walk || heroOn() ? WALK_COND : cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
     get ball() { return RP ? RP.snap : ball; }, get stumps() { return stumpsNow(); }, get W() { return W; }, get H() { return H; }, get camShift() { return camShift; }, viewZoom, get projectionFocal() { return focal; },
   }) : null;
 } catch (e) { R3D = null; }
+queueMicrotask(() => { if (!$('menu').hidden && !hero) heroSet('menu'); });
 if (R3D) { const rb = $('replayToggle'); rb.hidden = false; setReplays(replaysOn); rb.addEventListener('click', () => setReplays(!replaysOn)); }
 // a soft click for buttons
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button')) sndTick(); }, true);

@@ -4124,6 +4124,7 @@ varying vec4 vFan;
     if (step && face) { if (step === 1) renderer.initTexture(face.map); portraits?.prepare(face.geometry, step === 2); }
   }
 
+  const STILL = renderQuery.get('still');   // ?still=1: the menus' picture as on a slow phone; 0: never (tests)
   function render3d() {
     const perfStart = perf ? performance.now() : 0;
     quality(performance.now());
@@ -4199,7 +4200,7 @@ varying vec4 vFan;
     setStumps(stumpsFar, null, null);
 
     const perfPeople = perf ? performance.now() : 0;
-    const list = G.M || G.preview ? people() : [];   // (preview: My player's 'See him in 3D', from the menu)
+    const list = G.M || G.preview || G.hero && warm.stage >= 4 && window.CR_MODEL_READY ? people() : [];   // (preview: My player's 'See him in 3D', from the menu)
     const perfFit = perf ? performance.now() : 0;
     loadModel(); loadEquipment(); loadGrip(); loadProduction();
     pool.forEach((p, i) => { if (i < list.length) p.set(list[i]); else { p.g.visible = false; if (p.model) p.model.visible = false; } });
@@ -4294,5 +4295,5 @@ varying vec4 vFan;
     lostOn = false; apply();
   });
   apply();
-  return { active: () => on, render: render3d };
+  return { active: () => on, render: render3d, slow: () => STILL === '1' || STILL !== '0' && qLevel >= 3 && warm.stage >= 4 };
 };
