@@ -4277,7 +4277,7 @@ varying vec4 vFan;
   }
 
   // ---------------------------------------------------------------- switch
-  function apply() { detailLabel(); view.style.display = on ? 'block' : 'none'; const b = $('gfxToggle'); if (b) { b.textContent = on ? 'Graphics: 3D' : 'Graphics: 2D'; b.setAttribute('aria-pressed',String(on)); } }
+  function apply() { detailLabel(); view.style.display = on ? 'block' : 'none'; const b = $('gfxToggle'); if (b) { b.textContent = '3D graphics'; b.setAttribute('aria-pressed',String(on)); } }
   const btn = $('gfxToggle');
   if (btn) {
     btn.hidden = false;

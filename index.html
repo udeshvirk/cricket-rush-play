@@ -789,7 +789,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-b5a3485">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-fa166df">
 </head>
 <body>
 
@@ -923,7 +923,7 @@
         </div>
       </div>
       <div class="sfolds">
-        <details class="pscore" id="condBox"><summary><span>Ground and weather<small id="condNow"></small></span></summary><div class="opts conds" id="condPick"></div>
+        <details class="pscore" id="condBox"><summary><span>Ground<small id="condNow"></small></span></summary><div class="opts conds" id="condPick"></div>
           <div class="condnote" id="condNote"></div><button class="pbtn" id="condRoll" type="button">Shuffle</button></details>
         <button class="pbtn sset" id="setSummary" type="button"><span>Settings<small id="setSummaryText"></small></span></button>
         <details class="pscore" id="squadsBox"><summary><span>Squads</span></summary><div class="group-tables" id="squads"></div></details>
@@ -948,7 +948,7 @@
       </div>
       <div class="setsec"><div class="sechead">Play</div>
         <div class="opts toggles">
-        <button class="btn ghost" id="gfxToggle" type="button" hidden>Graphics: 2D</button>
+        <button class="btn ghost" id="gfxToggle" type="button" hidden>3D graphics</button>
         <button class="btn ghost" id="detailToggle" type="button" hidden title="Prefer sharper 3D on this device. Resolution can drop to keep play smooth.">Resolution: auto</button>
         <button class="btn ghost" id="replayToggle" type="button" hidden>Replays: on</button>
         <button class="btn ghost" id="crowdToggle" type="button" aria-pressed="true">Crowd sound: on</button>
@@ -1004,7 +1004,7 @@
   <div id="myplayers" class="screen fscreen" hidden>
     <div class="card">
       <div class="title sm">My players</div>
-      <p class="how">Create up to 11 players on this device. Each takes a place in a team’s squad.</p>
+      <p class="how">Put yourself and your friends into any team.</p>
       <div class="myp-list" id="mypList"></div>
       <div class="row"><button class="btn" id="mypAdd" type="button">Add a player</button><button class="btn ghost" id="mypListBack" type="button">Back</button></div>
     </div>
@@ -1176,6 +1176,7 @@
 
   <div id="toss" class="screen" hidden>
     <div class="card">
+      <div class="tside" id="tossA"></div><div class="tside" id="tossB"></div>
       <div class="title sm" id="tossTitle">THE <span>TOSS</span></div>
       <div class="tag" id="tossText"></div>
       <div class="condline"><span id="tossCond"></span> <i id="tossNote"></i></div>
@@ -1190,7 +1191,7 @@
   <div id="chalIn" class="screen fscreen" hidden>
     <div class="card">
       <div class="title sm" id="chalInTitle">YOU'RE <span>CHALLENGED</span></div>
-      <div class="tag" id="chalInText"></div>
+      <div class="cvs" id="chalInVs"></div><div class="tag" id="chalInText"></div>
       <label class="chal-name"><span class="lbl2">Your name</span><input id="chalInName" class="myp-input" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Your name"></label>
       <div id="chalInLevel" hidden><div class="lbl2">Level for both of you</div><div class="opts" id="chalInDiff"></div></div>
       <p class="how" id="chalInNote"></p>
@@ -1285,7 +1286,7 @@
       <canvas id="fieldPreview" width="180" height="180" role="img" aria-label="Selected field positions"></canvas></div>
     <div class="row">
       <button class="btn" id="pickGo" type="button">Bowl this over</button>
-      <button class="btn ghost" id="pickAuto" type="button">Computer bowls for me</button>
+      <button class="btn ghost" id="pickAuto" type="button">Computer bowls</button>
       <button class="btn ghost" id="pickPause" type="button">Scorecard</button>
     </div>
   </div>
@@ -1359,47 +1360,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-b5a3485"></script>
-<script src="franchise-teams.js?v=cricket-rush-b5a3485"></script>
-<script src="vendor/three.min.js?v=cricket-rush-b5a3485"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-b5a3485"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-b5a3485"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-b5a3485"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-b5a3485" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-b5a3485"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-b5a3485"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-b5a3485"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/config.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/motion.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-b5a3485"></script>
-<script src="commentary.js?v=cricket-rush-b5a3485"></script>
-<script src="identity-migration.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/groom.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/surface.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/profiles.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/fit.js?v=cricket-rush-b5a3485"></script>
-<script src="player-production/drive.js?v=cricket-rush-b5a3485"></script>
-<script src="render3d.js?v=cricket-rush-b5a3485"></script>
+<script src="tournament.js?v=cricket-rush-fa166df"></script>
+<script src="franchise-teams.js?v=cricket-rush-fa166df"></script>
+<script src="vendor/three.min.js?v=cricket-rush-fa166df"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-fa166df"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-fa166df"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-fa166df"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-fa166df" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-fa166df"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-fa166df"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-fa166df"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/config.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/motion.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-fa166df"></script>
+<script src="commentary.js?v=cricket-rush-fa166df"></script>
+<script src="identity-migration.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/groom.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/surface.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/profiles.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/fit.js?v=cricket-rush-fa166df"></script>
+<script src="player-production/drive.js?v=cricket-rush-fa166df"></script>
+<script src="render3d.js?v=cricket-rush-fa166df"></script>
 <script>
 (() => {
 'use strict';
@@ -3807,7 +3808,7 @@ function updateCrowdMix() {
     const g = crowdBus.gain, t = actx.currentTime;
     g.cancelScheduledValues(t); g.setTargetAtTime(crowdOn ? (commentarySpeaking ? .22 : .5) : 0,t,crowdOn && !commentarySpeaking ? .22 : .04);
   }
-  $('crowdToggle').textContent = 'Crowd sound: ' + (crowdOn ? 'on' : 'off');
+  $('crowdToggle').textContent = 'Crowd sound';
   $('crowdToggle').setAttribute('aria-pressed',String(crowdOn));
 }
 function setCrowdEnabled(on) {
@@ -3826,7 +3827,7 @@ function commentaryCall(event,data){commentary.setSuspended(paused||document.hid
 const commentaryButton=$('commentaryToggle');
 function showCommentarySetting(){
   $('commentaryVoices').hidden = !(commentary.enabled && commentary.supported);
-  commentaryButton.textContent=commentary.supported?'Commentary: '+(commentary.enabled?'on':'off'):'Commentary: not on this device';commentaryButton.disabled=!commentary.supported;commentaryButton.setAttribute('aria-pressed',String(commentary.enabled));}
+  commentaryButton.textContent=commentary.supported?'Commentary':'Commentary: not on this device';commentaryButton.disabled=!commentary.supported;commentaryButton.setAttribute('aria-pressed',String(commentary.enabled));}
 showCommentarySetting();
 commentaryButton.addEventListener('click',()=>{commentary.unlock();commentary.setEnabled(!commentary.enabled);try{localStorage.setItem('cricket-rush-commentary-preview',commentary.enabled?'on':'off');}catch(e){}showCommentarySetting();});
 const voiceStatus=$('commentaryVoiceStatus');
@@ -3894,17 +3895,16 @@ const MYP_BOWL = [{ v: '', html: "Doesn't bowl" }, { v: 'F', html: 'Fast' }, { v
 let mypForm = null, mypEdit = -1, mypFrom = 'menu';
 const mypOrig = (t, k) => (t.mypOrig && t.mypOrig[k]) || t.players[k];   // the side's own player in that place
 const mypTakenBy = (team, slot) => MYPS.findIndex((m, i) => i !== mypEdit && m.team === team && m.slot === slot);
-const mypDesc = m => { const t = TEAMS.find(t => t.id === m.team), r = mypRatings(m);
-  return t.name + ' · in place of ' + m.replaced + ' · bat ' + r.bat + (m.type ? ' · ' + BOWL_TYPES[m.type].name.toLowerCase() + ' ' + r.bowl : ''); };
 const mypThumb = m => !m.photo && portraitPresets[m.portraitId]?.thumb ? '<img class="myp-photo" alt="" src="' + esc(portraitPresets[m.portraitId].thumb) + '">' : m.photo ? '<img class="myp-photo" alt="" src="' + m.photo + '">' : '<span class="myp-face" aria-hidden="true" style="background-position:' + (m.face * 100 / (MYP_FACES - 1)) + '% 0;filter:url(#tone' + m.tone + ')"></span>';
 function showMyp() {
   $('mypStatus').textContent = MYPS.length ? (MYPS.length === 1 ? MYPS[0].name + ' plays for ' + TEAMS.find(t => t.id === MYPS[0].team).name + '.' : MYPS.length + ' of your players are in teams.') + ' Only on this device.'
     : 'Make your own players and put them in any team.';
 }
 function renderMypList() {
-  $('mypList').innerHTML = MYPS.length ? MYPS.map((m, i) => '<div class="myp-row">' + mypThumb(m) + '<div><div class="nm">' + esc(m.name) + ' <span class="d">#' + m.num + '</span></div><div class="d">' + esc(mypDesc(m)) +
-    '</div></div><div class="acts"><button class="btn ghost" type="button" data-edit="' + i + '">Edit</button><button class="btn ghost" type="button" data-remove="' + i + '">Remove</button></div></div>').join('')
-    : '<div class="myp-empty">No players yet. Add one and choose the team he plays for.</div>';
+  const shape = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="8" r="4.300"/><path d="M3.500 21c.4-5 3.800-7.500 8.500-7.500s8.100 2.500 8.500 7.500z"/></svg>';
+  $('mypList').innerHTML = MYPS.map((m, i) => '<div class="myp-row">' + mypThumb(m) + '<div><div class="nm">' + esc(m.name) + ' <span class="d">#' + m.num + '</span></div><div class="d">' + esc(TEAMS.find(t => t.id === m.team).name) + '<br>Bat ' + mypRatings(m).bat + (m.type ? ' · Bowl ' + mypRatings(m).bowl : '') +
+    '</div></div><div class="acts"><button class="btn ghost" type="button" data-edit="' + i + '">Edit</button></div></div>').join('') +
+    (MYPS.length < MYP_LIMIT ? '<button type="button" class="myp-row myp-new" data-new="1"><i>+</i><b>Add a player</b></button>' : '') + ('<div class="myp-row myp-gap" aria-hidden="true">' + shape + '</div>').repeat(Math.max(0, 7 - MYPS.length));
   $('mypAdd').disabled = MYPS.length >= MYP_LIMIT;
   $('mypAdd').textContent = MYPS.length >= MYP_LIMIT ? 'All 11 places used' : 'Add a player';
 }
@@ -4250,7 +4250,7 @@ $('goMyp').addEventListener('click', () => openMypList('settings'));
 $('mypListBack').addEventListener('click', () => { if (mypFrom === 'settings') { showMyp(); showScreen('settings'); } else showScreen('menu'); });
 $('mypAdd').addEventListener('click', () => openMyp(-1));
 $('mypList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.edit) openMyp(+b.dataset.edit); else if (b.dataset.remove) mypRemove(+b.dataset.remove); });
+  if (b.dataset.new) openMyp(-1); else if (b.dataset.edit) openMyp(+b.dataset.edit); });
 $('mypBack').addEventListener('click', () => mypForm?.journey ? (journey ? showJourney() : showScreen('menu')) : openMypList());
 $('mypUseList').addEventListener('click', e => { const b = e.target.closest('button'), m = b && MYPS[b.dataset.i]; if (!m) return;   // his name, face, photo, hand, bowling and number
   mypForm = { journey: true, team: 'ind', slot: 0, bat: 75, name: m.name, left: m.left, type: m.type || 'M', num: m.num, face: m.face, tone: m.tone, ...(m.portraitId ? { portraitId: m.portraitId } : {}), ...(m.photo ? { photo: m.photo, photo3d: m.photo3d, lm: m.lm, hair: m.hair, shape: m.shape } : {}) };
@@ -6781,7 +6781,7 @@ function endMatch() {
   sideBoard('endVs', [a, b], winner);
   $('endStats').innerHTML = [
     [top ? top.r + ' (' + top.b + ')' : '-', 'Top score · ' + (top ? surname(top.n) : '')],
-    [bestB ? bestB.w + '–' + bestB.r : '-', 'Best bowling · ' + (bestB ? surname(bestB.n) : '')]]
+    [bestB ? bestB.w + '–' + bestB.r : '-', 'Best bowling' + (bestB ? ' · ' + surname(bestB.n) : '')]]
     .map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
   renderTabs('endTabs', 'endCard', 1);
   $('chalNote').hidden = true; $('chalBtns').hidden = true;
@@ -6927,6 +6927,8 @@ async function chalCopy() {
 $('chalSend').addEventListener('click', chalShare);
 $('chalCopy').addEventListener('click', chalCopy);
 // --- opening a link: a challenge to accept, or a result to see
+const chalVs = (A, B, a = '', b = '') => { const side = (T, say) => '<div>' + (T ? crest(T.name, T.col, T.dark || '#1b2350', T.league == null && T.id && TEAMS.includes(T) ? T.short : '') : '<span class="chq">?</span>') + '<b>' + esc(T ? T.name : 'Your friend') + '</b>' + (say ? '<strong>' + esc(say) + '</strong>' : '') + '</div>';
+  $('chalInVs').innerHTML = side(A, a) + '<span><i>V</i></span>' + side(B, b); };
 async function chalFromHash() {
   const m = /^#([crk])=([jz][A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
   history.replaceState(history.state, '', location.pathname + location.search);   // (a reload doesn't open it again)
@@ -6939,7 +6941,7 @@ async function chalFromHash() {
   $('chalInText').innerHTML = '<b>' + esc(d.n) + '</b> made <b>' + i.runs + '/' + i.wkts + '</b> for ' + esc(A.name) + ' in ' + ovWords(i.balls) + '. Bat as <b>' + esc(B.name) +
     '</b> and chase <b>' + (i.runs + 1) + '</b> off ' + i.maxBalls + ' balls.';
   $('chalInNote').textContent = (DIFFS[d.df] || DIFFS[1]).name + ' · ' + condText(d.cd || COND0) + ' · no-balls ' + ['off', 'on', 'with free hit'][d.nb || 0] + '. The computer bowls ' + A.name + '\'s overs.';
-  ccMode = null; $('chalInLevel').hidden = true; $('chalInTitle').innerHTML = 'YOU\'RE <span>CHALLENGED</span>'; $('chalAccept').textContent = 'Accept the challenge'; $('chalInCard').hidden = false; $('chalInName').parentElement.hidden = false;
+  chalVs(A, B, i.runs + '/' + i.wkts, i.runs + 1 + ' to win'); ccMode = null; $('chalInLevel').hidden = true; $('chalInTitle').innerHTML = 'YOU\'RE <span>CHALLENGED</span>'; $('chalAccept').textContent = 'Accept the challenge'; $('chalInCard').hidden = false; $('chalInName').parentElement.hidden = false;
   $('chalInName').value = chalMyName();
   setScorecard('chalInCard', i);
   showScreen('chalIn');
@@ -7002,9 +7004,9 @@ function ccAgain(d) { ask('You have played this one', 'Send it to ' + chalClean(
 function ccOpen(d) {   // no d: send my club; d without an innings: bat first against it; with one: chase it
   if (!d && !club) return showClub(); ccNow = d || null; ccMode = !d ? 'send' : d.i ? 'chase' : 'bat'; chalIncoming = null; $('chalInCard').hidden = ccMode !== 'chase'; $('chalInName').parentElement.hidden = ccMode === 'chase'; $('chalInName').value = chalMyName();
   $('chalInTitle').innerHTML = !d ? 'CHALLENGE <span>A FRIEND</span>' : d.i ? 'YOUR <span>TURN</span>' : 'YOU\'RE <span>CHALLENGED</span>'; const [A, B] = d ? ccBoth(d) : [ccTeam(ccPack(), 'x', true)], note = '5 overs each.', level = d ? 'Level: ' + ccLevel(d).name + ', the same for both of you. ' : ''; $('chalInLevel').hidden = !!d; if (!d) { ccDiff = DIFFS[setup.diff] ? setup.diff : 1; const show = () => optButtons('chalInDiff', DIFFS.map(x => ({ html: x.name })), (it, k) => k === ccDiff, (it, k) => { ccDiff = k; show(); }); show(); }
-  if (!d) { $('chalInText').innerHTML = ccLine(A) + ' against your friend\'s club.'; $('chalInNote').textContent = '1. Send your club. 2. Your friend bats against your bowlers. 3. You get a link back and chase their score. ' + note; $('chalAccept').textContent = 'Send my club'; }
-  else if (d.i) { const i = innUnpack(d.i, B, A, false, null); $('chalInText').innerHTML = '<b>' + esc(chalClean(d.m)) + '</b> made <b>' + i.runs + '/' + i.wkts + '</b> for ' + ccLine(B) + '. Chase <b>' + (i.runs + 1) + '</b> with ' + ccLine(A) + '.'; $('chalInNote').textContent = level + condText(d.cd || COND0) + '. Your team is as it was when you sent the challenge.'; setScorecard('chalInCard', i); $('chalAccept').textContent = 'Play'; }
-  else { $('chalInText').innerHTML = '<b>' + esc(chalClean(d.n)) + '</b> challenges you with ' + ccLine(A) + '. ' + (club ? 'You bat first with ' + ccLine(ccTeam(ccPack(), 'x', true)) + '.' : 'Start your own club to play. It\'s free.'); $('chalInNote').textContent = level + (club ? 'Then ' + chalClean(d.n) + ' chases your score. ' : 'You get eleven players and three mystery cards. The challenge waits in My Club. ') + note; $('chalAccept').textContent = club ? 'Play' : 'Start my club'; $('chalInName').parentElement.hidden = !club; }
+  if (!d) { chalVs(A, null, teamRating(A).overall); $('chalInText').innerHTML = ''; $('chalInNote').textContent = 'Your friend bats first and sends a link back. Then you chase. ' + note; $('chalAccept').textContent = 'Send my club'; }
+  else if (d.i) { const i = innUnpack(d.i, B, A, false, null); chalVs(B, A, i.runs + '/' + i.wkts, i.runs + 1 + ' to win'); $('chalInText').innerHTML = '<b>' + esc(chalClean(d.m)) + '</b> made <b>' + i.runs + '/' + i.wkts + '</b> for ' + ccLine(B) + '. Chase <b>' + (i.runs + 1) + '</b> with ' + ccLine(A) + '.'; $('chalInNote').textContent = level + condText(d.cd || COND0) + '. Your team is as it was when you sent the challenge.'; setScorecard('chalInCard', i); $('chalAccept').textContent = 'Play'; }
+  else { chalVs(A, club ? ccTeam(ccPack(), 'x', true) : null); $('chalInText').innerHTML = '<b>' + esc(chalClean(d.n)) + '</b> challenges you with ' + ccLine(A) + '. ' + (club ? 'You bat first with ' + ccLine(ccTeam(ccPack(), 'x', true)) + '.' : 'Start your own club to play. It\'s free.'); $('chalInNote').textContent = level + (club ? 'Then ' + chalClean(d.n) + ' chases your score. ' : 'You get eleven players and three mystery cards. The challenge waits in My Club. ') + note; $('chalAccept').textContent = club ? 'Play' : 'Start my club'; $('chalInName').parentElement.hidden = !club; }
   showScreen('chalIn');
 }
 async function ccGo() {
@@ -7638,7 +7640,7 @@ function renderSetup() {
   $('formatRow').hidden=chalSetup; $('chalNameRow').hidden=!chalSetup; if(chalSetup&&!$('chalName').value)$('chalName').value=chalMyName();
   for(const [id,key,other,title] of [['cardA','a','b','Your team'],['cardB','b','a','Opponent']]){
     const t=TEAMS[setup[key]],r=teamRating(t),card=$(id);card.style.setProperty('--kit',t.col);
-    card.innerHTML=kitSVG(t)+'<span><span class="nm">'+esc(t.name)+'</span><span class="rt" style="display:block"><b>'+r.overall+'</b><span class="sub">bat '+r.bat+' · bowl '+r.bowl+'</span></span></span><span class="chev">▾</span>';
+    card.innerHTML=crest(t.name,t.col,t.dark||'#1b2350',t.league==='ipl'?'':t.short)+'<span><span class="nm">'+esc(t.name)+'</span><span class="rt" style="display:block"><b>'+r.overall+'</b><span class="sub">bat '+r.bat+' · bowl '+r.bowl+'</span></span></span><span class="chev">▾</span>';
     card.setAttribute('aria-label',title+': '+t.name);
     card.onclick=()=>openRoster(title,pool.map(({t,id})=>({value:id,name:t.name,team:t,detail:'OVR '+teamRating(t).overall})),setup[key],next=>{
       if(next===setup[other])setup[other]=setup[key];
@@ -7675,7 +7677,7 @@ const VIBE = { six: [35, 50, 35, 50, 70], four: [45], perfect: [18], wicket: [70
 const canVibe = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 let vibeOn = true;
 try { vibeOn = localStorage.getItem('cricket-rush-vibrate') !== 'off'; } catch(e) {}
-function renderVibe() { const b = $('vibeToggle'); b.hidden = !canVibe; b.textContent = 'Vibration: ' + (vibeOn ? 'on' : 'off'); b.setAttribute('aria-pressed', String(vibeOn)); }
+function renderVibe() { const b = $('vibeToggle'); b.hidden = !canVibe; b.textContent = 'Vibration'; b.setAttribute('aria-pressed', String(vibeOn)); }
 function buzz(kind) {
   if (!canVibe || !vibeOn || quiet || ff || (M && M.autoplay) || RP || !VIBE[kind]) return;
   try { navigator.vibrate(VIBE[kind]); } catch(e) {}
@@ -8543,7 +8545,7 @@ function showEvent(say) {
   $('evNote').textContent = (club ? club.name + ' play. ' : TEAMS[setup.a].name + ' play. ') + (free ? 'Tokens for ' + plural(free, 'more match').replace('matchs', 'matches') + ' today.' : 'You have today\'s tokens. Play on for fun, or come back tomorrow.'); $('evPlay').textContent = saved ? saved === E.id ? 'Carry on' : 'Finish ' + EVENTS[saved].name : 'Play';
   $('evMsg').textContent = say || (evBack ? 'Last week\'s tokens became ' + plural(evBack, 'coin') + '.' : ''); evBack = 0; $('evMsg').hidden = !$('evMsg').textContent;
   $('evShop').innerHTML = evShop(E).map(it => shopTile(it, ev.tokens, ev.bought, 'tokens')).join('') + (xp.cards ? '<button type="button" class="ctilep openc">' + FOIL + '<b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
-  $('evNext').textContent = 'Ends in ' + plural(E.left, 'day') + '. Every ' + EV_BACK + ' tokens left over become a coin, and everything here comes back another time. Next: ' + E.next + '.';
+  $('evNext').textContent = 'Ends in ' + plural(E.left, 'day') + ' · ' + EV_BACK + ' spare tokens = 1 coin · Next: ' + E.next;
   if ($('event').hidden) showScreen('event');
 }
 function showStore(say) {
@@ -8653,7 +8655,7 @@ function startToss() {
   nextCond = null;   // the setup's pick is for this match; the next one in a series or tournament gets its own
   $('tossText').textContent = (sr ? seriesState(sr).text + '. ' : '') +
     M.teams[0].name + ' v ' + M.teams[1].name + ', ' + M.overs + ' overs a side. Call it:';
-  $('tossCond').textContent = condText(M.cond); $('tossNote').textContent = condNotes(M.cond);
+  [['tossA', 0], ['tossB', 1]].forEach(([id, k]) => { const T = M.teams[k]; $(id).innerHTML = crest(T.name, T.col, T.dark || '#1b2350', T.league == null && TEAMS.includes(T) ? T.short : '') + '<b>' + esc(T.name) + '</b>'; }); $('tossCond').textContent = condText(M.cond); $('tossNote').textContent = condNotes(M.cond);
   $('tossTitle').innerHTML = sr ? 'MATCH <span>' + (sr.games.length + 1) + ' OF ' + sr.n + '</span>' : 'THE <span>TOSS</span>';
   tossButtons([['Heads', () => callToss('heads')], ['Tails', () => callToss('tails')]]);
   ball = null; RP = null; MIR = 1; resetCoin(); showScreen('toss');
@@ -11674,13 +11676,13 @@ function replayCam() {
 }
 function setGuide(on) {
   timingGuide = on; try { localStorage.setItem(GUIDE_KEY, on ? 'on' : 'off'); } catch (e) {}
-  $('guideToggle').textContent = 'Timing guide: ' + (on ? 'on' : 'off');
+  $('guideToggle').textContent = 'Timing guide';
   $('guideToggle').setAttribute('aria-pressed', String(on));
 }
 setGuide(timingGuide); $('guideToggle').addEventListener('click', () => setGuide(!timingGuide));
 function setReplays(on) {
   replaysOn = on; try { localStorage.setItem(REPLAY_KEY, on ? 'on' : 'off'); } catch (e) {}
-  $('replayToggle').textContent = 'Replays: ' + (on ? 'on' : 'off');
+  $('replayToggle').textContent = 'Replays';
   $('replayToggle').setAttribute('aria-pressed', String(on));
 }
 const replayTools = $('replayTools');
