@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, interactive-widget=overlays-content">
+<meta name="theme-color" content="#070d16"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="brand/stumpflare-mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/stumpflare-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stumpflare">
+<title>Stumpflare</title>
+</head>
+<body style="margin:0;background:#070d16">
+<script>
+/* The game on phones and tablets: always landscape (owner, 1 January 2027: "FIFA Mobile just opens in landscape and the user turns the phone"). A web page can't turn
+   the screen, so this page only holds the game (index.html) in a frame and turns the frame a quarter while the screen is upright. index.html sends touch screens here. */
+(function () {
+  window.CR_SHELL = true;
+  var d = document, root = d.documentElement, body = d.body, f = d.createElement('iframe'), box = d.createElement('div'), ask = d.createElement('form'), target = null;
+  root.style.cssText = body.style.cssText = 'margin:0;height:100%;overflow:hidden;background:#070d16;overscroll-behavior:none;touch-action:none';
+  f.title = 'Stumpflare'; f.allow = 'autoplay; fullscreen; screen-wake-lock; web-share; clipboard-read; clipboard-write'; f.allowFullscreen = true;
+  f.src = 'index.html?in=1' + (location.search ? '&' + location.search.slice(1) : '') + location.hash;
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  box.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  var upright = function () { var o = screen.orientation && screen.orientation.type; return o && innerWidth !== innerHeight ? /^portrait/.test(o) : innerHeight > innerWidth; };
+  var fit = window.CR_FIT = function () {
+    if (target) return;   // (the keyboard is up)
+    var w = innerWidth, h = innerHeight, t = upright(), a = t ? h : w, b = t ? w : h, c = getComputedStyle(box), p = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft];
+    window.CR_TURNED = t; f.style.cssText = 'position:fixed;left:0;top:0;border:0;display:block;transform-origin:0 0;width:' + a + 'px;height:' + b + 'px;transform:' + (t ? 'translateX(' + w + 'px) rotate(90deg)' : 'none');
+    if (t) p = [p[1], p[2], p[3], p[0]];   // the notch is on the game's left now
+    try { ['--sat', '--sar', '--sab', '--sal'].forEach(function (k, i) { f.contentDocument.documentElement.style.setProperty(k, p[i]); }); } catch (e) {}
+  };
+  // Typing while the screen is upright: the keyboard is upright too, so the words are typed in an upright box and copied across.
+  ask.style.cssText = 'position:fixed;z-index:2;left:0;right:0;top:0;display:none;gap:10px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 18px;background:#0c1624;box-shadow:0 10px 40px #000;font:500 16px system-ui,sans-serif;color:#fff';
+  ask.innerHTML = '<input style="flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #ffffff40;border-radius:8px;background:#070d16;color:#fff;font:500 18px system-ui,sans-serif" autocomplete="off"><button style="height:48px;padding:0 20px;border:0;border-radius:8px;background:#f0b942;color:#161005;font:600 16px system-ui,sans-serif">Done</button>';
+  var inp = ask.firstChild, send = function () { if (!target) return; target.value = inp.value; target.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true })); };
+  var done = function () { if (!target) return; send(); var x = target; target = null; x.dispatchEvent(new f.contentWindow.Event('change', { bubbles: true })); ask.style.display = 'none'; inp.blur(); setTimeout(fit, 350); };
+  window.CR_TYPE = function (el) { if (!window.CR_TURNED || target === el) return false; target = el; inp.value = el.value; inp.maxLength = el.maxLength > 0 ? el.maxLength : 200; inp.inputMode = el.type === 'number' ? 'numeric' : el.inputMode || 'text'; inp.placeholder = el.placeholder || el.getAttribute('aria-label') || ''; ask.style.display = 'flex'; inp.focus(); inp.select(); return true; };
+  inp.addEventListener('input', send); inp.addEventListener('blur', function () { setTimeout(done, 120); }); ask.addEventListener('submit', function (e) { e.preventDefault(); done(); });
+  f.addEventListener('load', fit); addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 60); setTimeout(fit, 400); });
+  addEventListener('hashchange', function () { if (!location.hash) return; try { f.contentWindow.location.hash = location.hash; } catch (e) {} history.replaceState(history.state, '', location.pathname + location.search); });
+  d.addEventListener('stumpflare-background', function () { try { f.contentDocument.dispatchEvent(new f.contentWindow.Event('stumpflare-background')); } catch (e) {} });
+  body.append(box, f, ask); fit();
+})();
+</script>
+</body>
+</html>

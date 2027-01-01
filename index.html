@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, interactive-widget=overlays-content">
+<script>
+/* Phones and tablets play in play.html, which shows this page in a frame, always landscape. CR_TOP = that page. ?upright=1 (tests) stays here. */
+(function () {
+  try { if (parent !== self && parent.CR_SHELL) { window.CR_TOP = parent; return; } } catch (e) {}
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches && !/[?&](upright|in)=1/.test(location.search)) location.replace('play.html' + location.search + location.hash);
+})();
+</script>
 <meta name="theme-color" content="#0a1024">
 <meta name="description" content="Night cricket under the lights: bat, bowl and chase targets. Plays on phones, tablets and laptops.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -46,26 +53,26 @@
 
   /* ---------- HUD ---------- */
   .hud { position: absolute; pointer-events: none; }
-  #chase { top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px));
+  #chase { top: calc(12px + var(--sat)); left: calc(12px + var(--sal));
            background: var(--panel); border-left: 4px solid var(--amber); padding: 6px 12px 7px; max-width: calc(100% - 180px); }
   #chase .lbl { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
   #chase .big { font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1; }
   #chase .sub { font-size: 14px; color: var(--muted); }
 
-  #batline { left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(170px + env(safe-area-inset-bottom, 0px));
+  #batline { left: calc(12px + var(--sal)); bottom: calc(170px + var(--sab));
              background: var(--panel); padding: 3px 10px 4px; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums;
              white-space: nowrap; }
   #batline .on { font-weight: 700; }
   #batline .off { color: var(--muted); }
   #batline .bw { color: var(--amber); }
-  #scorebar { left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  #scorebar { left: calc(12px + var(--sal)); bottom: calc(132px + var(--sab));
               display: flex; align-items: stretch; font-variant-numeric: tabular-nums; }
   #scorebar > div { background: var(--panel); padding: 4px 10px; display: flex; align-items: center; }
   #scorebar .team { background: var(--teal); color: var(--night); font-weight: 700; letter-spacing: 0.08em; font-size: 15px; }
   #scorebar .runs { font-family: var(--display); font-weight: 900; font-size: 28px; gap: 2px; }
   #scorebar .overs { font-size: 16px; color: var(--muted); }
   #scorebar .need { font-size: 16px; font-weight: 600; }
-  #overchips { left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  #overchips { left: calc(12px + var(--sal)); bottom: calc(100px + var(--sab));
                display: flex; gap: 4px; }
   .chip { min-width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; font-weight: 700;
           font-size: 14px; background: rgba(243, 239, 228, 0.16); color: var(--chalk); padding: 0 6px; }
@@ -77,24 +84,24 @@
   .chip.cf { border: 1px dashed var(--amber); color: var(--amber); font-size: 11px; animation: fhpulse 0.8s ease-in-out infinite alternate; }
   .chip.cnb { border-color: #ff5a4f; color: #ff8a80; }
 
-  #mapwrap { top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); }
+  #mapwrap { top: calc(12px + var(--sat)); right: calc(12px + var(--sar)); }
   #minimap { width: 120px; height: 120px; display: block; }
   .tools { position: absolute; right: 0; top: 126px; display: flex; gap: 6px; }
   .tools button { pointer-events: auto; background: var(--panel); color: var(--chalk); border: 0; font: 600 13px var(--ui);
                   letter-spacing: 0.06em; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
 
-  #delivery { top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  #delivery { top: calc(14px + var(--sat)); left: 50%; transform: translateX(-50%);
               background: var(--panel); padding: 4px 14px; font-size: 16px; letter-spacing: 0.04em; opacity: 0;
               transition: opacity 0.25s; white-space: nowrap; }
   #delivery b { color: var(--amber); font-weight: 700; }
   #delivery.show { opacity: 1; }
-  #ffTag { top: calc(52px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); font-weight: 700;
+  #ffTag { top: calc(52px + var(--sat)); left: 50%; transform: translateX(-50%); font-weight: 700;
            letter-spacing: 0.14em; font-size: 13px; color: var(--amber); }
-  #nextTag { top: calc(52px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); font-weight: 700;
+  #nextTag { top: calc(52px + var(--sat)); left: 50%; transform: translateX(-50%); font-weight: 700;
              letter-spacing: 0.14em; font-size: 13px; color: #f3efe4; background: var(--panel); padding: 3px 10px;
              display: flex; gap: 8px; align-items: baseline; pointer-events: none; }
   /* a new player's three balls (firstStart()): one line at the top, everything else out of the way */
-  #firstTip { box-sizing: border-box; position: absolute; z-index: 6; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(470px, calc(100% - 24px));
+  #firstTip { box-sizing: border-box; position: absolute; z-index: 6; top: calc(14px + var(--sat)); left: 50%; transform: translateX(-50%); width: min(470px, calc(100% - 24px));
               display: flex; align-items: center; gap: 14px; padding: 13px 14px; background: #0d1a2bf2; border: 1px solid #b1cad63d; border-radius: 13px; box-shadow: 0 10px 30px #0006; }
   #firstTip[hidden] { display: none; }
   #firstTip p { flex: 1; margin: 0; font: 700 19px/1.25 var(--ui); color: var(--chalk); }
@@ -106,7 +113,7 @@
   #game.first3 #shotSel button:not([data-k="loft"]) { opacity: .4; } #game.first3 #shotSel button[data-k="loft"]:not(.on) { animation: firstPulse 1s ease-in-out infinite; }
   @keyframes firstPulse { 50% { box-shadow: 0 0 0 7px #ffb02e55; border-color: var(--amber); } }
   @media (prefers-reduced-motion: reduce) { #game.first3 #shotSel button { animation: none !important; } }
-  @media (max-height: 460px) { #firstTip { left: calc(12px + env(safe-area-inset-left, 0px)); transform: none; width: 34vw; padding: 9px 10px; gap: 9px; flex-wrap: wrap; } #firstTip p { font-size: 15px; } #firstTip .dots { grid-auto-flow: column; order: 2; } #firstTip p { flex: 1 1 100%; } #firstTip button { order: 3; margin-left: auto; min-height: 34px; } }
+  @media (max-height: 460px) { #firstTip { left: calc(12px + var(--sal)); transform: none; width: 34vw; padding: 9px 10px; gap: 9px; flex-wrap: wrap; } #firstTip p { font-size: 15px; } #firstTip .dots { grid-auto-flow: column; order: 2; } #firstTip p { flex: 1 1 100%; } #firstTip button { order: 3; margin-left: auto; min-height: 34px; } }
   #nextTag .skip { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
 
   #banner { left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0.9); text-align: center; opacity: 0;
@@ -131,13 +138,13 @@
   @keyframes flashbar { 50% { border-bottom-color: transparent; } }
   @keyframes glow { from { text-shadow: 0 4px 0 rgba(0,0,0,0.45), 0 0 0 rgba(255,196,60,0); }
                     to { text-shadow: 0 4px 0 rgba(0,0,0,0.45), 0 0 26px rgba(255,196,60,0.9); } }
-  #fhBadge { top: calc(52px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); font-family: var(--display);
+  #fhBadge { top: calc(52px + var(--sat)); left: 50%; transform: translateX(-50%); font-family: var(--display);
              font-weight: 900; letter-spacing: 0.12em; font-size: 15px; color: var(--night); background: var(--amber); padding: 3px 12px;
              pointer-events: none; animation: fhpulse 0.8s ease-in-out infinite alternate; }
   @keyframes fhpulse { from { box-shadow: 0 0 0 rgba(255,196,60,0); } to { box-shadow: 0 0 18px rgba(255,196,60,0.95); } }
   #nextTag.fh { color: var(--amber); }
 
-  #timing { left: 50%; bottom: calc(140px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  #timing { left: 50%; bottom: calc(140px + var(--sab)); transform: translateX(-50%);
             font-size: 18px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0;
             transition: opacity 0.2s; white-space: nowrap; text-align: center; }   /* centred over the bar, however short the word */
   #timing.show { opacity: 1; }
@@ -152,7 +159,7 @@
   #timing .tbar b.e { right: calc(100% + 6px); } #timing .tbar b.l { left: calc(100% + 6px); }
 
   /* bowling accuracy meter */
-  #meter { left: 50%; transform: translateX(-50%); bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  #meter { left: 50%; transform: translateX(-50%); bottom: calc(108px + var(--sab));
            width: min(52vw, 320px); height: 20px; border-radius: 10px; background: var(--night);
            border: 2px solid rgba(243, 239, 228, 0.55); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
   #meter .zone { position: absolute; top: 2px; bottom: 2px; background: var(--teal); border-radius: 8px; }
@@ -161,7 +168,7 @@
   #meter.locked .needle { background: var(--amber); }
 
   /* ---------- thumb controls ---------- */
-  .pad { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: min(30vw, 190px); height: 76px;
+  .pad { position: absolute; bottom: calc(14px + var(--sab)); width: min(30vw, 190px); height: 76px;
          border: 2px solid rgba(243, 239, 228, 0.5); border-radius: 18px; background: rgba(10, 16, 36, 0.55);
          color: var(--chalk); font: 900 30px var(--display); letter-spacing: 0.08em; cursor: pointer;
          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
@@ -169,9 +176,9 @@
   .pad small { font: 600 12px var(--ui); letter-spacing: 0.08em; color: var(--muted); }
   .pad:active, .pad.hit { background: rgba(243, 239, 228, 0.22); }
   .pad:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
-  #btnBowl { right: calc(14px + env(safe-area-inset-right, 0px)); border-color: var(--amber); }
+  #btnBowl { right: calc(14px + var(--sar)); border-color: var(--amber); }
   /* batting: choose the kind of shot before the ball arrives, then swipe anywhere for the direction */
-  .shotsel { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  .shotsel { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--sab));
              display: flex; gap: 8px; }
   .shotsel button { width: min(25vw, 132px); height: 60px; border-radius: 14px; border: 2px solid rgba(243, 239, 228, 0.4);
                     background: rgba(10, 16, 36, 0.62); color: var(--chalk); font: 900 23px var(--display); letter-spacing: 0.06em;
@@ -181,10 +188,10 @@
   .shotsel button.on { border-color: var(--teal); background: rgba(46, 211, 198, 0.3); }
   .shotsel button.on[data-k="defend"] { border-color: var(--chalk); background: rgba(243, 239, 228, 0.25); }
   .shotsel button.on[data-k="loft"] { border-color: var(--amber); background: rgba(255, 176, 46, 0.3); }
-  #swipeHint { left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); font-size: 15px;
+  #swipeHint { left: 50%; transform: translateX(-50%); bottom: calc(84px + var(--sab)); font-size: 15px;
                background: var(--panel); padding: 3px 12px; white-space: nowrap; color: var(--chalk); }
   /* touch: move the batter before the run-up, and step out; small, bottom right */
-  .batside { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  .batside { position: absolute; right: calc(12px + var(--sar)); bottom: calc(14px + var(--sab));
              display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 112px; }
   .batside button { height: 42px; border-radius: 11px; border: 2px solid rgba(243, 239, 228, 0.4); background: rgba(10, 16, 36, 0.62);
                     color: var(--chalk); font: 800 15px var(--ui); letter-spacing: 0.05em; cursor: pointer; padding: 0;
@@ -193,13 +200,13 @@
   .batside button.on { border-color: var(--amber); background: rgba(255, 176, 46, 0.3); }
   .batside button:disabled { opacity: 0.35; }
   @media (max-width: 720px) and (orientation: portrait) { #swipeHint { left: 12px; right: 124px; transform: none; white-space: normal; font-size: 13px; text-align: center; }
-    .batside { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: 100px; } .batside button { height: 38px; } }
-  .autopad { position: absolute; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    .batside { bottom: calc(84px + var(--sab)); width: 100px; } .batside button { height: 38px; } }
+  .autopad { position: absolute; right: calc(14px + var(--sar)); bottom: calc(14px + var(--sab));
              display: flex; gap: 8px; }
   .autopad button { height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid rgba(243, 239, 228, 0.4);
                     background: rgba(10, 16, 36, 0.7); color: var(--chalk); font: 700 16px var(--ui); letter-spacing: 0.06em; cursor: pointer; }
   .autopad button.on { border-color: var(--amber); background: rgba(255, 176, 46, 0.28); }
-  .vars { position: absolute; left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  .vars { position: absolute; left: calc(14px + var(--sal)); bottom: calc(14px + var(--sab));
           display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: min(46vw, 240px); }
   .var { height: 35px; border-radius: 10px; border: 1.5px solid rgba(243, 239, 228, 0.35); background: rgba(10, 16, 36, 0.6);
          color: var(--chalk); font: 700 15px var(--ui); letter-spacing: 0.04em; cursor: pointer; padding: 0 6px;
@@ -213,7 +220,7 @@
   /* ---------- screens ---------- */
   .screen { position: absolute; inset: 0; display: grid; place-items: center; overflow-y: auto;
             background: linear-gradient(180deg, rgba(10,16,36,0.6), rgba(10,16,36,0.94) 60%);
-            padding: 24px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px)); }
+            padding: 24px max(16px, var(--sal)) 24px max(16px, var(--sar)); }
   .setup-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
   /* Match setup shows the kit and ratings for each selected team. */
   .vsrow { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:end; }
@@ -275,7 +282,7 @@
   #end.retry #again { flex:1 1 100%; font-size:18px; padding:16px 20px; }
   #mypview { background:none; align-items:end; justify-items:center; pointer-events:none; }
   #mypview .mypview-bar { pointer-events:auto; display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:center; background:var(--panel);
-    padding:10px 14px; border-radius:12px; margin-bottom:env(safe-area-inset-bottom, 0px); }
+    padding:10px 14px; border-radius:12px; margin-bottom:var(--sab); }
   #mypview .nm { font:800 22px var(--display); text-transform:uppercase; letter-spacing:.02em; }
   .myp-note { font-weight:500; text-transform:none; letter-spacing:0; color:var(--muted); margin-left:6px; }
   .myp-photo-sec { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
@@ -476,7 +483,7 @@
     .sc th.how { display: none; }
   }
   /* TV touches: the info card, the replay badge, letterbox bars and a quick flash between live and replay */
-  #tvcard { left: 50%; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -10px); opacity: 0; display: flex;
+  #tvcard { left: 50%; top: calc(56px + var(--sat)); transform: translate(-50%, -10px); opacity: 0; display: flex;
             transition: opacity 0.25s, transform 0.25s; max-width: calc(100vw - 32px); pointer-events: none; }
   #tvcard.show { opacity: 1; transform: translate(-50%, 0); }
   #tvcard .bar { width: 7px; background: var(--c); flex: none; }
@@ -487,7 +494,7 @@
   /* the batter's card on a wicket, a fifty or a hundred (batCard). Redesigned 19 December 2026 (owner: the compact card "not good",
      "redesign it from scratch"): a TV scorecard. A tile in the team's colour holds the runs and balls, beside it the OUT / FIFTY
      tag, the name and how out; under both a stats bar (fours, sixes, strike rate: number over a small label). */
-  #batcard { left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+  #batcard { left: 50%; bottom: calc(150px + var(--sab)); transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
              display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "score main ph" "st st st";
              width: min(360px, calc(100vw - 32px)); background: linear-gradient(180deg, #14233d, #0b1527); border-radius: 14px; overflow: hidden;
              border-left: 5px solid var(--c, var(--amber)); box-shadow: 0 14px 34px #000a, inset 0 0 0 1px #ffffff14; transition: opacity 0.3s, transform 0.3s; }
@@ -514,19 +521,19 @@
   #batcard.gold { box-shadow: 0 0 0 1px #ffd36a77, 0 14px 36px #ffb02e44; }
   #batcard.gold .score { background: linear-gradient(160deg, #fff0b8, #f2b318); color: #2a1d00; }
   @media (min-aspect-ratio: 6/5) and (min-height: 461px) {
-    #batcard:not(.milestone) { left: calc(14px + env(safe-area-inset-left, 0px)); bottom: 68px; width: min(36vw, 360px); transform: translateY(14px); }
+    #batcard:not(.milestone) { left: calc(14px + var(--sal)); bottom: 68px; width: min(36vw, 360px); transform: translateY(14px); }
     #batcard.show:not(.milestone) { transform: none; }
   }
-  @media (max-width: 720px) and (orientation: portrait) { #batcard { bottom: calc(232px + env(safe-area-inset-bottom, 0px)); } }
+  @media (max-width: 720px) and (orientation: portrait) { #batcard { bottom: calc(232px + var(--sab)); } }
   @media (max-height: 460px) {
     /* bottom centre, between the move buttons (left) and the shot buttons (right); clear of the mini-map and pause buttons */
-    #batcard, #batcard.milestone { left: 50%; right: auto; top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px);
+    #batcard, #batcard.milestone { left: 50%; right: auto; top: auto; bottom: calc(8px + var(--sab)); transform: translate(-50%, 10px);
                width: min(270px, 38vw); border-radius: 10px; border-left-width: 4px; } #batcard.show, #batcard.milestone.show { transform: translate(-50%, 0); }
     #batcard .score { min-width: 56px; padding: 6px 8px; } #batcard .r { font-size: 27px; } #batcard .b { font-size: 8px; margin-top: 3px; }
     #batcard .main { gap: 3px; padding: 6px 10px; } #batcard .kick { font-size: 9px; padding: 3px 6px 2px; } #batcard .nm { font-size: 15px; } #batcard .how, #batcard .why { font-size: 11px; }
     #batcard .ph { width: 32px; height: 32px; margin-right: 8px; }
     #batcard .st span { padding: 3px 2px 4px; font-size: 7.5px; } #batcard .st b { font-size: 14px; margin-bottom: 0; } }
-  #replayTag { left: 50%; top: calc(12px + env(safe-area-inset-top, 0px) + 6vh); transform: translateX(-50%); background: var(--panel);
+  #replayTag { left: 50%; top: calc(12px + var(--sat) + 6vh); transform: translateX(-50%); background: var(--panel);
                font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: 0.12em; padding: 3px 12px; display: flex; align-items: center; gap: 8px; }
   #replayTag .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: blink 1s steps(2) infinite; }
   #replayTag .skip { font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
@@ -554,53 +561,53 @@
   .coin .face.t { transform: rotateX(180deg); }
   .coinshadow { width: 70px; height: 10px; margin-top: 8px; border-radius: 50%; background: rgba(0, 0, 0, 0.45); filter: blur(3px); }
   @media (max-height: 460px) { .tossarea { padding: 6px 0 0 4px; } .coin { width: 54px; height: 54px; } .coin .face { font-size: 8px; } .coin .face svg { width: 22px; height: 22px; } .coinshadow { width: 42px; height: 6px; margin: 4px 0 0 6px; } }
-  @media (max-width: 720px) and (orientation: portrait) { #tvcard { top: calc(118px + env(safe-area-inset-top, 0px)); left: 10px; transform: translate(0, -10px); max-width: calc(100vw - 96px); }
+  @media (max-width: 720px) and (orientation: portrait) { #tvcard { top: calc(118px + var(--sat)); left: 10px; transform: translate(0, -10px); max-width: calc(100vw - 96px); }
     #tvcard.show { transform: translate(0, 0); } #tvcard .t { font-size: 17px; } #tvcard .s, #tvcard .c { font-size: 12.5px; } #tvcard .body { padding: 4px 10px 5px; } }
 
   /* short screens (a phone held sideways): smaller scoreboard and map, shot buttons in a column on the right,
      the move / step-out buttons in a small row at the bottom, hint at the top */
   @media (max-height: 460px) {
-    #chase { top: calc(6px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); padding: 3px 8px 4px; border-left-width: 3px; }
+    #chase { top: calc(6px + var(--sat)); left: calc(8px + var(--sal)); padding: 3px 8px 4px; border-left-width: 3px; }
     #chase .lbl { font-size: 9px; } #chase .big { font-size: 19px; } #chase .sub { font-size: 10px; }
-    #mapwrap { top: calc(6px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
+    #mapwrap { top: calc(6px + var(--sat)); right: calc(8px + var(--sar)); }
     #minimap { width: 62px; height: 62px; }
     .tools { top: 0; right: 68px; gap: 4px; }
     .tools button { font-size: 10px; padding: 4px 6px; }
-    #batline { left: calc(8px + env(safe-area-inset-left, 0px)); bottom: calc(60px + env(safe-area-inset-bottom, 0px)); font-size: 11px; padding: 1px 6px 2px; }
-    #scorebar { left: calc(8px + env(safe-area-inset-left, 0px)); bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+    #batline { left: calc(8px + var(--sal)); bottom: calc(60px + var(--sab)); font-size: 11px; padding: 1px 6px 2px; }
+    #scorebar { left: calc(8px + var(--sal)); bottom: calc(30px + var(--sab)); }
     #scorebar > div { padding: 1px 6px; }
     #scorebar .team { font-size: 11px; } #scorebar .runs { font-size: 18px; } #scorebar .overs, #scorebar .need { font-size: 11px; }
-    #overchips { left: calc(8px + env(safe-area-inset-left, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 3px; }
+    #overchips { left: calc(8px + var(--sal)); bottom: calc(6px + var(--sab)); gap: 3px; }
     .chip { min-width: 19px; height: 19px; font-size: 11px; padding: 0 4px; }
-    .shotsel { left: auto; transform: none; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    .shotsel { left: auto; transform: none; right: calc(8px + var(--sar)); bottom: calc(6px + var(--sab));
                flex-direction: column; gap: 5px; }
     .shotsel button { width: 92px; height: 34px; font-size: 16px; border-radius: 10px; }
-    .batside { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    .batside { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(6px + var(--sab));
                grid-template-columns: 40px 40px 92px; width: auto; gap: 5px; }
     .batside button { height: 32px; font-size: 12px; border-radius: 9px; }
     .batside button.wide { grid-column: auto; }
-    #swipeHint { top: calc(34px + env(safe-area-inset-top, 0px)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
+    #swipeHint { top: calc(34px + var(--sat)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
                  white-space: nowrap; font-size: 11px; padding: 2px 8px; max-width: calc(100vw - 260px); overflow: hidden; text-overflow: ellipsis; }
-    #delivery { top: calc(6px + env(safe-area-inset-top, 0px)); font-size: 12px; padding: 2px 8px; }
-    #ffTag, #nextTag { top: calc(30px + env(safe-area-inset-top, 0px)); font-size: 10px; }
-    #nextTag { top: calc(58px + env(safe-area-inset-top, 0px)); padding: 2px 8px; }
-    #timing { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); font-size: 13px; }
+    #delivery { top: calc(6px + var(--sat)); font-size: 12px; padding: 2px 8px; }
+    #ffTag, #nextTag { top: calc(30px + var(--sat)); font-size: 10px; }
+    #nextTag { top: calc(58px + var(--sat)); padding: 2px 8px; }
+    #timing { bottom: calc(46px + var(--sab)); font-size: 13px; }
     #banner { top: 42%; }
-    #tvcard { top: calc(54px + env(safe-area-inset-top, 0px)); } #tvcard .t { font-size: 15px; } #tvcard .s, #tvcard .c { font-size: 11px; } #tvcard .body { padding: 2px 9px 3px; }
+    #tvcard { top: calc(54px + var(--sat)); } #tvcard .t { font-size: 15px; } #tvcard .s, #tvcard .c { font-size: 11px; } #tvcard .body { padding: 2px 9px 3px; }
     #replayTag { font-size: 14px; padding: 2px 8px; }
     #banner .head { font-size: clamp(34px, 10vh, 60px); }
     #banner.small .head { font-size: clamp(24px, 8vh, 40px); }
     #banner .line { font-size: 12px; padding: 2px 8px; margin-top: 3px; }
-    .autopad { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 5px; }
+    .autopad { right: calc(8px + var(--sar)); bottom: calc(6px + var(--sab)); gap: 5px; }
     .autopad button { height: 32px; font-size: 12px; padding: 0 9px; border-radius: 9px; }
-    .pad { width: 120px; height: 46px; font-size: 18px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); border-radius: 12px; }
-    .vars { width: min(40vw, 200px); gap: 4px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+    .pad { width: 120px; height: 46px; font-size: 18px; bottom: calc(6px + var(--sab)); border-radius: 12px; }
+    .vars { width: min(40vw, 200px); gap: 4px; bottom: calc(6px + var(--sab)); }
     .var { height: 27px; font-size: 12px; }
-    #meter { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+    #meter { bottom: calc(44px + var(--sab)); }
   }
   /* ---------- slim HUD: one TV-style score strip top left, small icon tools and map top right, a lower-third card ---------- */
   #chase { display: none; }
-  #tvbar { top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px));
+  #tvbar { top: calc(10px + var(--sat)); left: calc(10px + var(--sal));
            display: flex; flex-direction: column; gap: 0; max-width: calc(100% - 140px); }
   #tvbar #scorebar, #tvbar #batline, #tvbar #overchips { position: static; left: auto; bottom: auto; }
   #tvbar #scorebar > div { padding: 2px 8px; }
@@ -622,12 +629,12 @@
     #tvbar #overchips { padding: 5px 11px 7px; gap: 4px; }
     #tvbar .chip { min-width: 22px; height: 22px; font-size: 12px; border-radius: 11px; }
   }
-  #mapwrap { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+  #mapwrap { top: calc(10px + var(--sat)); right: calc(10px + var(--sar)); }
   #minimap { width: 76px; height: 76px; opacity: 0.85; margin-left: auto; }
   .tools { position: static; display: flex; gap: 4px; justify-content: flex-end; margin-bottom: 4px; }
   .tools button { width: 30px; height: 30px; padding: 0; font-size: 13px; letter-spacing: 0; border-radius: 8px; display: grid; place-items: center; }
   #mapwrap { display: flex; flex-direction: column; align-items: flex-end; }
-  #tvcard { top: auto; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  #tvcard { top: auto; left: calc(10px + var(--sal)); bottom: calc(96px + var(--sab));
             transform: translate(-10px, 0); max-width: min(420px, calc(100% - 20px)); }
   #tvcard.show { transform: translate(0, 0); }
   #tvcard .t { font-size: 18px; } #tvcard .s { font-size: 12px; } #tvcard .body { padding: 3px 10px 4px; }
@@ -635,36 +642,36 @@
   #banner.small .head { font-size: clamp(28px, 5vw, 48px); }
   .shotsel button { width: min(22vw, 108px); height: 46px; font-size: 19px; border-radius: 12px; background: rgba(10, 16, 36, 0.45); border-width: 1.5px; }
   .batside { width: 96px; } .batside button { height: 34px; font-size: 13px; border-radius: 9px; background: rgba(10, 16, 36, 0.45); border-width: 1.5px; }
-  #swipeHint { top: calc(86px + env(safe-area-inset-top, 0px)); bottom: auto; font-size: 13px; }   /* up top: at the bottom it sat over the umpire's head */
+  #swipeHint { top: calc(86px + var(--sat)); bottom: auto; font-size: 13px; }   /* up top: at the bottom it sat over the umpire's head */
   .autopad button { height: 38px; font-size: 13px; padding: 0 11px; background: rgba(10, 16, 36, 0.5); }
   @media (max-width: 720px) and (orientation: portrait) {
     #tvbar { max-width: calc(100% - 110px); }
-    #delivery { top: auto; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); font-size: 13px; padding: 2px 10px; }
-    #timing { bottom: auto; top: calc(128px + env(safe-area-inset-top, 0px)); font-size: 16px; }   /* up under the score, clear of the OUT banner and the buttons */
+    #delivery { top: auto; bottom: calc(118px + var(--sab)); font-size: 13px; padding: 2px 10px; }
+    #timing { bottom: auto; top: calc(128px + var(--sat)); font-size: 16px; }   /* up under the score, clear of the OUT banner and the buttons */
     #game:has(> #tvcard.show) #timing { opacity: 0; }   /* the new-over card sits in the same place */
-    #nextTag { top: calc(166px + env(safe-area-inset-top, 0px)); }
-    #tvcard { bottom: auto; top: calc(96px + env(safe-area-inset-top, 0px)); max-width: calc(100% - 122px); }   /* clear of the buttons on the right */
+    #nextTag { top: calc(166px + var(--sat)); }
+    #tvcard { bottom: auto; top: calc(96px + var(--sat)); max-width: calc(100% - 122px); }   /* clear of the buttons on the right */
     #tvcard .s { white-space: pre-line; line-height: 1.2; }
     #game:has(> #tvcard.show) #nextTag { opacity: 0; }   /* the taller card would cover it: it comes back as the card goes */
     .shotsel { gap: 6px; } .shotsel button { width: 28vw; height: 44px; }
-    .batside { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
-    #swipeHint { top: auto; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); right: 112px; font-size: 12px; }
+    .batside { bottom: calc(66px + var(--sab)); }
+    #swipeHint { top: auto; bottom: calc(66px + var(--sab)); right: 112px; font-size: 12px; }
   }
   @media (max-height: 460px) {
-    #tvbar { top: calc(5px + env(safe-area-inset-top, 0px)); left: calc(6px + env(safe-area-inset-left, 0px)); max-width: 46vw; }
+    #tvbar { top: calc(5px + var(--sat)); left: calc(6px + var(--sal)); max-width: 46vw; }
     #tvbar #scorebar > div { padding: 1px 5px; } #tvbar #scorebar .runs { font-size: 16px; }
     #tvbar #scorebar .team, #tvbar #scorebar .overs, #tvbar #scorebar .need { font-size: 10px; }
     #tvbar #batline { font-size: 10px; padding: 0 5px 1px; gap: 6px; }
     #tvbar #overchips { padding-top: 2px; } #tvbar .chip { min-width: 15px; height: 15px; font-size: 9px; }
-    #mapwrap { top: calc(5px + env(safe-area-inset-top, 0px)); right: calc(6px + env(safe-area-inset-right, 0px)); flex-direction: row; align-items: flex-start; gap: 4px; }
+    #mapwrap { top: calc(5px + var(--sat)); right: calc(6px + var(--sar)); flex-direction: row; align-items: flex-start; gap: 4px; }
     .tools { margin: 0; } .tools button { width: 24px; height: 24px; font-size: 10px; }
     #minimap { width: 52px; height: 52px; }
     /* the move / step-out buttons bottom left, clear of the bowler; the over card moves up under the score */
-    .batside { left: calc(8px + env(safe-area-inset-left, 0px)); transform: none; }
-    #tvcard { bottom: auto; top: calc(62px + env(safe-area-inset-top, 0px)); max-width: 34vw; } #tvcard .t { font-size: 13px; } #tvcard .s { font-size: 10px; } #tvcard .body { padding: 1px 7px 2px; }
+    .batside { left: calc(8px + var(--sal)); transform: none; }
+    #tvcard { bottom: auto; top: calc(62px + var(--sat)); max-width: 34vw; } #tvcard .t { font-size: 13px; } #tvcard .s { font-size: 10px; } #tvcard .body { padding: 1px 7px 2px; }
     .shotsel button { width: 80px; height: 30px; font-size: 14px; }
     .batside button { height: 28px; font-size: 11px; }
-    #swipeHint { top: calc(30px + env(safe-area-inset-top, 0px)); bottom: auto; font-size: 10px; }
+    #swipeHint { top: calc(30px + var(--sat)); bottom: auto; font-size: 10px; }
     .autopad button { height: 28px; font-size: 11px; }
   }
   /* Give the field map useful space on wide screens, including short phones. */
@@ -674,10 +681,10 @@
     #mapwrap .tools { justify-content: center; margin: 0; gap: 6px; }
   }
   @media (orientation: landscape) and (max-height: 460px) {
-    #swipeHint { left: calc(46vw + 8px); right: calc(120px + env(safe-area-inset-right, 0px)); transform: none; max-width: none; }
+    #swipeHint { left: calc(46vw + 8px); right: calc(120px + var(--sar)); transform: none; max-width: none; }
   }
   /* RUN (when the player calls the runs): big, amber, above the move buttons on the right */
-  #btnRun { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+  #btnRun { position: absolute; right: calc(12px + var(--sar)); bottom: calc(118px + var(--sab));
             width: 112px; height: 66px; border-radius: 14px; border: 2px solid var(--amber); background: rgba(255, 176, 46, 0.38);
             color: var(--chalk); font: 900 24px var(--display); letter-spacing: 0.06em; cursor: pointer; padding: 0;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -688,14 +695,14 @@
   #btnRun.multi-run { font-size: 15px; }
   #btnRun small { font: 600 11px var(--ui); letter-spacing: 0.08em; color: var(--muted); }
   @keyframes runPulse { to { background: rgba(255, 176, 46, 0.62); } }
-  @media (max-width: 720px) and (orientation: portrait) { #btnRun { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); width: 100px; height: 60px; } }
+  @media (max-width: 720px) and (orientation: portrait) { #btnRun { bottom: calc(160px + var(--sab)); width: 100px; height: 60px; } }
   #game:has(#banner.show) #delivery { visibility: hidden; }   /* the ball's speed steps aside for OUT, FOUR, SIX... (it overlapped on phones) */
-  @media (max-width: 720px) and (orientation: portrait) { #game:has(#bowlpad:not([hidden])) #delivery { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); } }
-  @media (min-width: 721px) and (orientation: portrait) { #game:has(#bowlpad:not([hidden])) #delivery { top: calc(136px + env(safe-area-inset-top, 0px)); } }   /* under the scoreboard on an upright iPad (it ran beneath it) */   /* clear of the three rows of bowling buttons */
-  @media (min-height: 461px) and (min-width: 721px) { #game:has(#bowlpad:not([hidden])) #tvcard { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); } }
-  @media (max-height: 460px) { #btnRun { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); width: 92px; height: 44px; font-size: 18px; } }
+  @media (max-width: 720px) and (orientation: portrait) { #game:has(#bowlpad:not([hidden])) #delivery { bottom: calc(146px + var(--sab)); } }
+  @media (min-width: 721px) and (orientation: portrait) { #game:has(#bowlpad:not([hidden])) #delivery { top: calc(136px + var(--sat)); } }   /* under the scoreboard on an upright iPad (it ran beneath it) */   /* clear of the three rows of bowling buttons */
+  @media (min-height: 461px) and (min-width: 721px) { #game:has(#bowlpad:not([hidden])) #tvcard { bottom: calc(146px + var(--sab)); } }
+  @media (max-height: 460px) { #btnRun { right: calc(8px + var(--sar)); bottom: calc(112px + var(--sab)); width: 92px; height: 44px; font-size: 18px; } }
   /* the running strip: where the batters are (keeper's end on the left), what the ball is doing, and whether another run is on */
-  #runStrip { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(194px + env(safe-area-inset-bottom, 0px));
+  #runStrip { position: absolute; right: calc(12px + var(--sar)); bottom: calc(194px + var(--sab));
               width: 304px; padding: 7px 10px 6px; box-sizing: border-box; border-radius: 12px; background: rgba(8, 16, 26, 0.72); pointer-events: none; }
   #runStrip[hidden] { display: none; }
   .rsTrack { position: relative; height: 14px; margin: 0 4px; border-radius: 3px; background: #d9c495; }
@@ -705,26 +712,26 @@
   .rsTxt { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font: 700 12px var(--ui); color: var(--muted); white-space: nowrap; }
   #rsCall { font: 900 13px var(--display); letter-spacing: 0.04em; }
   #rsCall.go { color: #5be37d; } #rsCall.tight { color: var(--amber); } #rsCall.no { color: #ff5d5d; }
-  @media (max-width: 720px) and (orientation: portrait) { #runStrip { bottom: calc(230px + env(safe-area-inset-bottom, 0px)); width: 276px; } }
-  @media (max-height: 460px) { #runStrip { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(160px + env(safe-area-inset-bottom, 0px)); width: 256px; padding: 3px 8px; border-radius: 9px; }
+  @media (max-width: 720px) and (orientation: portrait) { #runStrip { bottom: calc(230px + var(--sab)); width: 276px; } }
+  @media (max-height: 460px) { #runStrip { right: calc(8px + var(--sar)); bottom: calc(160px + var(--sab)); width: 256px; padding: 3px 8px; border-radius: 9px; }
     .rsTrack { height: 10px; } .rsEnd { height: 16px; } #rsA, #rsB { top: 0; width: 10px; height: 10px; margin-left: -5px; }
     .rsTxt { margin-top: 2px; font-size: 10px; } #rsCall { font-size: 11px; } }
   /* DIVE and CANCEL, smaller, in a row to the left of RUN; dimmed when they'd do nothing just now */
-  #btnDive, #btnCancel { position: absolute; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); width: 88px; height: 66px; border-radius: 14px;
+  #btnDive, #btnCancel { position: absolute; bottom: calc(118px + var(--sab)); width: 88px; height: 66px; border-radius: 14px;
             border: 2px solid var(--chalk); background: rgba(10, 20, 30, 0.55); color: var(--chalk); font: 900 17px var(--display);
             letter-spacing: 0.04em; cursor: pointer; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
             touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  #btnDive { right: calc(132px + env(safe-area-inset-right, 0px)); border-color: var(--amber); background: rgba(255, 176, 46, 0.45); }
-  #btnCancel { right: calc(228px + env(safe-area-inset-right, 0px)); }
+  #btnDive { right: calc(132px + var(--sar)); border-color: var(--amber); background: rgba(255, 176, 46, 0.45); }
+  #btnCancel { right: calc(228px + var(--sar)); }
   #btnDive[hidden], #btnCancel[hidden] { display: none; }
   #btnDive small, #btnCancel small { font: 600 11px var(--ui); letter-spacing: 0.08em; color: var(--muted); }
   #btnRun.off, #btnDive.off, #btnCancel.off { opacity: 0.35; animation: none; border-color: var(--muted); background: rgba(10, 20, 30, 0.45); }
   @media (max-width: 720px) and (orientation: portrait) {
-    #btnDive, #btnCancel { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); width: 80px; height: 60px; font-size: 15px; }
-    #btnDive { right: calc(120px + env(safe-area-inset-right, 0px)); } #btnCancel { right: calc(208px + env(safe-area-inset-right, 0px)); } }
+    #btnDive, #btnCancel { bottom: calc(160px + var(--sab)); width: 80px; height: 60px; font-size: 15px; }
+    #btnDive { right: calc(120px + var(--sar)); } #btnCancel { right: calc(208px + var(--sar)); } }
   @media (max-height: 460px) {
-    #btnDive, #btnCancel { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); width: 76px; height: 44px; font-size: 14px; }
-    #btnDive { right: calc(106px + env(safe-area-inset-right, 0px)); } #btnCancel { right: calc(188px + env(safe-area-inset-right, 0px)); } }
+    #btnDive, #btnCancel { bottom: calc(112px + var(--sab)); width: 76px; height: 44px; font-size: 14px; }
+    #btnDive { right: calc(106px + var(--sar)); } #btnCancel { right: calc(188px + var(--sar)); } }
   /* ---- moments: the effects layer, pop banners, PERFECT, streaks, the chase, commentary strip (November 2026) ---- */
   #fxLayer { inset: 0; width: 100%; height: 100%; }
   #flash { inset: 0; opacity: 0; }
@@ -764,14 +771,14 @@
              background: linear-gradient(90deg, #ffb02e, #ff5a2e); border-radius: 999px; padding: 1px 9px !important; margin: 0 8px;
              box-shadow: 0 0 12px rgba(255,110,40,0.8); animation: needPulse 0.7s ease-in-out infinite alternate; }
   #fireTag[hidden], #goalTag[hidden] { display: none; }
-  #comm { left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); max-width: min(720px, calc(100% - 24px));
+  #comm { left: 50%; bottom: calc(18px + var(--sab)); transform: translate(-50%, 12px); max-width: min(720px, calc(100% - 24px));
           display: flex; align-items: stretch; opacity: 0; transition: opacity 0.25s, transform 0.3s; font-size: 16px; }
   #comm.show { opacity: 1; transform: translate(-50%, 0); }
   #comm .mic { background: var(--amber); color: #1a1205; font-family: var(--display); font-weight: 900; letter-spacing: 0.08em; font-size: 13px;
                padding: 6px 9px; display: flex; align-items: center; }
   #comm .txt { background: rgba(8, 13, 30, 0.88); color: var(--chalk); padding: 6px 12px; font-weight: 600; border: 1px solid rgba(243,239,228,0.1); border-left: 0; }
-  #comm.tp { bottom: calc(196px + env(safe-area-inset-bottom, 0px)); font-size: 14px; }   /* touch screens: above the timing word and the buttons */
-  @media (max-width: 720px) and (orientation: portrait) { #comm { bottom: calc(176px + env(safe-area-inset-bottom, 0px)); font-size: 13px; width: max-content; }
+  #comm.tp { bottom: calc(196px + var(--sab)); font-size: 14px; }   /* touch screens: above the timing word and the buttons */
+  @media (max-width: 720px) and (orientation: portrait) { #comm { bottom: calc(176px + var(--sab)); font-size: 13px; width: max-content; }
     #fireTag .w { display: none; } #fireTag { margin: 0 2px; padding: 1px 5px !important; } }
   @media (max-height: 460px) { #comm { display: none; } }
   #game:has(> .screen:not([hidden])) :is(#comm, #fxLayer, #flash) { visibility: hidden; }
@@ -781,8 +788,8 @@
   @keyframes tileIn { from { opacity: 0; transform: translateY(14px); } }
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
-<link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-b494e73">
+<link rel="preload" href="vendor/fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-76403a1">
 </head>
 <body>
 
@@ -871,20 +878,19 @@
         <button type="button" id="goXp" aria-label="XP and cards"></button>
         <button type="button" id="goStore"></button><button type="button" id="goTok"></button>
       </header>
-      <nav class="hrail" aria-label="More"><button id="goSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.6 2.700 1.900 1.100 2.600-.8 1.700 2.900-2 1.900v2.200l2 1.900-1.700 2.900-2.600-.8-1.900 1.100-.6 2.700h-3.400l-.6-2.700-1.900-1.100-2.600.8-1.700-2.900 2-1.900v-2.200l-2-1.900 1.700-2.900 2.600.8 1.900-1.100z"/></svg><span>Settings</span></button><button id="goMyp" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20.500c.6-4 3.300-6 7-6 1.500 0 2.800.3 3.900.9M18.500 14v6M15.500 17h6"/></svg><span>My players</span></button><button id="goStats" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Stats</span></button><button id="goHowto" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 9a3.500 3.500 0 1 1 5.300 3c-1.200.7-1.800 1.300-1.800 2.700"/><path d="M12 18.800v.1"/></svg><span>Help</span></button><button id="fsMenu" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></nav>
+      <nav class="hrail" aria-label="More"><button id="goSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.6 2.700 1.900 1.100 2.600-.8 1.700 2.900-2 1.900v2.200l2 1.900-1.700 2.900-2.600-.8-1.900 1.100-.6 2.700h-3.400l-.6-2.700-1.900-1.100-2.600.8-1.700-2.900 2-1.900v-2.200l-2-1.900 1.700-2.900 2.600.8 1.900-1.100z"/></svg><span>Settings</span></button></nav>
       <div class="title htitle" aria-label="Stumpflare">STUMP<span>FLARE</span></div>
       <div class="hpanel">
-        <button class="hevt" type="button" id="goEvent"><span class="n"></span><span class="d"></span><span class="tk"></span></button>
         <button class="gold" type="button" id="goResume" hidden><span class="n">Continue</span><span class="d" id="resumeLine"></span><i class="go" aria-hidden="true"></i></button>
-        <button class="gold" type="button" id="goQuick"><span class="n">Play now</span><span class="d" id="quickLine">Quick match</span><i class="go" aria-hidden="true"></i></button>
+        <button class="gold" type="button" id="goQuick"><span class="n">Play now</span><span class="d" id="quickLine">Quick match</span><span class="qvs" id="quickVs" aria-hidden="true"></span><i class="go" aria-hidden="true"></i></button>
         <div class="hon"><button class="hslim" type="button" id="goSeries" hidden><span class="n">Your series</span><span class="best" id="seriesLine"></span></button>
         <button class="hslim" type="button" id="goTournament" hidden><span class="n">Your cup</span><span class="best" id="tournamentLine"></span></button></div>
         <div class="hduo">
-          <button class="hcard clubt" type="button" id="goClub"><span class="art" id="homeXI"></span><span class="n">My Club</span><span class="d" id="clubLine"></span><span class="hbar"><i></i></span></button>
+          <button class="hcard clubt" type="button" id="goClub"><span class="art" id="homeXI"></span><span class="hov" id="homeOvr"></span><span class="n">My Club</span><span class="d" id="clubLine"></span><span class="hbar"><i></i></span></button>
           <button class="hcard jrnt" type="button" id="goJourney"><span class="art" id="homeMe"></span><span class="n">Journey</span><span class="d" id="journeyLine"></span><span class="hbar"><i></i></span></button>
         </div>
       </div>
-      <nav class="hnav" aria-label="Play and collect"><button type="button" id="goMatch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9a3 3 0 0 1-4 0l-2-2a3 3 0 0 1 0-4z"/><path d="M17 7l4-4"/><circle cx="19" cy="18" r="2"/></svg><span>New match</span></button><button type="button" id="goChase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg><span>Challenges</span><span class="best"></span></button><button type="button" id="goNets"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V6l9-3 9 3v14M3 11h18M3 16h18M8 4.500V20M16 4.500V20"/></svg><span>Nets</span></button><button type="button" id="goCards"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.500L3.500 18a2 2 0 0 0 1.700 2.300L14 21.500"/><path d="M14 8l1 2.200 2.300.2-1.700 1.600.5 2.300-2.100-1.200-2.100 1.200.5-2.300-1.700-1.600 2.300-.2z"/></svg><span>Cards</span><b hidden></b></button><button type="button" id="goShop"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9"/><path d="M9.500 20v-5h5v5"/></svg><span>Store</span></button></nav>
+      <nav class="hnav" aria-label="Play and collect"><button type="button" id="goMatch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9a3 3 0 0 1-4 0l-2-2a3 3 0 0 1 0-4z"/><path d="M17 7l4-4"/><circle cx="19" cy="18" r="2"/></svg><span>New match</span></button><button type="button" id="goChase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg><span>Challenges</span><span class="best"></span></button><button type="button" id="goEvent"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.800l2.800 5.900 6.400.8-4.700 4.400 1.200 6.400-5.700-3.200-5.700 3.200 1.200-6.400-4.700-4.400 6.400-.8z"/></svg><span class="n">Event</span><b class="dot" hidden></b><span class="d"></span><span class="tk"></span></button><button type="button" id="goCards"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.500L3.500 18a2 2 0 0 0 1.700 2.300L14 21.500"/><path d="M14 8l1 2.200 2.300.2-1.700 1.600.5 2.300-2.100-1.200-2.100 1.200.5-2.300-1.700-1.600 2.300-.2z"/></svg><span>Cards</span><b hidden></b></button><button type="button" id="goShop"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9"/><path d="M9.500 20v-5h5v5"/></svg><span>Store</span></button></nav>
     </div>
   </div>
   <div id="stats" class="screen fscreen" hidden>
@@ -929,6 +935,7 @@
   <div id="settings" class="screen fscreen" hidden>
     <div class="card">
       <div class="title sm">Settings</div>
+      <nav class="setmore" id="setMore" aria-label="More"><button id="goMyp" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20.500c.6-4 3.300-6 7-6 1.500 0 2.800.3 3.900.9M18.500 14v6M15.500 17h6"/></svg><span>My players</span></button><button id="goStats" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Stats</span></button><button id="goHowto" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 9a3.500 3.500 0 1 1 5.300 3c-1.200.7-1.800 1.300-1.800 2.700"/><path d="M12 18.800v.1"/></svg><span>Help</span></button><button id="fsMenu" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></nav>
       <div class="setsec"><div class="sechead">Match</div>
         <p class="how" id="setNext" hidden>Difficulty, bowling and no-ball changes apply from your next match.</p>
         <div><div class="lbl2">Difficulty</div><div class="opts" id="diffPick"></div></div>
@@ -1127,6 +1134,7 @@
     <div class="card">
       <div class="title sm">Challenges</div>
       <div class="levels" id="levels"></div>
+      <div class="levels" id="netsRow"><button type="button" class="level" id="goNets"><span class="n">Nets</span><span class="d">Practise any shot against any bowling</span></button></div>
       <details><summary>Batting controls</summary>
         <p class="how touchonly">Choose Defend, Shot or Loft. Swipe towards the gap as the ball reaches the bat.</p>
         <p class="how keysonly">Aim with the arrow keys and press S to hit. S alone defends. Use B with arrows to push, C with diagonals for fine aim, Shift to loft, D to step out or A to leave.</p>
@@ -1160,7 +1168,7 @@
           <span class="touchonly">Tap the pitch to aim, tap <b class="hi">BOWL</b>, then tap it again</span><span class="keysonly">Click the pitch to aim, press <b class="hi">Space</b>, then press it again</span>
           to stop the needle in the <b class="ok">green</b>: the closer to the middle, the closer the ball lands to your aim.</li>
         <li><b>Rewards</b><b class="hi">XP</b> comes from normal matches and My Club. Each new level gives a mystery card.
-          <b class="hi">Coins</b> come from Journey, your daily streak and challenges, for training and the store.
+          <b class="hi">Coins</b> come from Journey, My Club, your daily streak and challenges, for training and the store.
           <b class="hi">Tokens</b> come from this week's event, for its own shop.</li>
       </ol>
       <div class="row"><button class="btn" id="howtoDone" type="button">Got it</button><button class="btn ghost" id="howtoTry" type="button">Try it: 3 balls</button></div>
@@ -1205,14 +1213,17 @@
   </div></div>
   <div id="club" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2 id="cName">My Club</h2><button type="button" class="btn ghost" id="cEdit">Edit</button></div>
-      <form id="cForm" class="jcard" hidden><p class="gsub" id="cWelcome">Build a team, climb three divisions. You start with eleven basic players and three free mystery cards. Better players come from cards.</p>
-        <label class="lbl2" for="cInput">Club name</label><input id="cInput" maxlength="16" autocomplete="off" placeholder="Riverside Kings"><div class="lbl2">Colour</div><div id="cCols" role="radiogroup" aria-label="Colour"></div><p class="gsub" id="cErr" role="alert"></p><button class="gbtn" id="cGo" type="submit">Start</button></form>
-      <div id="cMain"><div class="ctabs" role="group" aria-label="My Club"><button type="button" id="cTabM" aria-pressed="true">Match</button><button type="button" id="cTabT" aria-pressed="false">Team <b id="cTabS"></b></button></div>
+      <form id="cForm" hidden><p class="gsub" id="cWelcome">Build a team and climb three divisions.</p>
+        <div class="cmk"><div id="cBadge" aria-hidden="true"></div><div><label class="lbl2" for="cInput">Club name</label><input id="cInput" maxlength="16" autocomplete="off" placeholder="Riverside Kings"><p class="gsub" id="cErr" role="alert"></p></div></div>
+        <div><div class="lbl2">Colour</div><div id="cCols" role="radiogroup" aria-label="Colour"></div></div>
+        <div id="cGift"><div class="lbl2">You start with</div><div class="cgifts"><div><span class="cfan" id="cFan"></span><b>11 players</b></div><div><span class="cfan" id="cFoils"></span><b>3 mystery cards</b></div><div><span class="cfan" id="cDivs"></span><b>Division 3</b></div></div></div>
+        <button class="gbtn" id="cGo" type="submit">Start</button></form>
+      <div id="cMain">
+        <section class="cteam"><div class="ctop"><h3>My team</h3><button type="button" class="btn ghost" id="cBest">Pick best team</button><span class="ovr" id="cStr"></span></div><p class="gsub" id="cMsg" role="status"></p><div class="cfield"><div class="cset" id="cXI"></div></div></section>
         <div class="chome"><section class="jcard cplay"><div class="jhead"><h3 id="cDiv"></h3><span id="cPts"></span></div><div class="jbar"><i></i></div><p class="gsub" id="cNote"></p><div class="cvs" id="cVs"></div><button type="button" class="gbtn" id="cPlay">Play</button></section>
-        <button type="button" class="cpacks" id="cCards"></button>
-        <section class="jcard cfriend"><div><h3>Play a friend</h3><p class="gsub">Your club against theirs.</p><ul id="cRivals"></ul></div><div class="cbtns"><button type="button" class="gbtn" id="cWait" hidden></button><button type="button" class="btn" id="cChal">Challenge a friend</button></div></section></div>
-        <div class="cteam"><div class="jhead ctop"><h3>Your team <small id="cStr"></small></h3><button type="button" class="btn ghost" id="cBest">Pick best team</button></div><p class="gsub" id="cMsg" role="status"></p><div class="cfield"><div class="cset" id="cXI"></div></div>
-        <div class="jhead ctop"><h3>Other players <small id="cHave"></small></h3></div><div class="cset" id="cBench"></div></div></div>
+        <div class="ctiles"><button type="button" class="ctl" id="cCards"></button><button type="button" class="ctl" id="cTabT"><b>Players</b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.800 20c0-3.800 2.700-6 6.200-6s6.200 2.200 6.200 6"/><circle cx="17" cy="9" r="2.600"/><path d="M17.500 14.200c2.300.2 3.900 1.900 3.900 4.600"/></svg><small id="cHave"></small></button><button type="button" class="ctl" id="cTabF"><b>Friends</b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9a3 3 0 0 1-4 0l-2-2a3 3 0 0 1 0-4z"/><path d="M17 7l4-4"/><circle cx="19" cy="18" r="2"/></svg><small>Play a friend</small><i class="dot" id="cFDot" hidden></i></button></div></div>
+        <section class="cside cbenchw"><div class="ctop"><h3>Other players</h3><button type="button" class="btn ghost cdone">Done</button></div><div class="cset" id="cBench"></div></section>
+        <section class="cside cfriend"><div class="ctop"><h3>Play a friend</h3><button type="button" class="btn ghost cdone">Done</button></div><p class="gsub">Your club against theirs.</p><ul id="cRivals"></ul><div class="cbtns"><button type="button" class="gbtn" id="cWait" hidden></button><button type="button" class="gbtn" id="cChal">Challenge a friend</button></div></section></div>
   </div><div id="cSwap" role="dialog" aria-labelledby="cSwapH" hidden><div class="cswh"><h3 id="cSwapH"></h3><button type="button" id="cSwapX" aria-label="Close">✕</button></div><div class="cswl" id="cSwapL"></div></div></div>
   <div id="event" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2 id="evName"></h2><div class="tpurse"><i></i><b id="evTokens">0</b></div></div>
@@ -1222,7 +1233,7 @@
   <div id="store" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2>Store</h2><div class="gpurse"><i></i><b id="stCoins">0</b></div></div>
       <p class="gsub" id="stMsg" role="status"></p><div class="cset shop" id="stShop"></div>
-      <p class="gsub">New players and looks every day. Coins come from Journey, your daily streak and challenges.</p>
+      <p class="gsub">New players and looks every day. Coins come from Journey, My Club, your daily streak and challenges.</p>
   </div></div>
   <div id="xp" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2>XP &amp; cards</h2><b id="xpTotal"></b></div>
@@ -1235,11 +1246,13 @@
   </div></div>
   <div id="goals" class="screen gscreen" hidden>
     <div class="gwrap">
-      <div class="gtop"><h2>Match goals</h2><div class="gpurse"><i></i><b id="goalsCoins">0</b></div></div>
-      <p class="gvs" id="goalsVs" hidden></p>
-      <p class="gsub">Do these while you bat.<span id="goalsPay"></span><span id="goalsAll"> Do them all: <b id="goalsBonus">+150</b> bonus.</span></p>
-      <div class="gcards" id="goalsCards"></div>
-      <button class="gbtn" id="goalsGo" type="button"><span>Let's play</span></button>
+      <p class="gvs" id="goalsVs"></p>
+      <div class="vsh" id="vsA"></div>
+      <div class="vsmid"><div class="vsven" id="vsVen"></div><div class="vsbars" id="vsBars"></div>
+        <div class="vsgoals"><div class="vsgh"><h2>Your goals</h2><div class="gpurse"><i></i><b id="goalsCoins">0</b></div></div><div class="gcards" id="goalsCards"></div>
+        <p class="gsub"><span id="goalsPay"></span><span id="goalsAll"> All of them: <b id="goalsBonus">+150</b></span></p></div></div>
+      <div class="vsh away" id="vsB"></div>
+      <button class="gbtn" id="goalsGo" type="button"><span>Play</span></button>
     </div>
   </div>
   <div id="lastover" class="screen gscreen" hidden>
@@ -1343,47 +1356,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-b494e73"></script>
-<script src="franchise-teams.js?v=cricket-rush-b494e73"></script>
-<script src="vendor/three.min.js?v=cricket-rush-b494e73"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-b494e73"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-b494e73"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-b494e73"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-b494e73" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-b494e73"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-b494e73"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-b494e73"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/config.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/motion.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-b494e73"></script>
-<script src="commentary.js?v=cricket-rush-b494e73"></script>
-<script src="identity-migration.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/groom.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/surface.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/profiles.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/fit.js?v=cricket-rush-b494e73"></script>
-<script src="player-production/drive.js?v=cricket-rush-b494e73"></script>
-<script src="render3d.js?v=cricket-rush-b494e73"></script>
+<script src="tournament.js?v=cricket-rush-76403a1"></script>
+<script src="franchise-teams.js?v=cricket-rush-76403a1"></script>
+<script src="vendor/three.min.js?v=cricket-rush-76403a1"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-76403a1"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-76403a1"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-76403a1"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-76403a1" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-76403a1"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-76403a1"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-76403a1"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/config.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/motion.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-76403a1"></script>
+<script src="commentary.js?v=cricket-rush-76403a1"></script>
+<script src="identity-migration.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/groom.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/surface.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/profiles.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/fit.js?v=cricket-rush-76403a1"></script>
+<script src="player-production/drive.js?v=cricket-rush-76403a1"></script>
+<script src="render3d.js?v=cricket-rush-76403a1"></script>
 <script>
 (() => {
 'use strict';
@@ -1639,7 +1652,7 @@ const natXI = t => t.players.map((q, i) => ({ ...(t.mypOrig?.[i] || q), home: [t
 const JTEAMS = JSTAGES.flatMap((S, st) => [jSide('jr-you' + (st || ''), ...S.you, 5, JOWN[st]), ...S.sides.map((x, k) => S.nat ? { id: 'jc-' + x[6].id, name: x[0], short: x[1], col: x[2], dark: x[3], league: 'journey', wk: x[6].wk, players: natXI(x[6]) } : jSide('jr-' + (st ? st + '-' : '') + k, ...x.slice(0, 5), k, JTHEIRS[st]))]);
 const spinSides = new Map(), spinSide = t => { if (!spinSides.has(t)) spinSides.set(t, { ...t, spinOf: t, players: t.players.map((p, i) => p.type ? { ...p, type: i % 2 ? 'O' : 'L' } : p) }); return spinSides.get(t); };   // Spin Week: the same side with only spinners
 const F0 = 9000, CC = [{ id: 'cc-a', players: [] }, { id: 'cc-b', players: [] }];   // the two clubs of a friend's challenge (ccPlace)
-const teamAt = i => i >= F0 ? CC[i - F0] : i >= E0 ? spinSide(teamAt(i - E0)) : i >= C0 ? (club ? CSIDES[i - C0] : undefined) : i >= J0 ? JTEAMS[i - J0] : TEAMS[i], teamIdx = t => { if (CC.includes(t)) return F0 + CC.indexOf(t); if (t.spinOf) return E0 + teamIdx(t.spinOf); const c = CSIDES.indexOf(t); if (c >= 0) return C0 + c; const j = JTEAMS.indexOf(t); return j >= 0 ? J0 + j : TEAMS.indexOf(t); };
+const teamAt = i => i >= F0 ? CC[i - F0] : i >= E0 ? spinSide(teamAt(i - E0)) : i >= C0 ? (club ? CSIDES[i - C0] : undefined) : i >= J0 ? JTEAMS[i - J0] : TEAMS[i], teamIdx = t => { if (CC.includes(t)) return F0 + CC.indexOf(t); if (t.spinOf) return E0 + teamIdx(t.spinOf); const c = CSIDES.indexOf(t); if (c >= 0) return C0 + c; const j = JTEAMS.indexOf(t); if (j >= 0) return J0 + j; const k = TEAMS.indexOf(t); return k >= 0 ? k : TEAMS.findIndex(x => x.id === t.id); };   // (by id: a friend's challenge plays with a copy of the team)
 // The Club League season (stage.league): a tournament of kind 'club' in part.lg, teams 0 (you) and 1-6 (the stage's sides). Your fixture comes first in
 // each round, the rest are simulated after it. Saved short (toJSON) and played back through the rules when loaded, so a bad save can't break it.
 const lgNew = (st, n = 1, seed = Date.now() >>> 0, x = {}) => { const S = JSTAGES[st], B = jBase(st), c = x.c ?? -1, rate = i => teamRating(JTEAMS[B + (i || (c >= 0 ? c + 1 : 0))]);   // c: your country, whose place you (0) take
@@ -1743,6 +1756,9 @@ jPlace(); stageCards(); newCards = 0;
 // 1 better, up to CLUB_UP. Three divisions of made-up clubs, 5 overs: CLUB_NEED points (more in each division) go up. Card players play only here, so country matches stay
 // fair. Never sell cards of real players' lookalikes, and no photos on them (clubArt draws a shirt). Ids: 's:n' starter, 'p:key' country player,
 // 'l:n' legend, 'me' the Journey player. A match is M.club = division * 10 + opponent; saved matches number club sides from C0.
+// A club match pays a few coins: CLUB_COINS for a win, CLUB_GOALS for each goal met, won or lost; the first CLUB_PAID matches a day that pay
+// anything (owner, 1 January 2027: without Journey the store was out of reach). M.noPay is settled once, when the match starts or carries on.
+const CLUB_COINS = 15, CLUB_GOALS = [5, 10, 15], CLUB_PAID = 3, clubOpen = () => { const t = dayKey(); if (club.cday !== t) { club.cday = t; club.cwins = 0; } return club.cwins < CLUB_PAID; };
 const CLUB_KEY = 'cricket-rush-club', C0 = 2000, E0 = 5000, CLUB_UP = 5, CLUB_NEED = [12, 18, 24], CLUB_SHARE = .7, CLUB_COLS = ['#2f8fe0', '#e0453a', '#2fae66', '#f0a321', '#8d5be0', '#17b5b0', '#e25a9c', '#5d6b82'];
 const CLUB_START = ['Danny Holt', 'Ravi Moss', 'Ewan Pryce', 'Sunil Hart', 'Joey Banner', 'Karim Stroud', 'Lee Tanner', 'Manoj Wick', 'Pete Sorrel', 'Ajay Flint', 'Rob Quarry'];
 const LEGENDS = [['Arjun Thorne', 96, '', 0, 6, 2], ['Cass Harlow', 94, '', 0, 4, 0, 1], ['Rowan Steele', 88, 'F', 91, 10, 0], ['Marcus Vale', 40, 'F', 96, 6, 3], ['Idris Kane', 45, 'L', 96, 5, 2], ['Samir Duke', 72, 'O', 94, 12, 1]];
@@ -1786,7 +1802,7 @@ function clubClean(d) {   // a saved or loaded club, every field checked
   if (!d || typeof d !== 'object') return null; const name = String(d.name || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); if (!name) return null;
   const num = (v, hi) => mypClamp(Math.round(+v || 0), 0, hi), own = {}; for (const [id, n] of Object.entries(d.own && typeof d.own === 'object' ? d.own : {})) if (CLUBBERS.has(id)) own[id] = mypClamp(n | 0, 1, 99);
   CLUB_START.forEach((_, i) => { own['s:' + i] ||= 1; });
-  return { name, col: num(d.col, CLUB_COLS.length - 1), own, xi: d.xi, side: d.side, div: num(d.div, CLUB_DIVS.length - 1), pts: num(d.pts, CLUB_NEED[num(d.div, CLUB_DIVS.length - 1)] - 1), next: num(d.next, 4), played: num(d.played, 1e5), won: num(d.won, 1e5), champ: num(d.champ, 999), gift: num(d.gift, 3) };
+  return { name, col: num(d.col, CLUB_COLS.length - 1), own, xi: d.xi, side: d.side, div: num(d.div, CLUB_DIVS.length - 1), pts: num(d.pts, CLUB_NEED[num(d.div, CLUB_DIVS.length - 1)] - 1), next: num(d.next, 4), played: num(d.played, 1e5), won: num(d.won, 1e5), champ: num(d.champ, 999), gift: num(d.gift, 3), cday: /^\d{4}-\d\d-\d\d$/.test(d.cday) ? d.cday : '', cwins: num(d.cwins, CLUB_PAID) };
 }
 let club = null;
 function clubSet(d) { club = clubClean(d); if (!club) return; if (!clubXIok(club.xi)) club.xi = clubBest('me'); if (!clubXIok(club.side)) club.side = clubOrder(club.xi); clubPlace(); }
@@ -4099,11 +4115,22 @@ let hero = null, heroView = null;
 const HERO = { z: PITCH / 2, dist: 4.2 }, heroCalm = matchMedia('(prefers-reduced-motion: reduce)');
 const heroLive = () => !!(R3D && R3D.active()) && !R3D.slow(), heroOn = () => !!hero && !M && !mypPrev && !quiet && heroLive();
 function heroLook(f) { return { name: (f.name || '').trim(), num: f.num, mine: true, portraitId: f.portraitId, face: [f.face, MYP_TONES[f.tone].v], ...(f.photo ? { photo: f.photo, photo3d: f.photo3d !== false, lm: f.lm, hair: f.hair, shape: f.shape } : {}) }; }
+// The same top bar on every game screen: coins, cards to open, the store and home (owner, 1 January 2027: like FC Mobile's)
+const GNAV = ['club', 'journey', 'store', 'event', 'xp'];
+function gnav() {
+  for (const id of GNAV) { const box = $(id); if (box.hidden) continue; let n = box.querySelector('.gnav');
+    if (!n) { n = document.createElement('nav'); n.className = 'gnav'; n.setAttribute('aria-label', 'Go to'); const I = d => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+      n.innerHTML = '<span class="gcoins"><i class="coin"></i><b></b></span><button type="button" data-go="goXp" aria-label="Cards">' + I('<rect x="8" y="4" width="11" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h8"/>') + '<i class="dot"></i></button><button type="button" data-go="goStore" aria-label="Store">' + I('<path d="M3 4h2.500l2.300 11h10.400l2-8H6.300"/><circle cx="9.500" cy="19.500" r="1.400"/><circle cx="16.500" cy="19.500" r="1.400"/>') + '</button><button type="button" data-go="" aria-label="Home">' + I('<path d="M4 11.500 12 4.500l8 7M6.500 10v9.500h4v-5h3v5h4V10"/>') + '</button>';
+      box.querySelector('.gtop').append(n); n.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); if (b.dataset.go) $(b.dataset.go).click(); else toMenu(); }); }
+    n.querySelector('.gcoins b').textContent = coins(); const d = n.querySelector('.dot'); d.hidden = !xp.cards; d.textContent = xp.cards; n.querySelector('[data-go=goXp]').hidden = id === 'xp'; n.querySelector('[data-go=goStore]').hidden = id === 'store'; }
+}
+const clubMaking = () => !$('cForm').hidden, clubHero = () => (clubMaking() || !!club && !clubTab) && innerWidth > innerHeight * 1.25;
+addEventListener('resize', () => { if (!$('club').hidden) heroSet('club'); });
 function heroSet(id) {   // called for every screen that opens, and when the editor's form changes
-  const kind = id === 'menu' ? 'menu' : id === 'myplayer' && mypForm?.journey ? 'me' : null; heroView = null;
+  const kind = id === 'menu' ? 'menu' : id === 'club' && clubHero() ? 'club' : id === 'myplayer' && mypForm?.journey ? 'me' : null; heroView = null;
   if (!kind) { hero = null; return; }
   const was = hero, f = kind === 'me' ? mypForm : journey, L = LEGENDS[0];
-  hero = { kind, t0: was?.kind === kind ? was.t0 : null, bare: !!f, team: f ? jYou(journey ? jLast() : 0) : club ? clubTeam : TEAMS[setup.a] || TEAMS[0], own: f ? heroLook(f) : heroLook({ name: L[0], num: 7, face: L[4], tone: L[5] }) };
+  hero = { kind, t0: was?.kind === kind ? was.t0 : null, bare: !!f, team: kind === 'club' ? { ...clubTeam, name: clubMaking() ? clubNew() : club.name, short: (clubMaking() ? clubNew() : club.name).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase() || 'CLB', col: CLUB_COLS[clubMaking() ? clubCol : club.col] } : f ? jYou(journey ? jLast() : 0) : club ? clubTeam : TEAMS[setup.a] || TEAMS[0], own: f ? heroLook(f) : heroLook({ name: L[0], num: 7, face: L[4], tone: L[5] }) };
   hero.pid = 'myp:' + hero.own.name; if (f?.photo) photoReady(f.photo);
 }
 // On the home screen he bats: the match's own guard, pick-up and lofted straight drive (recorded from real batting), one six every HIT.every seconds
@@ -4155,7 +4182,7 @@ function heroPeople() {
 function heroCam() {
   const key = W + 'x' + H + hero.kind;
   if (heroView?.key !== key) {
-    const r = $(hero.kind === 'me' ? 'mypSheet' : 'menu').querySelector(hero.kind === 'me' ? '.card' : '.hpanel').getBoundingClientRect(), wide = r.width < W * .8 && r.left > W * .2, me = hero.kind === 'me';
+    const r = (hero.kind === 'club' ? (clubMaking() ? $('cForm') : $('cMain').querySelector('.cteam')) : $(hero.kind === 'me' ? 'mypSheet' : 'menu').querySelector(hero.kind === 'me' ? '.card' : '.hpanel')).getBoundingClientRect(), wide = r.width < W * .8 && r.left > W * (hero.kind === 'club' ? .1 : .2), me = hero.kind === 'me';
     const x = wide ? r.left / 2 / W : .5, top = me ? .15 : wide ? .24 : .2, foot = wide ? (me ? 1.05 : .95) : clamp(r.top / H, .3, .8), tall = wide ? (me ? 1.35 : 1.85) : me ? .95 : 1.25;   // metres of him seen between top and foot
     heroView = { key, x, top, m: tall / Math.max(.15, foot - top) };
   }
@@ -4216,7 +4243,7 @@ function openMyp(i) {
   mypAll = false; mypCropClose(); renderMyp(); showScreen('myplayer');
 }
 $('mypOpen').addEventListener('click', () => openMypList('settings'));
-$('goMyp').addEventListener('click', () => openMypList('menu'));
+$('goMyp').addEventListener('click', () => openMypList('settings'));
 $('mypListBack').addEventListener('click', () => { if (mypFrom === 'settings') { showMyp(); showScreen('settings'); } else showScreen('menu'); });
 $('mypAdd').addEventListener('click', () => openMyp(-1));
 $('mypList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
@@ -6121,9 +6148,10 @@ for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, e => { 
 function armHold() { holdBall = humanSeen && !quiet && !!inn && !!inn.userBats && M?.mode !== 'nets'; }
 let nextGap = BALL_GAP;   // the pause before the next ball: shorter once a wicket has been watched or tapped past
 // A tap while the ball is in play or its result shows: faster; after a wicket, straight on (no replay, no waiting)
+let movedAt = -1e9; const justMoved = e => e.isTrusted && performance.now() - movedAt < 400;   // the second press of a double one doesn't bowl, aim or choose a bowler
 function hurry() {
   if (phase === 'result' && !RP && celebrate?.out && !celebrate.win && !celEnd(celebrate) && M?.mode !== 'nets') {
-    if (phaseT > .9 && clock >= protectUntil) { rec.shown = true; nextGap = 0; afterBall(); } return; }
+    if (phaseT > .9 && clock >= protectUntil) { rec.shown = true; nextGap = 0; movedAt = performance.now(); afterBall(); } return; }
   setFF(true);
 }
 function skipGap() {
@@ -6753,6 +6781,7 @@ function endMatch() {
 // The payload is JSON, deflated where the browser can, base64url, with a check (CHAL.salt) so an edited score is refused.
 // Records: only your own innings goes into your players' records (recordCareers of that innings); the match counts as played.
 const CHAL = { salt: 'stumpflare-challenge-v1', nameKey: 'cricket-rush-name', v: 1 };
+const CHAL_KEPT = 'cricket-rush-challenge';   // the last target I set, to send again from Challenges
 let chalSetup = false, chalLink = '', chalIncoming = null;
 const chalMyName = () => { try { return localStorage.getItem(CHAL.nameKey) || ''; } catch (e) { return ''; } };
 const chalSaveName = n => { try { localStorage.setItem(CHAL.nameKey, n); } catch (e) {} };
@@ -6778,7 +6807,7 @@ const chalPack = o => linkPack(CHAL.salt, o);
 async function chalUnpack(t) { const o = await linkUnpack(CHAL.salt, t); if (o.v !== CHAL.v) throw new Error('bad version'); return o; }
 // links always lead to the game's own site; inside another site's frame (itch.io) the page's own address can't be shared
 const CHAL_HOME = 'https://stumpflare.starquill.org/';
-const chalBase = () => /(^|\.)(starquill\.org|pages\.dev|github\.io)$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + location.pathname : CHAL_HOME;
+const chalBase = () => /(^|\.)(starquill\.org|pages\.dev|github\.io)$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : CHAL_HOME;
 const chalUrl = (k, t) => chalBase() + '#' + k + '=' + t;
 // an innings as plain figures, and back (on a copy of the batting side carrying the setter's names)
 function innPack(i) {
@@ -6817,7 +6846,7 @@ async function chalInningsDone() {
     const d = { v: CHAL.v, n: c.name, a: t(i.bat), b: t(i.bowl), o: M.overs, df: Math.max(0, DIFFS.indexOf(M.diff)), nb: nbRule(), cd: M.cond,
                 na: chalNames(i.bat), nbw: chalNames(i.bowl), i: innPack(i) };
     phase = 'over'; recordCareers(); careerCache = null; clearMatch();
-    chalLink = chalUrl('c', await chalPack(d));
+    chalLink = chalUrl('c', await chalPack(d)); try { localStorage.setItem(CHAL_KEPT, JSON.stringify({ l: chalLink, t: i.bat.name + ' ' + i.runs + '/' + i.wkts })); } catch (e) {}
     const tt = $('endTitle'); tt.textContent = 'TARGET SET'; tt.className = 'result';
     $('endSub').textContent = i.bat.name + ' ' + i.runs + '/' + i.wkts + ' in ' + ovWords(i.balls) + '. Send it to a friend: they chase ' + (i.runs + 1) + ' as ' + i.bowl.name + '.';
     chalEndCommon([i], 'Your friend opens the link on a phone or computer and bats as ' + i.bowl.name + '. When they finish they can send the result back to you.');
@@ -6851,6 +6880,7 @@ function chalEndCommon(list, note) { chalSayText = '';
   $('chalNote').hidden = false; $('chalNote').textContent = note; $('chalBtns').hidden = !chalLink;
   $('chalSend').textContent = 'Send to a friend'; $('chalCopy').textContent = 'Copy link';
   $('again').textContent = M.chal.cc ? 'My Club' : M.chal.role === 'set' ? 'Bat again' : 'Challenge back';
+  if (M.chal.role === 'result') $('endDay').hidden = true; else endDay();   // an innings for a friend keeps the daily streak too
   renderTabs('endTabs', 'endCard', list.length - 1);
   showScreen('end');
 }
@@ -7005,7 +7035,7 @@ window.CR_CHAL = () => chalLink;   // (tests)
 // phone. Each browser keeps its own copy of a site's saves (the Play app runs in the phone's default browser, which may not be the
 // one you played in). Nothing is uploaded: the data travels in the part of the link after #, which never reaches the server.
 // Player photos stay behind (up to 160 KB each, too long for a link); those players keep everything else and a ready-made face.
-const PROG = { salt: 'stumpflare-progress-v1', v: 1, skip: new Set(['cricket-rush-gfx']) };   // graphics quality suits one device
+const PROG = { salt: 'stumpflare-progress-v1', v: 1, skip: new Set(['cricket-rush-gfx', CHAL_KEPT]) };   // graphics quality suits one device
 const progOwn = k => /^(cricket|boundary)-rush-/.test(k) && !PROG.skip.has(k);
 function progKeys() { const out = []; try { for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (progOwn(key)) out.push(key); } } catch (e) {} return out; }
 function progCollect() {
@@ -7494,10 +7524,14 @@ function renderTabs(tabsId, cardId, sel) {
 
 // ----------------------------------------------------------------------- screens
 const SCREENS = ['xp', 'event', 'store', 'club', 'journey', 'goals', 'lastover', 'howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
+// A tap that changes the screen as the finger goes down must not also press what has just come up under it (testers, 1 January 2027: the tap that
+// moved on from the last wicket pressed "Start the chase", and a double tap on "Main menu" opened something on the home screen)
+let screenAt = -1e9, downAt = -1e9; window.addEventListener('pointerdown', () => { downAt = performance.now(); }, true);
+document.addEventListener('click', e => { if (e.isTrusted && e.detail && (downAt <= screenAt && performance.now() - downAt < 3000 || performance.now() - screenAt < 350)) { e.stopPropagation(); e.preventDefault(); } }, true);
 function showScreen(id) { if (id !== 'end') { $('winningBall').hidden = true; $('chaseBar').hidden = true; $('dailyShare').hidden = true; $('end').classList.remove('retry'); }
   // a screen opens at its top (it kept the old scroll: Resume and Back were off screen; breaker playtest, 22 December 2026)
-  if (id && $(id)?.hidden) $(id).scrollTop = 0;
-  for (const s of SCREENS) $(s).hidden = s !== id; if (id === 'menu') { renderQuickLine(); homeLines(); } heroSet(id); $('game').classList.toggle('still', !!hero && !heroLive()); syncWake(id); }
+  const fresh = id && $(id)?.hidden; if (fresh) screenAt = performance.now();   // (the scroll is set once it shows: a hidden screen ignores it)
+  for (const s of SCREENS) $(s).hidden = s !== id; if (fresh) $(id).scrollTop = 0; if (id === 'menu') { renderQuickLine(); homeLines(); } heroSet(id); gnav(); $('game').classList.toggle('still', !!hero && !heroLive()); syncWake(id); }
 // Everything on the home screen that changes (coins, cards, tokens, places), drawn each time it opens: some ways back to it kept the old numbers (owner, 31 December 2026)
 function homeLines() { renderRecord(); renderSeriesLine(); renderTournamentLine(); renderJourneyLine(); renderXpLine(); renderClubLine(); renderHome(); }
 // Keep the screen awake while a match is on (owner, 22 November 2026: phones dimmed and locked mid-chase): during play, the toss
@@ -7512,8 +7546,8 @@ function syncWake(id) {
   } else if (!wakeWant && wakeLock) { const l = wakeLock; wakeLock = null; l.release().catch(() => {}); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && wakeWant) syncWake(SCREENS.find(s => !$(s).hidden) ?? null); });
-// Quitting a Journey, My Club, event or friend's match goes back to its own screen, not to the main menu
-function leaveMatch() { const go = !M ? null : M.journey != null ? showJourney : M.club != null || M.chal?.cc ? showClub : M.event ? () => showEvent() : null; toMenu(); if (go) go(); }
+// Quitting a Journey, My Club, event, cup, challenge or friend's match goes back to its own screen, not to the main menu
+function leaveMatch() { const go = !M ? null : M.journey != null ? showJourney : M.club != null || M.chal?.cc ? showClub : M.event ? () => showEvent() : M.tournamentId ? showTournament : M.mode === 'chase' || M.chal ? () => { renderLevels(); showScreen('chaseMenu'); } : null; toMenu(); if (go) go(); }
 function toMenu() {
   firstTidy(); goalClear(); hl = null; hlSeed = 0; hlTag();
   M = null; inn = null; ball = null; phase = 'menu'; paused = false; bowlWant = null; countStop(); setFF(false); holdBall = false;
@@ -7526,7 +7560,7 @@ function toMenu() {
 
 // match setup (remembered in this browser)
 const setup = { a: 0, b: 1, overs: 5, diff: 1, autoBowl: true, series: 0, league: 'international', tournament: false, noBall: 2 };
-try { Object.assign(setup, JSON.parse(localStorage.getItem('boundary-rush-setup') || '{}')); } catch (e) {}
+try { Object.assign(setup, JSON.parse(localStorage.getItem('boundary-rush-setup') || '{}')); if (!TEAMS[setup.a] || !TEAMS[setup.b] || setup.a === setup.b) Object.assign(setup, { a: 0, b: 1, league: 'international' }); if (!DIFFS[setup.diff]) setup.diff = 1; } catch (e) {}
 function saveSetup() { try { localStorage.setItem('boundary-rush-setup', JSON.stringify(setup)); } catch (e) {} }
 function optButtons(boxId, items, isOn, onPick) {
   const box = $(boxId);
@@ -7630,7 +7664,7 @@ function renderSettings(){
   optButtons('diffPick',DIFFS.map(d=>({html:d.name})),(it,k)=>k===setup.diff,(it,k)=>{setup.diff=k;saveSetup();renderSettings();});
   optButtons('bowlPick',[{v:true,html:'Computer bowls'},{v:false,html:"I'll bowl"}],it=>it.v===setup.autoBowl,it=>{setup.autoBowl=it.v;saveSetup();renderSettings();});
   optButtons('nbPick',[{v:0,html:'Off'},{v:1,html:'On'},{v:2,html:'On, with a free hit'}],it=>it.v===setup.noBall,it=>{setup.noBall=it.v;saveSetup();renderSettings();});
-  $('setNext').hidden=settingsFrom!=='pause';
+  $('setNext').hidden=settingsFrom!=='pause';$('setMore').hidden=settingsFrom!=='menu';
 }
 function openSettings(from){settingsFrom=from;renderSettings();$('progCopy').textContent='Copy progress link';showScreen('settings');}
 function closeSettings(){if(settingsFrom==='pause')showScreen('pause');else if(settingsFrom==='setup'){renderSetup();showScreen('setup');}else showScreen('menu');}
@@ -7795,7 +7829,7 @@ function recordTournamentMatch(winner){
 // A mini series: best of 3 or 5 against one team, saved after every match so it can be continued later.
 const SERIES_KEY = 'cricket-rush-series';
 let series = null;
-try { series = JSON.parse(localStorage.getItem(SERIES_KEY) || 'null'); if (series && !TEAMS[series.a]) series = null; } catch (e) {}
+try { series = JSON.parse(localStorage.getItem(SERIES_KEY) || 'null'); if (series && !(TEAMS[series.a] && TEAMS[series.b] && Array.isArray(series.games))) series = null; } catch (e) {}
 function saveSeries() { try { localStorage.setItem(SERIES_KEY, JSON.stringify(series)); } catch (e) {} }
 function newSeries() {
   series = { n: setup.series, a: setup.a, b: setup.b, overs: setup.overs, diff: setup.diff, noBall: setup.noBall, games: [], stats: {} };
@@ -7893,7 +7927,7 @@ function renderEndOptions() {
 // match (goalsBoard()), ticked off as they happen (goalToast(), the three pips by the over), and paid at once into COIN_KEY, for the
 // journey mode to come. M.goals = [{id, tier, n, c, done}], kept in the saved match. Not in friends' challenges or Super Overs.
 const GOAL_KEY = 'cricket-rush-goals', COIN_KEY = 'cricket-rush-coins';
-const TIERS = [{ name: 'Bronze', coins: 50 }, { name: 'Silver', coins: 100 }, { name: 'Gold', coins: 200 }], goalBonus = gs => gs.length > 2 ? 150 : 50;   // for doing them all
+const TIERS = [{ name: 'Bronze', coins: 50 }, { name: 'Silver', coins: 100 }, { name: 'Gold', coins: 200 }], goalBonus = gs => M?.club != null ? 0 : gs.length > 2 ? 150 : 50;   // for doing them all
 // t(n) the words, ic(n) the badge, hit(o, b, i, c) does this ball count (sum: the best figure so far instead of a count)
 const boundaryAt = (o, b, runs, lo, hi) => o.runs === runs && Math.abs(b.play.angle) > lo && Math.abs(b.play.angle) < hi;
 const GOALS = {
@@ -7952,29 +7986,39 @@ function pickGoals() {   // three from 10 overs up, one of each tier; two in 2 a
   });
   s.last = used; s.deal = { k, h: +(goalEase() < 1), g: M.goals }; saveGoals(s);
 }
-const goalPay = () => M?.journey != null && !M.noPay;   // coins for goals in Journey only (owner, same day: normal matches gave far too many); elsewhere they are for the fun of it
-const goalCoins = gs => !goalPay() ? 0 : gs.reduce((t, g) => t + (g.done && !g.paid ? TIERS[g.tier].coins : 0), 0) + (gs.every(g => g.done) && !gs.every(g => g.paid) ? goalBonus(gs) : 0);
+const goalWorth = g => (M?.club != null ? CLUB_GOALS : TIERS.map(t => t.coins))[g.tier], goalPay = () => M?.club != null ? !!club && !(M.noPay ??= !clubOpen()) : M?.journey != null && !M.noPay;   // coins for goals in Journey only (owner, same day: normal matches gave far too many); elsewhere they are for the fun of it
+const goalCoins = gs => !goalPay() ? 0 : gs.reduce((t, g) => t + (g.done && !g.paid ? goalWorth(g) : 0), 0) + (gs.every(g => g.done) && !gs.every(g => g.paid) ? goalBonus(gs) : 0);
 const sameGoals = m => m && m.goals && phase !== 'over' ? m.goals.map(g => ({ ...g, ...g.was, was: undefined, c: 0, done: false })) : undefined;   // a match started again: the same goals, from the start
 function goalCards(gs, mode) {   // mode: 'new' before the match, 'live' during it, 'end' after
   return gs.map((g, k) => '<div class="gcard t' + g.tier + (g.done ? ' done' : mode === 'end' ? ' missed' : '') + '" style="--k:' + k + '"><div class="gbadge"><b>' + (g.done ? '✓' : GOALS[g.id].ic(g.n)) + '</b></div>' +
     '<div class="gtext"><small>' + TIERS[g.tier].name + '</small><p>' + esc(goalText(g)) + '</p>' +
     (mode !== 'new' && !g.done && g.n > 1 ? '<div class="gbar"><i style="width:' + Math.min(100, 100 * g.c / g.n) + '%"></i></div><em>' + Math.min(g.c, g.n) + ' / ' + g.n + '</em>' : '') + '</div>' +
-    (goalPay() ? '<div class="gcoin"><i></i>' + TIERS[g.tier].coins + '</div>' : '') + '</div>').join('');
+    (goalPay() ? '<div class="gcoin"><i></i>' + goalWorth(g) + '</div>' : '') + '</div>').join('');
 }
 function goalList(id, mode) {   // the same cards, small, in the pause menu, at the break and on the end screen
   const el = $(id), gs = M?.mode === 'match' && M.goals; el.hidden = !gs; if (!gs) return;
   const won = goalCoins(gs), all = gs.every(g => g.done);
-  el.innerHTML = '<div class="ghead"><span>' + (mode === 'end' && all ? 'All goals done!' + (goalPay() ? ' Bonus +' + goalBonus(gs) : '') : 'Goals') + '</span>' + (mode === 'end' && goalPay() ? '<b>' + (won ? '+' + won : '0') + '<i></i></b><small>You have ' + coins() + '</small>' : '') + '</div><div class="gcards">' + goalCards(gs, mode) + '</div>';
+  el.innerHTML = '<div class="ghead"><span>' + (mode === 'end' && all ? 'All goals done!' + (goalPay() && goalBonus(gs) ? ' Bonus +' + goalBonus(gs) : '') : 'Goals') + '</span>' + (mode === 'end' && goalPay() ? '<b>' + (won ? '+' + won : '0') + '<i></i></b><small>You have ' + coins() + '</small>' : '') + '</div><div class="gcards">' + goalCards(gs, mode) + '</div>';
 }
 function goalPips() {
   const el = $('goalPips'), gs = M?.mode === 'match' && inn?.userBats && !inn.superOver && M.goals; el.hidden = !gs; if (!gs) return;
   const h = gs.map(g => '<i class="t' + g.tier + (g.done ? ' done' : '') + '"></i>').join(''); if (el.innerHTML !== h) el.innerHTML = h;
 }
+// Both sides face to face, with the ground between them (owner, 1 January 2027: like FC Mobile's match-up). The players are the card pictures in each side's colours.
+function matchUp() {
+  const R = M.teams.map(teamRating), c = M.cond || COND0;
+  M.teams.slice(0, 2).forEach((T, k) => { const p = T.players.slice().sort((a, b) => k ? (b.type ? b.bowl : 0) - (a.type ? a.bowl : 0) : b.bat - a.bat)[0], T2 = FIG_TONES[T.id], h = Math.floor(nameFrac(p.key || p.name) * 997);
+    const key = [k ? /[FM]/.test(p.type || 'F') ? 'pace' : 'spin' : h % 2 ? 'bat' : 'drive', T.col, T.dark || '#1b2350', p.face?.[1] ?? (T2 ? T2[h % T2.length] : [1, .85, .68, .76][h % 4]), 0].join('|'), u = FIG.url.get(key); if (!u && !FIG.todo.includes(key)) { FIG.todo.push(key); figNext(); }
+    const el = $(k ? 'vsB' : 'vsA'), solo = T.league == null && !/ /.test(T.name); el.style.setProperty('--kit', T.col);
+    el.innerHTML = '<span class="fig' + (u ? ' on" style="background-image:url(' + u + ')' : '') + '" data-fig="' + esc(key) + '"></span><div class="vsid">' + crest(T.name, T.col, T.dark || '#1b2350', solo ? T.short : '') + '<b>' + esc(T.name) + '</b><span class="ovr"><small>OVR</small><b>' + R[k].overall + '</b></span></div>'; });
+  $('vsVen').innerHTML = '<b>' + esc(GROUNDS[c.g].name) + '</b><small>' + [TIMES[c.t].name, SKIES[c.s].name, PITCHES[c.p].name].join(' · ') + '</small>'; $('vsVen').dataset.t = c.t;
+  $('vsBars').innerHTML = [['Batting', 'bat'], ['Bowling', 'bowl']].map(([n, k]) => '<div><b class="' + (R[0][k] >= R[1][k] ? 'hi' : '') + '">' + R[0][k] + '</b><span><small>' + n + '</small><i style="--a:' + Math.round(100 * clamp(.5 + (R[0][k] - R[1][k]) / 80, .1, .9)) + '%"></i></span><b class="' + (R[1][k] >= R[0][k] ? 'hi' : '') + '">' + R[1][k] + '</b></div>').join('');
+}
 function goalsBoard(then, sub = '') {   // before the match
   pickGoals(); if (!M.goals) return then();
-  $('goalsCards').innerHTML = goalCards(M.goals, 'new'); $('goalsCoins').textContent = coins(); $('goalsCoins').parentElement.hidden = $('goalsAll').hidden = !goalPay(); $('goalsBonus').textContent = '+' + goalBonus(M.goals); $('goalsGo').onclick = () => { audio(); then(); };
-  $('goalsPay').textContent = goalPay() ? '' : M.noPay ? ' You already have today\'s coins from replays.' : M.event ? ' 5 tokens for each.' : ' Each one gives extra XP.';
-  $('goalsVs').textContent = sub; $('goalsVs').hidden = !sub; showScreen('goals'); sndWhoosh(.6);
+  $('goalsCards').innerHTML = goalCards(M.goals, 'new'); $('goalsCoins').textContent = coins(); $('goalsCoins').parentElement.hidden = !goalPay(); $('goalsAll').hidden = !goalPay() || !goalBonus(M.goals); $('goalsBonus').textContent = '+' + goalBonus(M.goals); $('goalsGo').onclick = () => { audio(); then(); };
+  $('goalsPay').textContent = M.event ? '5 tokens each.' : M.journey != null ? goalPay() ? '' : 'You have today\'s coins from replays.' : (goalPay() ? '' : M.club != null ? 'You have today\'s coins. ' : '') + (xp.goalDay !== dayKey() ? 'Do them all for a mystery card.' : '');
+  $('goalsVs').textContent = sub || M.overs + ' overs'; matchUp(); showScreen('goals'); sndWhoosh(.6);
 }
 let goalQ = [], goalUntil = 0;
 function goalBall(o) {   // after recordBall: did it count?
@@ -7991,9 +8035,9 @@ function goalBall(o) {   // after recordBall: did it count?
 function goalStep() {   // one at a time, once the shot's own banner and the batter's card have had their moment
   if (goalUntil) { if (clock > goalUntil || phase === 'flight' || phase === 'runup' && clock > goalUntil - 1.9) { goalUntil = 0; $('goalTag').hidden = true; } return; }
   if (!goalQ.length || RP || bcUntil || !(phase === 'wait' || phase === 'result' && phaseT > 1.1)) return;
-  const { g, all } = goalQ.shift(), el = $('goalTag'), n = all ? goalBonus(M.goals) : TIERS[g.tier].coins;
+  const { g, all } = goalQ.shift(), el = $('goalTag'), n = all ? goalBonus(M.goals) : goalWorth(g);
   el.className = 'hud ' + (all ? 'tall' : 't' + g.tier);
-  el.innerHTML = '<div class="gbadge"><b>✓</b></div><div class="gtext"><small>' + (all ? 'All goals done' : 'Goal complete') + '</small><p>' + (all ? goalPay() ? 'Bonus!' : 'Well played!' : esc(goalText(g))) + '</p></div>' + (goalPay() ? '<div class="gcoin"><i></i>+' + n + '</div>' : '');
+  el.innerHTML = '<div class="gbadge"><b>✓</b></div><div class="gtext"><small>' + (all ? 'All goals done' : 'Goal complete') + '</small><p>' + (all ? goalPay() && n ? 'Bonus!' : 'Well played!' : esc(goalText(g))) + '</p></div>' + (goalPay() && n ? '<div class="gcoin"><i></i>+' + n + '</div>' : '');
   hideCard(); el.hidden = false; goalUntil = clock + 3.4; goalPips(); sndPerfect(); if (all) sndStinger('streak'); buzz('perfect');
 }
 function goalClear() { goalQ = []; goalUntil = 0; $('goalTag').hidden = true; $('goalPips').hidden = true; }
@@ -8055,7 +8099,7 @@ function lgEnd(won) {   // your league match goes into the table, then the rest 
   if (S.nat) capAdd(); const W = S.world, head = champ ? S.cup + ' winners!' : was === 'final' ? 'Runners-up' : was !== 'league' ? (nx ? 'You are in the final!' : 'Out in the semi-final') : !nx ? 'You finished ' + nth(pos) + (W ? ' in your group' : '') : nx.stage !== 'league' ? 'You are in the semi-final!' : nth(pos) + (W ? ' in your group' : ' in the table');
   return { first, champ, head, more: champ ? '' : nx ? 'Next: ' + lgName(st, lgOpp(nx) + 1) : was === 'league' ? W ? 'The top two go through. You can play another cup.' : 'The top four go through. A new season is ready.' : lgName(st, L.winner) + (W ? ' won the cup. You can play another.' : ' won the league. A new season is ready.'), pts: lgRows(L).find(r => !r.id).pts };
 }
-function renderJourneyLine() { const el = $('journeyLine'); if (el) el.textContent = !journey ? 'From the street to your country' : journey.name + ' · ' + (jPart(jLast()).done ? (JSTAGES[jLast()].cup ? JSTAGES[jLast()].cup + ' winner' : jYou(jLast()).name + ' · Tour won') : JSTAGES[jLast()].name + ' · ' + (jTour(jLast()) ? jYou(jLast()).name : jLg(jLast()) ? nth(lgPos(jLg(jLast()))) : jTotal(jLast()) + ' ★')); }
+function renderJourneyLine() { const el = $('journeyLine'); if (el) el.textContent = !journey ? 'Start your career' : (jPart(jLast()).done ? (JSTAGES[jLast()].cup ? JSTAGES[jLast()].cup + ' winner' : jYou(jLast()).name + ' · Tour won') : JSTAGES[jLast()].name + ' · ' + (jTour(jLast()) ? jYou(jLast()).name : jLg(jLast()) ? nth(lgPos(jLg(jLast()))) : jTotal(jLast()) + ' ★')); }
 function showJourney() {
   if (!journey) return journeyNew();
   if (M) { hl = null; toMenu(); }
@@ -8367,32 +8411,42 @@ async function figMake(k) {
     for (let q = 0; q < 3; q++) d[o + q] = all[i + q] * (1 + R * (a[q] - 1) + G * (b[q] - 1) + S * (s[q] - 1)); d[o + 3] = al; }
   cv.width = w; g.putImageData(out, 0, 0); return URL.createObjectURL(await new Promise((ok, no) => cv.toBlob(x => x ? ok(x) : no(), 'image/png')));
 }
-const crest = (name, A, B) => '<svg class="crest" viewBox="0 0 80 92" aria-hidden="true"><path d="M40 3 74 13V46Q74 74 40 89 6 74 6 46V13Z" fill="' + B + '" stroke="#ffe9a3" stroke-width="3.500" stroke-linejoin="round"/><path d="M40 11 67 19V46Q67 68 40 80 13 68 13 46V19Z" fill="' + A + '"/><path d="M40 11 67 19V46Q67 68 40 80Z" fill="#0003"/><text x="40" y="56" text-anchor="middle" font-family="Rush Display,Impact,sans-serif" font-weight="800" font-style="italic" font-size="31" fill="' + onCol(A) + '">' + esc(name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase()) + '</text></svg>';
+const crest = (name, A, B, ini = '') => '<svg class="crest" viewBox="0 0 80 92" aria-hidden="true"><path d="M40 3 74 13V46Q74 74 40 89 6 74 6 46V13Z" fill="' + B + '" stroke="#ffe9a3" stroke-width="3.500" stroke-linejoin="round"/><path d="M40 11 67 19V46Q67 68 40 80 13 68 13 46V19Z" fill="' + A + '"/><path d="M40 11 67 19V46Q67 68 40 80Z" fill="#0003"/><text x="40" y="56" text-anchor="middle" font-family="Rush Display,Impact,sans-serif" font-weight="800" font-style="italic" font-size="' + (ini ? 24 : 31) + '" fill="' + onCol(A) + '">' + esc(ini || name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase()) + '</text></svg>';
 const clubPos = id => ({ Keeper: 'WK', Batter: 'BAT', 'All-rounder': 'ALL' })[clubRole(id)] || 'BOWL';
 function clubTile(id, k) { const c = CLUBBERS.get(id), p = clubP(id), up = c ? Math.min(CLUB_UP, club.own[id] - 1) : 0;
   return '<button type="button" class="ctilep ' + (c ? cardCls(c) : 'r' + tierOf(p)) + '" data-id="' + esc(id) + '" aria-pressed="' + (clubTap === id) + '"><em>' + cardRate(p) + (up ? '<i>+' + up + '</i>' : '') + '<small>' + clubPos(id) + '</small></em><q class="tier">' + RARITY[c ? kindOf(id) : tierOf(p)] + '</q>' + figArt(id) + (id === 'me' ? clubArt(id) : '') + '<b>' + esc(p.name) + '</b>' + (c?.special ? '<small class="cspec">' + c.special + '</small>' : '') + '<small class="crole">' + clubRole(id) + '</small><small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small></button>'; }
 function clubStrength(xi) { return teamRating({ players: xi.map(clubP) }).overall; }
-function renderClubLine() { const el = $('clubLine'); if (el) el.textContent = club ? club.name + ' · ' + CLUB_DIVS[club.div].name + ' · ' + club.pts + '/' + CLUB_NEED[club.div] : 'Collect players, build a team'; }
+function renderClubLine() { const el = $('clubLine'); if (el) el.textContent = club ? CLUB_DIVS[club.div].name + ' · ' + club.pts + '/' + CLUB_NEED[club.div] : 'Collect players, build a team'; }
 let clubCol = 0;
 function clubForm() {
-  clubCol = club ? club.col : 0; $('cForm').hidden = false; $('cMain').hidden = true; $('cEdit').hidden = true; $('cName').textContent = club ? 'Edit club' : 'My Club'; $('cWelcome').hidden = !!club; $('cInput').value = club ? club.name : ''; $('cErr').textContent = ''; $('cGo').textContent = club ? 'Save' : 'Start';
-  clubCols(); if ($('club').hidden) showScreen('club');
+  clubCol = club ? club.col : 0; $('cForm').hidden = false; $('cMain').hidden = true; $('cEdit').hidden = true; $('cName').textContent = club ? 'Edit club' : 'Create your club'; $('club').classList.remove('hub', 'team', 'friend'); $('club').classList.add('make'); $('cWelcome').hidden = $('cGift').hidden = !!club; $('cInput').value = club ? club.name : ''; $('cErr').textContent = ''; $('cGo').textContent = club ? 'Save' : 'Start';
+  clubCols(); if ($('club').hidden) showScreen('club'); else { heroSet('club'); gnav(); }
 }
-function clubCols() { $('cCols').innerHTML = CLUB_COLS.map((c, i) => '<button type="button" role="radio" data-c="' + i + '" aria-checked="' + (i === clubCol) + '" aria-label="Colour ' + (i + 1) + '" style="background:' + c + '"></button>').join(''); }
+const clubNew = () => $('cInput').value.trim() || $('cInput').placeholder;
+function clubCols() {   // the colours as shirts, and everything that wears them: the badge, the cards and the player behind (heroSet)
+  const A = CLUB_COLS[clubCol], tee = c => '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M28 8 L10 18 L4 38 L18 42 L20 34 V74 H60 V34 L62 42 L76 38 L70 18 L52 8 Q40 20 28 8Z" fill="' + c + '" stroke="#ffffff59" stroke-width="2" stroke-linejoin="round"/><path d="M28 8 Q40 20 52 8 L47 7 Q40 14 33 7Z" fill="#1b2350"/></svg>';
+  $('cCols').innerHTML = CLUB_COLS.map((c, i) => '<button type="button" role="radio" data-c="' + i + '" aria-checked="' + (i === clubCol) + '" aria-label="Colour ' + (i + 1) + '">' + tee(c) + '</button>').join(''); clubBadge();
+  $('cFan').innerHTML = ['keep', 'bat', 'pace'].map(k => { const key = [k, A, '#1b2350', 1, 0].join('|'), u = FIG.url.get(key); if (!u && !FIG.todo.includes(key)) { FIG.todo.push(key); figNext(); } return '<span class="ctilep r0"><span class="fig' + (u ? ' on" style="background-image:url(' + u + ')' : '') + '" data-fig="' + esc(key) + '"></span></span>'; }).join('');
+  $('cFoils').innerHTML = ('<span>' + FOIL + '</span>').repeat(3); $('cDivs').innerHTML = [1, 2, 3].map(n => '<span class="cdv' + (n === 3 ? ' on' : '') + '">' + n + '</span>').join('');
+}
+function clubBadge() { $('cBadge').innerHTML = crest(clubNew(), CLUB_COLS[clubCol], '#1b2350'); }
+let clubTyping = 0; $('cInput').addEventListener('input', () => { clubBadge(); clearTimeout(clubTyping); clubTyping = setTimeout(() => { if (!$('cForm').hidden && !$('club').hidden) heroSet('club'); }, 450); });   // (the shirt's lettering once he stops typing)
 function showClub() {
   if (M) { hl = null; toMenu(); } if (!club) return clubForm();
   if (!clubXIok(club.xi)) { club.xi = clubBest('me'); saveClub(); }
   const D = CLUB_DIVS[club.div], saved = loadMatch()?.club, opp = clubOpp(club.div * 10 + club.next), mine = clubStrength(club.xi), going = saved != null;
-  $('cForm').hidden = true; $('cMain').hidden = false; $('cEdit').hidden = going; $('cName').textContent = club.name; $('cDiv').textContent = D.name; $('cPts').innerHTML = '<b>' + club.pts + '</b> / ' + CLUB_NEED[club.div] + ' points';
+  $('cForm').hidden = true; $('club').classList.remove('make'); $('cMain').hidden = false; $('cEdit').hidden = going; $('cName').textContent = club.name; $('cDiv').textContent = D.name; $('cPts').innerHTML = '<b>' + club.pts + '</b> / ' + CLUB_NEED[club.div] + ' points';
   $('club').querySelector('.jbar i').style.width = 100 * club.pts / CLUB_NEED[club.div] + '%';
-  $('cNote').textContent = 'A win is 3 points, a tie 1. At ' + CLUB_NEED[club.div] + ': ' + (CLUB_DIVS[club.div + 1] ? CLUB_DIVS[club.div + 1].name + ' and a card.' : club.champ ? 'champions again, and a card.' : 'champions, and a legend.');
-  $('cVs').innerHTML = '<div>' + crest(club.name, CLUB_COLS[club.col], '#1b2350') + '<b>' + esc(club.name) + '</b><strong>' + mine + '</strong></div><span>' + (going ? 'Carry on' : 'Next') + '<i>V</i>strength</span><div>' + crest(opp.name, opp.col, opp.dark) + '<b>' + esc(opp.name) + '</b><strong>' + teamRating(opp).overall + '</strong></div>'; $('cTabS').textContent = mine; $('cMain').classList.toggle('team', clubTab); $('cTabM').setAttribute('aria-pressed', !clubTab); $('cTabT').setAttribute('aria-pressed', clubTab); $('cPlay').textContent = going ? 'Carry on' : 'Play';
-  $('cCards').hidden = !xp.cards; $('cCards').innerHTML = FOIL + '<span><b>Open ' + plural(xp.cards, 'card') + '</b><small>New players for your team</small></span>'; $('cStr').textContent = 'strength ' + mine;
+  const prize = CLUB_DIVS[club.div + 1] ? CLUB_DIVS[club.div + 1].name + ' + a card' : club.champ ? 'champions + a card' : 'champions + a legend';
+  $('cNote').innerHTML = '<span>Win: 3 points' + (clubOpen() ? ' + ' + CLUB_COINS + ' coins' : ' (today\'s coins done)') + '</span><span>At ' + CLUB_NEED[club.div] + ': ' + prize + '</span>';
+  $('cVs').innerHTML = '<div>' + crest(club.name, CLUB_COLS[club.col], '#1b2350') + '<b>' + esc(club.name) + '</b><strong>' + mine + '</strong></div><span><i>V</i></span><div>' + crest(opp.name, opp.col, opp.dark) + '<b>' + esc(opp.name) + '</b><strong>' + teamRating(opp).overall + '</strong></div>'; $('cPlay').textContent = going ? 'Carry on' : 'Play';
+  for (const [c, v] of [['hub', !clubTab], ['team', clubTab === true], ['friend', clubTab === 'friend']]) { $('cMain').classList.toggle(c, v); $('club').classList.toggle(c, v); }
+  $('cCards').innerHTML = '<b>Cards</b>' + FOIL + '<small>' + (xp.cards ? plural(xp.cards, 'card') + ' to open' : 'Your collection') + '</small>' + (xp.cards ? '<i class="dot">' + xp.cards + '</i>' : ''); $('cStr').innerHTML = '<small>OVR</small><b>' + mine + '</b>'; $('cFDot').hidden = !rivals.wait;
   const by = l => l.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))), xi = club.xi.slice().sort((a, b) => clubP(b).bat - clubP(a).bat), bench = by(clubAll().filter(id => !club.xi.includes(id)));
   $('cXI').innerHTML = xi.map(clubTile).join(''); $('cBench').innerHTML = bench.length ? bench.map(clubTile).join('') : '<p class="gsub">Open mystery cards to find more players.</p>';
-  const found = Object.keys(club.own).filter(id => /^[plb]:/.test(id)).length; $('cHave').textContent = found + ' of ' + (TEAMS.filter(t => t.league !== 'ipl').length * 11 + LEGENDS.length + BRONZE.length) + ' found'; { const top = clubStrength(clubBest('me')); $('cBest').hidden = top <= mine; $('cBest').textContent = 'Pick best team (+' + (top - mine) + ')'; }
-  $('cMsg').classList.toggle('on', !!(clubSay || clubTap)); $('cMsg').textContent = clubSay || (clubTap ? 'Now tap who he swaps with.' : bench.length ? 'Tap a player to swap him.' : ''); clubSay = '';
-  clubSwap(mine); ccPanel(); if ($('club').hidden) showScreen('club');
+  const found = Object.keys(club.own).filter(id => /^[plb]:/.test(id)).length; $('cHave').textContent = found + ' of ' + (TEAMS.filter(t => t.league !== 'ipl').length * 11 + LEGENDS.length + BRONZE.length); { const top = clubStrength(clubBest('me')); $('cBest').hidden = top <= mine; $('cBest').textContent = 'Best team (+' + (top - mine) + ')'; }
+  $('cMsg').classList.toggle('on', !!(clubSay || clubTap)); $('cMsg').textContent = clubSay || (clubTap ? 'Now tap who he swaps with.' : ''); clubSay = '';
+  clubSwap(mine); ccPanel(); if ($('club').hidden) showScreen('club'); else heroSet('club'); gnav();
 }
 const clubStay = () => { const y = $('club').scrollTop, id = document.activeElement?.dataset.id; showClub(); $('club').scrollTop = y; if (clubTap) $('cSwapL').querySelector('button')?.focus({ preventScroll: true }); else refocus('club', id); };
 // Tap a player and everyone he could swap with comes up from the bottom, those who do the same job first, each with what the swap does to the team
@@ -8425,15 +8479,15 @@ function clubEnd(pts) {
   legendIn = null;   // points, cards and going up
   const need = club && CLUB_NEED[club.div];
   if (M.club == null || !club) return; const el = $('endJourney'); el.hidden = false;
-  if (M.simBat) { el.innerHTML = '<div class="jend"><div><b>No points</b><small>The computer batted for you. Play it yourself to earn them.</small></div></div>'; return; }
-  const D = CLUB_DIVS[club.div]; club.played++; if (pts === 3) club.won++; club.next = (club.next + 1) % 5; club.pts += pts; let head = pts ? '+' + plural(pts, 'point') : 'No points this time', note = '', top = false;
+  if (M.simBat) { M.noPay = true; el.innerHTML = '<div class="jend"><div><b>No points</b><small>The computer batted for you. Play it yourself to earn them.</small></div></div>'; return; }
+  const D = CLUB_DIVS[club.div]; club.played++; const pay = goalPay() && pts === 3 ? CLUB_COINS : 0, purse = pay + goalCoins(M.goals || []); if (purse) { clubOpen(); club.cwins++; coins(purse); } if (pts === 3) club.won++; club.next = (club.next + 1) % 5; club.pts += pts; let head = pts ? '+' + plural(pts, 'point') : 'No points this time', note = '', top = false;
   if (club.pts >= need) { club.pts = 0; club.next = 0; top = !CLUB_DIVS[club.div + 1];
     if (!top) { club.div++; addCard(); head = 'Up to ' + CLUB_DIVS[club.div].name + '!'; note = 'A mystery card. Tougher clubs from here.'; }
     else if (!club.champ++) { const l = givePlayer(3, true); xp.cards++; saveXp(); head = 'Division 1 champions!'; note = 'A legend joins your club. The clubs here get stronger now.'; legendIn = l; }
     else { addCard(); head = 'Division 1 champions again!'; note = 'A mystery card.' + (club.champ <= CLUB_GROW.max ? ' The clubs here get stronger again.' : ''); }
     $('endTitle').textContent = top ? 'CHAMPIONS' : 'PROMOTED'; $('endTitle').className = 'result win';
-  } else note = D.name + ' · ' + club.pts + ' of ' + need + ' points' + note;
-  saveClub(); renderClubLine(); el.innerHTML = '<div class="jend"><div><b>' + esc(head) + '</b><small>' + esc(note) + '</small></div>' + (legendIn ? '<button type="button" class="btn" id="endLegend">See who</button>' : '') + '</div>'; if (top && !quiet) celebrateCup();
+  } else note = D.name + ' · ' + club.pts + ' of ' + need + ' points' + (M.noPay ? '. You already have today\'s club coins' : '') + note;
+  if (pay) head += (head.endsWith('!') ? ' +' : ' · +') + pay + ' coins'; saveClub(); renderClubLine(); el.innerHTML = '<div class="jend"><div><b>' + esc(head) + '</b><small>' + esc(note) + '</small></div>' + (legendIn ? '<button type="button" class="btn" id="endLegend">See who</button>' : '') + '</div>'; if (top && !quiet) celebrateCup();
 }
 // ---- Event and store screens
 function shopTile(it, have, bought, cur) {   // one thing for sale
@@ -8486,8 +8540,8 @@ function evEnd(k) {   // tokens: 30 / 22 / 15, 5 a goal, and the event's own bon
 }
 function renderHome() {   // the lines on the home screen that change
   const E = evNow(), el = $('goEvent'); el.style.setProperty('--e1', E.col); el.style.setProperty('--e2', E.col2); el.querySelector('.n').textContent = E.name; el.querySelector('.d').textContent = plural(E.left, 'day') + ' left' + (ev.games < EV_FULL ? '' : ' · done for today');
-  el.querySelector('.tk').textContent = 'This week'; $('goTok').innerHTML = '<i class="tok"></i>' + ev.tokens; $('goTok').setAttribute('aria-label', ev.tokens + ' event tokens'); { const b = $('goCards').querySelector('b'); b.hidden = !xp.cards; b.textContent = xp.cards; $('goCards').setAttribute('aria-label', 'Cards' + (xp.cards ? ', ' + xp.cards + ' to open' : '')); } $('goStore').innerHTML = '<span><i class="coin"></i>' + (coins() > 9999 ? Math.floor(coins() / 100) / 10 + 'k' : coins()) + '</span>'; $('goStore').setAttribute('aria-label', 'Store, ' + coins() + ' coins');
-  $('homeXI').innerHTML = club ? club.xi.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))).filter(id => id !== 'me').slice(0, 3).map(clubArt).join('') : ''; $('homeMe').innerHTML = journey ? mypThumb(journey) : '';
+  el.querySelector('.dot').hidden = ev.games >= EV_FULL; el.setAttribute('aria-label', E.name + ', this week\'s event, ' + el.querySelector('.d').textContent); $('goTok').innerHTML = '<i class="tok"></i>' + ev.tokens; $('goTok').setAttribute('aria-label', ev.tokens + ' event tokens'); { const b = $('goCards').querySelector('b'); b.hidden = !xp.cards; b.textContent = xp.cards; $('goCards').setAttribute('aria-label', 'Cards' + (xp.cards ? ', ' + xp.cards + ' to open' : '')); } $('goStore').innerHTML = '<span><i class="coin"></i>' + (coins() > 9999 ? Math.floor(coins() / 100) / 10 + 'k' : coins()) + '</span>'; $('goStore').setAttribute('aria-label', 'Store, ' + coins() + ' coins');
+  $('homeOvr').innerHTML = club ? crest(club.name, CLUB_COLS[club.col], '#1b2350') + '<span class="ovr"><small>OVR</small><b>' + clubStrength(club.xi) + '</b></span>' : ''; $('homeXI').innerHTML = club ? club.xi.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))).filter(id => id !== 'me').slice(0, 3).map(clubArt).join('') : ''; $('homeMe').innerHTML = journey ? mypThumb(journey) : '';
   $('goClub').classList.toggle('has', !!club); $('goJourney').classList.toggle('has', !!journey); $('menu').classList.toggle('going', !$('goResume').hidden);
   const bar = (id, v) => { $(id).querySelector('.hbar i').style.width = clamp(v, 0, 1) * 100 + '%'; }; if (club) bar('goClub', club.pts / CLUB_NEED[club.div]); if (journey) bar('goJourney', (jLast() + (jPart(jLast()).done ? 1 : 0)) / JSTAGES.length);
 }
@@ -8503,14 +8557,14 @@ $('evShop').addEventListener('click', e => { const b = e.target.closest('button'
 $('stShop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); if (b.matches('.openc')) return openXp(); shopBuy(storeNow(), b.dataset.id, 'coins', coins, store.bought, n => coins(-n), say => { saveStore(); shopStay('store', showStore)(say); }); });
 $('goClub').addEventListener('click', () => { audio(); clubTap = null; showClub(); });
 $('cEdit').addEventListener('click', () => { audio(); clubForm(); });
-$('cCols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clubCol = +b.dataset.c; clubCols(); } });
+$('cCols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clubCol = +b.dataset.c; clubCols(); heroSet('club'); $('cCols').children[clubCol].focus({ preventScroll: true }); } });
 $('cForm').addEventListener('submit', e => { e.preventDefault(); audio(); const fresh = !club, d = clubClean({ ...(club || { gift: 3 }), name: $('cInput').value.trim() || (club ? '' : $('cInput').placeholder), col: clubCol });
   if (!d) { $('cErr').textContent = 'Give your club a name (letters or numbers).'; $('cInput').focus(); return; } clubSet(d); if (fresh) { xp.cards += 3; saveXp(); } saveClub(); $('cInput').blur(); renderClubLine(); renderXpLine(); showClub(); $('club').scrollTop = 0; if (fresh) packEleven(); });
 $('cPlay').addEventListener('click', () => { audio(); clubPlay(); });
 $('cCards').addEventListener('click', () => { audio(); openXp(); });
 $('xpClub').addEventListener('click', () => { audio(); if (M) toMenu(); clubTap = null; showClub(); });
 $('cBest').addEventListener('click', () => { audio(); club.xi = clubBest('me'); saveClub(); clubTap = null; clubSay = 'Best team picked.' + (journey ? ' Your Journey player stays in.' : ''); clubStay(); });
-$('cTabM').addEventListener('click', () => { audio(); clubTab = false; clubTap = null; showClub(); }); $('cTabT').addEventListener('click', () => { audio(); clubTab = true; showClub(); }); $('cSwapX').addEventListener('click', () => { audio(); clubTap = null; clubStay(); });
+const clubView = v => { audio(); clubTab = v; clubTap = null; showClub(); $('club').scrollTop = 0; }; $('cTabT').addEventListener('click', () => clubView(true)); $('cTabF').addEventListener('click', () => clubView('friend')); $('club').addEventListener('click', e => { if (e.target.closest('.cdone')) clubView(false); }); $('cSwapX').addEventListener('click', () => { audio(); clubTap = null; clubStay(); });
 for (const id of ['cXI', 'cBench', 'cSwapL']) $(id).addEventListener('click', e => { const b = e.target.closest('.ctilep'); if (b) { audio(); clubPick(b.dataset.id); } });
 renderClubLine();
 queueMicrotask(renderHome);
@@ -8878,7 +8932,7 @@ function startChase(lv) {
 // the bowler picker, before each over you bowl
 let pickSel = 0, fieldSel = 'balanced';
 function openPick() {
-  phase = 'pick';
+  phase = 'pick'; screenAt = performance.now();
   if (M.handBack) {   // the last over after a skip: no list, the best bowler left runs in
     const left = inn.bowl.players.map((p, k) => k).filter(k => inn.bowl.players[k].type && k !== inn.lastBowler && oversBy(k) < overLimit()).sort((a, b) => inn.bowl.players[b].bowl - inn.bowl.players[a].bowl);
     pickSel = left.length ? left[0] : aiPickBowler(); fieldSel = aiField(pickSel); M.allBalls = false; return pickGo();
@@ -8991,7 +9045,7 @@ function requestAuto(mode) {
 }
 
 // records (only kept in this browser)
-function loadBest() { try { return JSON.parse(localStorage.getItem('boundary-rush-best') || '{}'); } catch (e) { return {}; } }
+function loadBest() { try { return JSON.parse(localStorage.getItem('boundary-rush-best') || '{}') || {}; } catch (e) { return {}; } }
 function saveBest(id, spare) {
   try { const b = loadBest(); if (b[id] === undefined || spare > b[id]) { b[id] = spare; localStorage.setItem('boundary-rush-best', JSON.stringify(b)); } } catch (e) {}
 }
@@ -9110,6 +9164,9 @@ function renderLevels() {
   fb.innerHTML = '<span class="n">Friend match, any teams</span><span class="d">Bat first, then send the link</span><span class="s">They chase your score on their phone or computer</span><span class="best"></span>';
   fb.addEventListener('click', () => { audio(); chalOpenSetup(); });
   box.appendChild(fb);
+  let kept = null; try { kept = JSON.parse(localStorage.getItem(CHAL_KEPT)); } catch (e) {}
+  if (kept && typeof kept.l === 'string' && typeof kept.t === 'string') { const k = fb.cloneNode(); k.id = 'level-kept'; k.innerHTML = '<span class="n">Send your last target</span><span class="d">' + esc(kept.t) + '</span><span class="s">The same link again</span><span class="best"></span>';
+    k.addEventListener('click', async () => { audio(); chalLink = kept.l; chalSayText = 'Beat my score in Stumpflare! ' + kept.t; await chalShare(); if (!navigator.share) k.querySelector('.best').textContent = 'Link copied'; }); box.appendChild(k); }
   LEVELS.forEach(lv => {
     const b = document.createElement('button');
     b.className = 'level'; b.type = 'button'; b.id = 'level-' + lv.id;
@@ -11231,7 +11288,7 @@ try { timingGuide = localStorage.getItem(GUIDE_KEY) !== 'off'; } catch (e) {}
 // Green is the good part of the window, not all of it (31 December 2026, AI playtester: swiping at the first green was early, and lofts
 // were caught). Shares of the clean-hit window before and after the ideal moment; the shot itself is judged as before.
 // Before it, amber for a fifth of a second: people who wait to see a colour need about that long to move (newcomer playtest, same day).
-const RING = { early: .35, late: .6, ready: .21 };
+const RING = { early: .35, late: .6, loft: .45, ready: .21 };
 function drawTimingAid() {
   if (!timingGuide && !M?.nets?.first || RP || !inn || !inn.userBats || phase !== 'flight' || !ball || !ball.atBat || ball.swing || ball.left || pending) return;
   const ideal = ball.Tstar - SWING_LAG, ahead = ideal - ball.t, okW = 0.1 * userWin();
@@ -11239,7 +11296,7 @@ function drawTimingAid() {
   const c = toCam(MIR < 0 ? mx(ball.atBat) : ball.atBat);
   if (c[2] <= NEAR) return;
   const [x, y] = proj(c), r0 = 12, r = r0 + Math.max(0, ahead) * 230,
-    good = ahead <= okW * RING.early && ahead >= -okW * RING.late;
+    loft = touch ? shotType === 'loft' : shiftOn, good = ahead <= okW * RING.early && ahead >= -okW * (loft ? RING.loft : RING.late);   // (a loft is GOOD for a shorter time)
   const alpha = clamp((0.55 - ahead) / 0.15, 0, 1) * (ahead < 0 ? clamp(1 + ahead / (okW * 1.5), 0, 1) : 1);
   const col = good ? '46,211,198' : ahead > 0 && ahead <= RING.ready ? '255,190,60' : '243,239,228';
   ctx.save(); ctx.globalAlpha = alpha;
@@ -11755,7 +11812,7 @@ function finishPress(dir) {
   M.batBalls = (M.batBalls || 0) + 1;
 }
 function slideAim(dx, dy) { return Math.hypot(dx, dy) < SLIDE ? null : Math.atan2(dx * MIR, dy) / deg; }
-const held = new Set();
+const held = new Set(); let shiftOn = false; for (const ev of ['keydown', 'keyup']) window.addEventListener(ev, e => { shiftOn = e.shiftKey; }, true);
 function keyAxes() {   // WASD only count while you're aiming your bowling (when batting, A S D are shots)
   const x = (held.has('ArrowRight') || held.has('KeyD') ? 1 : 0) - (held.has('ArrowLeft') || held.has('KeyA') ? 1 : 0);
   const y = (held.has('ArrowUp') || held.has('KeyW') ? 1 : 0) - (held.has('ArrowDown') || held.has('KeyS') ? 1 : 0);
@@ -11875,7 +11932,7 @@ $('btnSkip').addEventListener('click', () => { audio(); requestAuto('skip'); });
 $('loBowl').addEventListener('click', () => { audio(); M.lastAsk = false; M.autoBowl = false; M.handBack = true; showScreen(null); startOver(); });
 $('loWatch').addEventListener('click', () => { audio(); M.lastAsk = false; showScreen(null); startOver(); });
 $('loSkip').addEventListener('click', () => { audio(); M.lastAsk = false; showScreen(null); autoRun('innings'); });
-$('btnBowl').addEventListener('pointerdown', e => { e.preventDefault(); bowlPress(); });
+$('btnBowl').addEventListener('pointerdown', e => { e.preventDefault(); if (justMoved(e)) return; if (phase === 'result' && celebrate?.out && clock - lastBowlPress > 1.5) { audio(); return hurry(); } bowlPress(); });
 
 // the field itself: aim your bowling, hit (a tap counts as HIT), or speed up the replay
 let aimDrag = null;
@@ -11894,6 +11951,7 @@ canvas.addEventListener('pointerdown', e => {
   if (phase === 'play' || phase === 'result') { hurry(); return; }
   if (skipGap()) return;
   if (userBowling()) {
+    if (justMoved(e)) return;
     if (phase === 'aim') { aimDrag = e.pointerId; setMarker(e); }
     else if (phase === 'runup') bowlPress();
     return;
@@ -11907,6 +11965,7 @@ canvas.addEventListener('pointercancel', canvasUp);
 
 const DIR_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
 window.addEventListener('keydown', e => {
+  if ((e.code === 'Space' || e.code === 'Enter') && justMoved(e)) { e.preventDefault(); return; }
   if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return;   // typing (My player's name)
   if (e.code === 'Escape' || e.code === 'KeyP') { const sc = SCREENS.find(x => !$(x).hidden);
     if (M?.nets?.first || e.code === 'Escape' && sc && sc !== 'menu' && sc !== 'pause') goBack(); else if (paused && !countTimer) resumeCount(); else openPause(); return; }
@@ -11948,29 +12007,32 @@ $('mute').addEventListener('click', () => {
   $('mute').classList.toggle('off', !soundOn);
 });
 // full screen (Android, iPad, laptops; iPhone Safari can't, but the installed app opens full screen anyway)
-const fsEl = document.documentElement;
-const fsOK = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
-const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsDoc = (window.CR_TOP || window).document, fsEl = fsDoc.documentElement;   // (the whole page, not the frame: a full screen frame can't be turned)
+const fsOK = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) && (fsDoc.fullscreenEnabled || fsDoc.webkitFullscreenEnabled);
+const isFull = () => !!(fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement);
 const standalone = () => window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches);
 function toggleFull() {
   audio();
   try {
-    if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (isFull()) (fsDoc.exitFullscreen || fsDoc.webkitExitFullscreen).call(fsDoc);
     else {
       const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
-      if (r && r.then) r.catch(() => {});   // no orientation lock: upright and sideways both work
+      if (r && r.then) r.then(lockWide).catch(() => {});
     }
   } catch (e) {}
 }
+const lockWide = () => { if (touch) return (window.CR_TOP || window).screen.orientation?.lock?.('landscape')?.catch(() => {}); };   // Android turns with the full screen; iPhones and iPads leave it to the player
+// Upright phone: a box to type in comes up the right way round (see the start of the page)
+document.addEventListener('focusin', e => { const el = e.target; if (window.CR_TOP?.CR_TYPE && el.matches?.('input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color],[type=button]),textarea') && !el.readOnly && window.CR_TOP.CR_TYPE(el)) el.blur(); });
 function fsButtons() { const show = fsOK && !standalone(); $('fsBtn').hidden = !show; $('fsMenu').hidden = !show || isFull(); }
 fsButtons();
-document.addEventListener('fullscreenchange', fsButtons); document.addEventListener('webkitfullscreenchange', fsButtons);
+fsDoc.addEventListener('fullscreenchange', fsButtons); fsDoc.addEventListener('webkitfullscreenchange', fsButtons);
 $('fsBtn').addEventListener('click', toggleFull);
 $('fsMenu').addEventListener('click', toggleFull);
 document.addEventListener('stumpflare-background',()=>{openPause();commentary.stop?.();if(actx?.state==='running')actx.suspend();});
 $('pauseBtn').addEventListener('click', () => { if (paused && !countTimer) resumeCount(); else openPause(); });
 // PLAY NOW: straight to the toss with the last match's teams and overs (a single match)
-function renderQuickLine() { const a = TEAMS[setup.a], b = TEAMS[setup.b]; if (a && b) $('quickLine').textContent = a.name + ' v ' + b.name + ' · ' + (setup.overs === 50 ? 'ODI' : setup.overs === 20 ? 'T20' : setup.overs + ' overs'); }
+function renderQuickLine() { const a = TEAMS[setup.a], b = TEAMS[setup.b]; if (a && b) $('quickVs').innerHTML = [a, b].map(t => crest(t.name, t.col, t.dark || '#1b2350', t.league === 'ipl' ? '' : t.short)).join('<i>v</i>'), $('quickLine').textContent = a.name + ' v ' + b.name + ' · ' + (setup.overs === 50 ? 'ODI' : setup.overs === 20 ? 'T20' : setup.overs + ' overs'); }
 $('goQuick').addEventListener('click', () => { audio(); keepSaved(() => { setup.series = 0; setup.tournament = false;startTossOne(); }); });
 renderQuickLine();
 $('goMatch').addEventListener('click', () => { audio(); chalSetup = false; setup.series = 0; setup.tournament=false;renderSetup(); showScreen('setup'); });
@@ -11995,7 +12057,7 @@ $('setSummary').addEventListener('click', () => openSettings('setup'));
 $('pauseSettings').addEventListener('click', () => openSettings('pause'));
 $('settingsBack').addEventListener('click', closeSettings);
 $('goStats').addEventListener('click', () => { audio(); statsArm = false; renderStats(); showScreen('stats'); });
-$('statsBack').addEventListener('click', () => showScreen('menu'));
+$('statsBack').addEventListener('click', () => openSettings('menu'));
 $('statsReset').addEventListener('click', () => { if (statsArm) { try { localStorage.removeItem(STATS_KEY); } catch (e) {} } statsArm = !statsArm; renderStats(); });
 $('winningBall').addEventListener('click', () => startReplay(true));
 $('goResume').addEventListener('click', () => { audio(); resumeMatch(); });
@@ -12026,7 +12088,7 @@ $('quit').addEventListener('click', () => {
   if (M?.mode === 'match' && phase !== 'break' && inn && inningsOver() && inn.target && (inn.runs >= inn.target || inn.runs < inn.target - 1)) {   // decided (not level: a Super Over would follow)
     resume(); return endInnings();   // straight to the result, so the win and its rewards count
   }
-  ask('Quit this match?', M && M.mode === 'match' ? 'You can carry on later from the menu (' + (phase === 'break' ? $('lastover').hidden ? 'from this innings break' : 'from this last over' : 'it carries on from this ball') + ').' : 'This chase will end.', 'Quit', leaveMatch);
+  ask('Quit this match?', M && M.mode === 'match' ? 'You can carry on later (' + (phase === 'break' ? $('lastover').hidden ? 'from this innings break' : 'from this last over' : 'it carries on from this ball') + ').' : 'This chase will end.', 'Quit', leaveMatch);
 });
 // ask(question, why, yes label, then): a yes/cancel box over the menu (Escape or Cancel closes it)
 let askThen = null, askAt = 0, askFrom = null; const tooSoon = (e, t, ms) => e.isTrusted && performance.now() - t < ms;   // the second tap of a double tap
@@ -12050,13 +12112,13 @@ function goBack() {
   if (scr === 'xp') { xpClose(); return; }
   if (scr === 'store' && storeFrom === 'journey' && journey) return showJourney();
   if (scr === 'event' || scr === 'store') { showScreen('menu'); return; }
-  if (scr === 'club') { if (clubTap) { clubTap = null; clubStay(); } else if (club && !$('cForm').hidden) showClub(); else if (clubTab && innerWidth < 900) { clubTab = false; showClub(); $('club').scrollTop = 0; } else showScreen('menu'); return; }
+  if (scr === 'club') { if (clubTap) { clubTap = null; clubStay(); } else if (club && !$('cForm').hidden) showClub(); else if (clubTab) { clubTab = false; showClub(); $('club').scrollTop = 0; } else showScreen('menu'); return; }
   if (scr === 'myplayer' && !$('mypCrop').hidden) { $('mypCropCancel').click(); return; }
   const own = { journey: 'journeyBack', howto: 'howtoDone', stats: 'statsBack', settings: 'settingsBack', myplayers: 'mypListBack',
     myplayer: 'mypBack', mypview: 'mypViewBack', tournament: 'tournamentBack', nets: 'netsExit', chaseMenu: 'chaseBack',
     chalIn: 'chalDecline', pause: 'resume', end: 'toMenu' }[scr];
   if (scr === 'setup') { toMenu(); return; }
-  if (scr === 'end' && (M?.journey != null || M?.club != null || M?.event)) { leaveMatch(); return; }
+  if (scr === 'end' && (M?.journey != null || M?.club != null || M?.event || M?.tournamentId || M?.mode === 'chase' || M?.chal)) { leaveMatch(); return; }
   if (own) { $(own).click(); return; }
   if (M?.nets?.first) { toMenu(); return; }
   if (scr === 'toss' || scr === 'goals') { ask(scr === 'goals' ? 'Leave this match?' : 'Leave the toss?', "The match hasn't started yet.", 'Leave', leaveMatch); return; }
@@ -12084,6 +12146,7 @@ window.addEventListener('popstate', e => {
   const lvl = e.state?.sf | 0;
   if (backOut || lvl >= backLvl) { backLvl = lvl; return; }   // (on the way out, or forward)
   backLvl = lvl;
+  if (!lvl && $('ask').hidden) { if (M && ACTIVE.has(phase) && !paused && !RP) openPause(); leaveAsk(); return; }   // the last one before the game closes: always ask first
   goBack();
 });
 for (const id of SCREENS) {
@@ -12271,7 +12334,7 @@ if (new URLSearchParams(location.search).get('personal')==='1' &&
   };
   $('mypViewBack').addEventListener('click',e=>{
     e.stopImmediatePropagation();
-    location.replace(location.pathname);
+    location.replace(location.pathname + (window.CR_TOP ? '?in=1' : ''));
   },{capture:true});
   render();
 })();
@@ -12282,7 +12345,7 @@ if (new URLSearchParams(location.search).get('personal')==='1' &&
 <script>
   // works offline once installed (sw.js); skipped where it isn't allowed
   // not inside another site's frame (itch.io): offline play means nothing there, and an old cached copy could outlive a new upload
-  let framed = true; try { framed = window.self !== window.top; } catch (e) {}
+  let framed = true; try { framed = (window.CR_TOP || window.self) !== window.top; } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

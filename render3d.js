@@ -1759,7 +1759,7 @@ varying vec4 vFan;
   const inkFor = c => (0.3 * c.r + 0.6 * c.g + 0.1 * c.b) > 0.42 ? '#141a2c' : '#ffffff';
   const CHEST = {};
   function chestTex(team, shirt, fitted) {
-    const key = (team ? team.id : '-') + (fitted ? '-tailored' : '');
+    const key = (team ? team.id + (team.id === 'club' || /^club/.test(team.id) ? team.name + team.col : '') : '-') + (fitted ? '-tailored' : '');   // (your club's name and colour can change)
     if (CHEST[key]) return CHEST[key];
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.flipY = false;
