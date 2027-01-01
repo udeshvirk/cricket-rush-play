@@ -789,7 +789,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-fa166df">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-5c4d273">
 </head>
 <body>
 
@@ -1146,29 +1146,23 @@
     <div class="card">
       <div class="title sm">How to play</div>
       <ol class="howto">
-        <li><b>The game</b>Score more runs than the other team. Each team bats once, and a bowler bowls 6 balls an over.
-          Hit the ball past the fielders and run for runs. Over the rope along the ground is <b class="hi">4</b>, in the air <b class="hi">6</b>.
-          You're <b class="hi">out</b> if the ball hits your stumps or a fielder catches it before it lands.</li>
-        <li class="touchonly"><b>Batting</b>Pick <b class="hi">DEFEND</b> (just block it), <b class="hi">SHOT</b> (along the ground) or
-          <b class="hi">LOFT</b> (in the air: more runs, but it can be caught). When the ball reaches the bat, <b class="hi">swipe</b> the way you want the ball to go on the screen.
-          <svg class="swipemap" viewBox="40 0 140 150" aria-hidden="true">
-            <rect x="60" y="8" width="100" height="134" rx="14" class="ph"/>
+        <li><b>Score</b><div class="hp hpn"><i>4</i><i>6</i><i class="bad">OUT</i></div>
+          <dl><dt>4</dt><dd>rolls over the rope</dd><dt>6</dt><dd>flies over it</dd><dt class="bad">Out</dt><dd>stumps hit, or caught</dd></dl></li>
+        <li><b>Pick a shot</b><div class="hp hps touchonly"><span>DEFEND</span><span>SHOT</span><span class="on">LOFT</span></div><div class="hp hpn keysonly"><i>S</i><i class="bad key">Shift</i><i class="bad key">A</i></div>
+          <dl class="touchonly"><dt>Defend</dt><dd>just block it</dd><dt>Shot</dt><dd>along the ground</dd><dt>Loft</dt><dd>in the air, riskier</dd></dl>
+          <dl class="keysonly"><dt>S</dt><dd>hit; on its own, block</dd><dt>Shift</dt><dd>hold for in the air</dd><dt>A</dt><dd>leave the ball</dd></dl></li>
+        <li><b><span class="touchonly">Swipe</span><span class="keysonly">Aim</span></b><div class="hp"><svg class="swipemap" viewBox="62 22 96 106" aria-hidden="true">
             <circle cx="110" cy="75" r="7" class="dot"/>
             <path d="M110 64V30M110 30l-7 9M110 30l7 9" class="ar"/><path d="M110 86v34M110 120l-7-9M110 120l7-9" class="ar"/>
             <path d="M99 75H70M70 75l9-7M70 75l9 7" class="ar"/><path d="M121 75h29M150 75l-9-7M150 75l-9 7" class="ar"/>
-            <text x="110" y="24" class="tx">Behind you</text><text x="110" y="138" class="tx">Past the bowler</text>
-          </svg></li>
-        <li class="keysonly"><b>Batting</b>Hold an <b class="hi">arrow key</b> for the direction and press <b class="hi">S</b> as the ball reaches the bat.
-          They point where you want the ball to go on the screen: down sends it straight back past the bowler. Hold <b class="hi">Shift</b> to hit it in the air (more runs, but it can be caught).
-          <b class="hi">S</b> on its own just blocks it; <b class="hi">A</b> leaves it.</li>
-        <li><b>Timing</b>The circle on the pitch shows where the ball will bounce. A ring closes in on the bat:
-          <span class="touchonly">swipe</span><span class="keysonly">press S</span> as the ring closes: amber means get ready, <b class="ok">green</b> means now.</li>
-        <li><b>Bowling</b>The computer bowls for you. To bowl yourself, tap <b class="hi">I'LL BOWL</b> (or <b class="hi">Let me bowl</b> in the pause menu).
-          <span class="touchonly">Tap the pitch to aim, tap <b class="hi">BOWL</b>, then tap it again</span><span class="keysonly">Click the pitch to aim, press <b class="hi">Space</b>, then press it again</span>
-          to stop the needle in the <b class="ok">green</b>: the closer to the middle, the closer the ball lands to your aim.</li>
-        <li><b>Rewards</b><b class="hi">XP</b> comes from normal matches and My Club. Each new level gives a mystery card.
-          <b class="hi">Coins</b> come from Journey, My Club, your daily streak and challenges, for training and the store.
-          <b class="hi">Tokens</b> come from this week's event, for its own shop.</li>
+          </svg></div>
+          <p><span class="touchonly">Swipe</span><span class="keysonly">Hold an arrow key</span> the way you want the ball to go. Down is back past the bowler.</p></li>
+        <li><b>Timing</b><div class="hp"><svg viewBox="0 0 200 84" aria-hidden="true" fill="none"><circle cx="52" cy="42" r="7" fill="#fff"/><circle cx="52" cy="42" r="34" stroke="#ffb13d" stroke-width="5"/><path d="M96 42h18M107 34l8 8-8 8" stroke="#ffffff80" stroke-width="3"/><circle cx="156" cy="42" r="7" fill="#fff"/><circle cx="156" cy="42" r="15" stroke="#4fd67a" stroke-width="6"/></svg></div>
+          <p>The ring closes as the ball comes. <b class="am">Amber</b>: get ready. <b class="ok">Green</b>: <span class="touchonly">swipe</span><span class="keysonly">press S</span> now.</p></li>
+        <li><b>Bowl</b><div class="hp"><svg viewBox="0 0 200 84" aria-hidden="true"><rect x="14" y="32" width="172" height="20" rx="10" fill="#ffffff1f"/><rect x="118" y="32" width="36" height="20" fill="#4fd67a"/><path d="M136 22v40" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div>
+          <p><span class="touchonly">Tap <b class="hi">I'LL BOWL</b>, then the pitch to aim. Tap <b class="hi">BOWL</b>, and again in the <b class="ok">green</b>.</span><span class="keysonly">Click <b class="hi">I'LL BOWL</b>, then the pitch to aim. Press <b class="hi">Space</b>, and again in the <b class="ok">green</b>.</span></p></li>
+        <li><b>Rewards</b><div class="hp hpr"><i class="xp">XP</i><i class="coin"></i><i class="tok"></i></div>
+          <dl><dt>XP</dt><dd>mystery cards</dd><dt>Coins</dt><dd>training and store</dd><dt>Tokens</dt><dd>this week's event shop</dd></dl></li>
       </ol>
       <div class="row"><button class="btn" id="howtoDone" type="button">Got it</button><button class="btn ghost" id="howtoTry" type="button">Try it: 3 balls</button></div>
     </div>
@@ -1332,7 +1326,7 @@
       <div id="trophy" hidden></div>
       <div class="result" id="endTitle">YOU WON</div>
       <div class="tag" id="endSub"></div>
-      <div class="ecols"><div class="ecol"><div class="sbvs" id="endVs" hidden></div><div class="stats" id="endStats"></div></div><div class="ecol">
+      <div class="ecols"><div class="endfig" id="endFig" aria-hidden="true" hidden></div><div class="ecol"><div class="sbvs" id="endVs" hidden></div><div class="stats" id="endStats"></div></div><div class="ecol">
       <div class="glist" id="endJourney" hidden></div>
       <div class="dayline" id="endDay" hidden></div>
       <div id="endXp" hidden></div>
@@ -1360,47 +1354,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-fa166df"></script>
-<script src="franchise-teams.js?v=cricket-rush-fa166df"></script>
-<script src="vendor/three.min.js?v=cricket-rush-fa166df"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-fa166df"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-fa166df"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-fa166df"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-fa166df" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-fa166df"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-fa166df"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-fa166df"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/config.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/motion.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-fa166df"></script>
-<script src="commentary.js?v=cricket-rush-fa166df"></script>
-<script src="identity-migration.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/groom.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/surface.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/profiles.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/fit.js?v=cricket-rush-fa166df"></script>
-<script src="player-production/drive.js?v=cricket-rush-fa166df"></script>
-<script src="render3d.js?v=cricket-rush-fa166df"></script>
+<script src="tournament.js?v=cricket-rush-5c4d273"></script>
+<script src="franchise-teams.js?v=cricket-rush-5c4d273"></script>
+<script src="vendor/three.min.js?v=cricket-rush-5c4d273"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-5c4d273"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-5c4d273"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-5c4d273"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-5c4d273" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-5c4d273"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-5c4d273"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-5c4d273"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/config.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/motion.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-5c4d273"></script>
+<script src="commentary.js?v=cricket-rush-5c4d273"></script>
+<script src="identity-migration.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/groom.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/surface.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/profiles.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/fit.js?v=cricket-rush-5c4d273"></script>
+<script src="player-production/drive.js?v=cricket-rush-5c4d273"></script>
+<script src="render3d.js?v=cricket-rush-5c4d273"></script>
 <script>
 (() => {
 'use strict';
@@ -6778,7 +6772,7 @@ function endMatch() {
     i.cards.forEach((c, k) => { if (c.in && (!top || c.runs > top.r)) top = { r: c.runs, b: c.balls, n: i.bat.players[k].name }; });
     for (const k of i.bowlOrder) { const w = i.bowlers[k]; if (!bestB || w.wkts > bestB.w || (w.wkts === bestB.w && w.runs < bestB.r)) bestB = { w: w.wkts, r: w.runs, n: i.bowl.players[k].name }; }
   }
-  sideBoard('endVs', [a, b], winner);
+  sideBoard('endVs', [a, b], winner); { const T = M.teams[0], el = $('endFig'); el.hidden = false; el.style.setProperty('--kit', T.col); el.innerHTML = teamFig(T, 0); }
   $('endStats').innerHTML = [
     [top ? top.r + ' (' + top.b + ')' : '-', 'Top score · ' + (top ? surname(top.n) : '')],
     [bestB ? bestB.w + '–' + bestB.r : '-', 'Best bowling' + (bestB ? ' · ' + surname(bestB.n) : '')]]
@@ -6897,7 +6891,7 @@ function chalResult(a, b, setter, chaser) {
   return { you: 'lost', html: chalSay(setter, a.bat) + ' won by ' + plural(b.target - 1 - b.runs, 'run') + '.' };
 }
 function chalEndCommon(list, note) { chalSayText = '';
-  sideBoard('endVs', list, null); $('endStats').innerHTML = '';
+  sideBoard('endVs', list, null); $('endFig').hidden = true; $('endStats').innerHTML = '';
   $('endAwards').textContent = ''; $('seriesChoice').hidden = true; $('finishSeries').hidden = true; $('endRematch').hidden = true;
   $('trophy').hidden = true; $('endTitle').classList.remove('champ-title');
   $('chalNote').hidden = false; $('chalNote').textContent = note; $('chalBtns').hidden = !chalLink;
@@ -8030,12 +8024,16 @@ function goalPips() {
   const h = gs.map(g => '<i class="t' + g.tier + (g.done ? ' done' : '') + '"></i>').join(''); if (el.innerHTML !== h) el.innerHTML = h;
 }
 // Both sides face to face, with the ground between them (owner, 1 January 2027: like FC Mobile's match-up). The players are the card pictures in each side's colours.
+function teamFig(T, k) {   // a cut-out in the side's colours: 0 its best batter, 1 its best bowler
+  const p = T.players.slice().sort((a, b) => k ? (b.type ? b.bowl : 0) - (a.type ? a.bowl : 0) : b.bat - a.bat)[0], T2 = FIG_TONES[T.id], h = Math.floor(nameFrac(p.key || p.name) * 997);
+  const key = [k ? /[FM]/.test(p.type || 'F') ? 'pace' : 'spin' : h % 2 ? 'bat' : 'drive', T.col, T.dark || '#1b2350', p.face?.[1] ?? (T2 ? T2[h % T2.length] : [1, .85, .68, .76][h % 4]), 0].join('|'), u = FIG.url.get(key); if (!u && !FIG.todo.includes(key)) { FIG.todo.push(key); figNext(); }
+  return '<span class="fig' + (u ? ' on" style="background-image:url(' + u + ')' : '') + '" data-fig="' + esc(key) + '"></span>';
+}
 function matchUp() {
   const R = M.teams.map(teamRating), c = M.cond || COND0;
-  M.teams.slice(0, 2).forEach((T, k) => { const p = T.players.slice().sort((a, b) => k ? (b.type ? b.bowl : 0) - (a.type ? a.bowl : 0) : b.bat - a.bat)[0], T2 = FIG_TONES[T.id], h = Math.floor(nameFrac(p.key || p.name) * 997);
-    const key = [k ? /[FM]/.test(p.type || 'F') ? 'pace' : 'spin' : h % 2 ? 'bat' : 'drive', T.col, T.dark || '#1b2350', p.face?.[1] ?? (T2 ? T2[h % T2.length] : [1, .85, .68, .76][h % 4]), 0].join('|'), u = FIG.url.get(key); if (!u && !FIG.todo.includes(key)) { FIG.todo.push(key); figNext(); }
+  M.teams.slice(0, 2).forEach((T, k) => {
     const el = $(k ? 'vsB' : 'vsA'), solo = T.league == null && !/ /.test(T.name); el.style.setProperty('--kit', T.col);
-    el.innerHTML = '<span class="fig' + (u ? ' on" style="background-image:url(' + u + ')' : '') + '" data-fig="' + esc(key) + '"></span><div class="vsid">' + crest(T.name, T.col, T.dark || '#1b2350', solo ? T.short : '') + '<b>' + esc(T.name) + '</b><span class="ovr"><small>OVR</small><b>' + R[k].overall + '</b></span></div>'; });
+    el.innerHTML = teamFig(T, k) + '<div class="vsid">' + crest(T.name, T.col, T.dark || '#1b2350', solo ? T.short : '') + '<b>' + esc(T.name) + '</b><span class="ovr"><small>OVR</small><b>' + R[k].overall + '</b></span></div>'; });
   $('vsVen').innerHTML = '<b>' + esc(GROUNDS[c.g].name) + '</b><small>' + [TIMES[c.t].name, SKIES[c.s].name, PITCHES[c.p].name].join(' · ') + '</small>'; $('vsVen').dataset.t = c.t;
   $('vsBars').innerHTML = [['Batting', 'bat'], ['Bowling', 'bowl']].map(([n, k]) => '<div><b class="' + (R[0][k] >= R[1][k] ? 'hi' : '') + '">' + R[0][k] + '</b><span><small>' + n + '</small><i style="--a:' + Math.round(100 * clamp(.5 + (R[0][k] - R[1][k]) / 80, .1, .9)) + '%"></i></span><b class="' + (R[1][k] >= R[0][k] ? 'hi' : '') + '">' + R[1][k] + '</b></div>').join('');
 }
@@ -8130,7 +8128,7 @@ function showJourney() {
   if (M) { hl = null; toMenu(); }
   const sv = loadMatch(), going = sv?.journey ?? -1; if (jView === null || jView > jLast()) jView = jLast();
   const j = journey, st = jView, S = JSTAGES[st], part = jPart(st), n = jTotal(st), purse = coins(), final = S.final;
-  $('jTabs').innerHTML = JSTAGES.map((x, i) => '<button type="button" data-st="' + i + '" data-n="' + (i + 1) + '"' + (i <= jLast() && jPart(i).done ? ' class="won"' : '') + (i > jLast() ? ' disabled' : '') + ' aria-pressed="' + (i === st) + '">' + esc(x.tab) + (i > jLast() ? ' <em aria-hidden="true">🔒</em>' : jPart(i).done ? ' ✓' : '') + '</button>').join('');
+  $('jTabs').innerHTML = JSTAGES.map((x, i) => '<button type="button" data-st="' + i + '" data-n="' + (i + 1) + '"' + (i <= jLast() && jPart(i).done ? ' class="won"' : '') + (i > jLast() ? ' disabled' : '') + ' aria-pressed="' + (i === st) + '">' + emblem(i, i > jLast()) + esc(x.tab) + (i > jLast() ? ' <em aria-hidden="true">🔒</em>' : jPart(i).done ? ' ✓' : '') + '</button>').join('');
   $('jCoins').textContent = purse; $('jStage').textContent = jYou(st).name; $('jStars').innerHTML = '<b>' + n + '</b> / ' + S.stars + ' ★';
   $('journey').querySelector('.jbar i').style.width = Math.min(100, 100 * n / S.stars) + '%';
   const lg = S.league && jLg(st); if (lg) { const r = lgRows(lg).find(x => !x.id); $('jStars').innerHTML = (lg.n > 1 ? '<small>' + (S.world ? 'Cup ' : 'Season ') + lg.n + ' · </small>' : '') + '<b>' + nth(lgPos(lg)) + '</b> · ' + plural(r.pts, 'point'); $('journey').querySelector('.jbar i').style.width = 100 * r.p / (S.world ? 4 : 6) + '%'; }
@@ -8445,6 +8443,15 @@ async function figMake(k) {
   cv.width = w; g.putImageData(out, 0, 0); return URL.createObjectURL(await new Promise((ok, no) => cv.toBlob(x => x ? ok(x) : no(), 'image/png')));
 }
 const crest = (name, A, B, ini = '') => '<svg class="crest" viewBox="0 0 80 92" aria-hidden="true"><path d="M40 3 74 13V46Q74 74 40 89 6 74 6 46V13Z" fill="' + B + '" stroke="#ffe9a3" stroke-width="3.500" stroke-linejoin="round"/><path d="M40 11 67 19V46Q67 68 40 80 13 68 13 46V19Z" fill="' + A + '"/><path d="M40 11 67 19V46Q67 68 40 80Z" fill="#0003"/><text x="40" y="56" text-anchor="middle" font-family="Rush Display,Impact,sans-serif" font-weight="800" font-style="italic" font-size="' + (ini ? 24 : 31) + '" fill="' + onCol(A) + '">' + esc(ini || name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase()) + '</text></svg>';
+const METAL = [['#f2c49a', '#a8622e', '#5d3013'], ['#ffffff', '#9fb0c4', '#4b5b70'], ['#fff0b0', '#e3a22c', '#7c4a08'], ['#c9f1ff', '#3f8fe0', '#173f7d'], ['#f0d4ff', '#9a4be0', '#47167a']];
+let embN = 0;
+function emblem(k, off) {   // k: 0 bronze ... 4, the cup; off = still locked
+  const [a, b, c] = off ? ['#5d6d80', '#2b3a4b', '#1a2633'] : METAL[k], id = 'em' + ++embN;
+  const art = k === 4 ? '<path d="M28 27h24v15q0 13-12 13T28 42z" fill="' + a + '"/><path d="M28 31h-7q0 13 9 14M52 31h7q0 13-9 14" fill="none" stroke="' + a + '" stroke-width="3.500"/><path d="M37 54h6v8h8v5H29v-5h8z" fill="' + a + '"/>'
+    : '<path d="M30 31h5v32h-5zM37.500 31h5v32h-5zM45 31h5v32h-5zM29 26h10v3H29zM41 26h10v3H41z" fill="' + a + '"/>';
+  return '<svg class="emb" viewBox="0 0 80 92" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + a + '"/><stop offset=".5" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></linearGradient></defs>' +
+    '<path d="M2 18 14 12V40L8 46zM78 18 66 12V40l6 6z" fill="' + b + '"/><path d="M40 2 70 13V48Q70 74 40 90 10 74 10 48V13Z" fill="url(#' + id + ')"/><path d="M40 9 64 18V48Q64 69 40 82 16 69 16 48V18Z" fill="#0b1522"/><path d="M40 9 64 18V48Q64 69 40 82Z" fill="#ffffff0d"/>' + art + '</svg>';
+}
 const clubPos = id => ({ Keeper: 'WK', Batter: 'BAT', 'All-rounder': 'ALL' })[clubRole(id)] || 'BOWL';
 function clubTile(id, k) { const c = CLUBBERS.get(id), p = clubP(id), up = c ? Math.min(CLUB_UP, club.own[id] - 1) : 0;
   return '<button type="button" class="ctilep ' + (c ? cardCls(c) : 'r' + tierOf(p)) + '" data-id="' + esc(id) + '" aria-pressed="' + (clubTap === id) + '"><em>' + cardRate(p) + (up ? '<i>+' + up + '</i>' : '') + '<small>' + clubPos(id) + '</small></em><q class="tier">' + RARITY[c ? kindOf(id) : tierOf(p)] + '</q>' + figArt(id) + (id === 'me' ? clubArt(id) : '') + '<b>' + esc(p.name) + '</b>' + (c?.special ? '<small class="cspec">' + c.special + '</small>' : '') + '<small class="crole">' + clubRole(id) + '</small><small class="crat">' + (p.type ? 'Bat ' + p.bat + ' · Bowl ' + p.bowl : 'Bat ' + p.bat) + '</small></button>'; }
@@ -8468,7 +8475,7 @@ function showClub() {
   if (M) { hl = null; toMenu(); } if (!club) return clubForm();
   if (!clubXIok(club.xi)) { club.xi = clubBest('me'); saveClub(); }
   const D = CLUB_DIVS[club.div], saved = loadMatch()?.club, opp = clubOpp(club.div * 10 + club.next), mine = clubStrength(club.xi), going = saved != null;
-  $('cForm').hidden = true; $('club').classList.remove('make'); $('cMain').hidden = false; $('cEdit').hidden = going; $('cName').textContent = club.name; $('cDiv').textContent = D.name; $('cPts').innerHTML = '<b>' + club.pts + '</b> / ' + CLUB_NEED[club.div] + ' points';
+  $('cForm').hidden = true; $('club').classList.remove('make'); $('cMain').hidden = false; $('cEdit').hidden = going; $('cName').textContent = club.name; $('cDiv').innerHTML = emblem(Math.min(2, club.div)) + esc(D.name); $('cPts').innerHTML = '<b>' + club.pts + '</b> / ' + CLUB_NEED[club.div] + ' points';
   $('club').querySelector('.jbar i').style.width = 100 * club.pts / CLUB_NEED[club.div] + '%';
   const prize = CLUB_DIVS[club.div + 1] ? CLUB_DIVS[club.div + 1].name + ' + a card' : club.champ ? 'champions + a card' : 'champions + a legend';
   $('cNote').innerHTML = '<span>Win: 3 points' + (clubOpen() ? ' + ' + CLUB_COINS + ' coins' : ' (today\'s coins done)') + '</span><span>At ' + CLUB_NEED[club.div] + ': ' + prize + '</span>';
