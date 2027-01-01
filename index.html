@@ -782,7 +782,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-58b07ed">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-0acbbd5">
 </head>
 <body>
 
@@ -887,9 +887,9 @@
       <nav class="hnav" aria-label="Play and collect"><button type="button" id="goMatch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9a3 3 0 0 1-4 0l-2-2a3 3 0 0 1 0-4z"/><path d="M17 7l4-4"/><circle cx="19" cy="18" r="2"/></svg><span>New match</span></button><button type="button" id="goChase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg><span>Challenges</span><span class="best"></span></button><button type="button" id="goNets"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V6l9-3 9 3v14M3 11h18M3 16h18M8 4.500V20M16 4.500V20"/></svg><span>Nets</span></button><button type="button" id="goCards"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.500L3.500 18a2 2 0 0 0 1.700 2.300L14 21.500"/><path d="M14 8l1 2.200 2.300.2-1.700 1.600.5 2.300-2.100-1.200-2.100 1.200.5-2.300-1.700-1.600 2.300-.2z"/></svg><span>Cards</span><b hidden></b></button><button type="button" id="goShop"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9"/><path d="M9.500 20v-5h5v5"/></svg><span>Store</span></button></nav>
     </div>
   </div>
-  <div id="stats" class="screen" hidden>
+  <div id="stats" class="screen fscreen" hidden>
     <div class="card">
-      <div class="title sm">STATS <span>&amp; RECORDS</span></div>
+      <div class="title sm">Stats</div>
       <div class="opts" id="statsFmt"></div>
       <div class="stats" id="statsTop"></div>
       <div id="statsBody"></div>
@@ -926,9 +926,9 @@
     </div>
   </div>
 
-  <div id="settings" class="screen" hidden>
+  <div id="settings" class="screen fscreen" hidden>
     <div class="card">
-      <div class="title sm">SET<span>TINGS</span></div>
+      <div class="title sm">Settings</div>
       <div class="setsec"><div class="sechead">Match</div>
         <p class="how" id="setNext" hidden>Difficulty, bowling and no-ball changes apply from your next match.</p>
         <div><div class="lbl2">Difficulty</div><div class="opts" id="diffPick"></div></div>
@@ -994,9 +994,9 @@
     </div>
   </div>
 
-  <div id="myplayers" class="screen" hidden>
+  <div id="myplayers" class="screen fscreen" hidden>
     <div class="card">
-      <div class="title sm">MY <span>PLAYERS</span></div>
+      <div class="title sm">My players</div>
       <p class="how">Create up to 11 players on this device. Each takes a place in a team’s squad.</p>
       <div class="myp-list" id="mypList"></div>
       <div class="row"><button class="btn" id="mypAdd" type="button">Add a player</button><button class="btn ghost" id="mypListBack" type="button">Back</button></div>
@@ -1006,7 +1006,7 @@
     <div class="mypview-bar"><div class="nm" id="mypViewName"></div>
       <div class="row"><button class="btn ghost" id="mypViewZoom" type="button">Whole player</button><button class="btn" id="mypViewBack" type="button">Back</button></div></div>
   </div>
-  <div id="myplayer" class="screen" hidden>
+  <div id="myplayer" class="screen fscreen" hidden>
     <div id="mypSheet"><div class="card">
       <div class="title sm">MY <span>PLAYER</span></div>
       <div class="setsec mypname"><div>
@@ -1064,7 +1064,7 @@
     </svg>
   </div>
 
-  <div id="tournament" class="screen" hidden><div class="card">
+  <div id="tournament" class="screen fscreen" hidden><div class="card">
     <div class="title sm" id="tournamentTitle"></div>
     <div class="tag" id="tournamentStatus"></div>
     <div class="row"><button class="btn" id="tournamentPlay" type="button">Play next match</button><button class="btn ghost" id="tournamentNew" type="button">New tournament</button><button class="btn ghost" id="tournamentBack" type="button">Main menu</button></div>
@@ -1080,9 +1080,9 @@
     <input id="rosterSearch" class="myp-input" type="search" aria-label="Filter list" placeholder="Filter by name" autocomplete="off">
     <div id="rosterList"></div>
   </dialog>
-  <div id="nets" class="screen" hidden>
+  <div id="nets" class="screen fscreen" hidden>
     <div class="card">
-      <div class="title sm">BATTING <span>NETS</span></div>
+      <div class="title sm">Nets</div>
       <form id="netsOptions">
         <fieldset><legend>Batter</legend>
           <div class="nets-choices">
@@ -1123,9 +1123,9 @@
       <div class="row"><button class="btn" id="netsNext" type="button">Start practice</button><button class="btn ghost" id="netsRepeat" type="button" hidden>Repeat last ball</button><button class="btn ghost" id="netsExit" type="button">Main menu</button></div>
     </div>
   </div>
-  <div id="chaseMenu" class="screen" hidden>
+  <div id="chaseMenu" class="screen fscreen" hidden>
     <div class="card">
-      <div class="title sm">CHALL<span>ENGES</span></div>
+      <div class="title sm">Challenges</div>
       <div class="levels" id="levels"></div>
       <details><summary>Batting controls</summary>
         <p class="how touchonly">Choose Defend, Shot or Loft. Swipe towards the gap as the ball reaches the bat.</p>
@@ -1135,9 +1135,9 @@
     </div>
   </div>
 
-  <div id="howto" class="screen" hidden>
+  <div id="howto" class="screen fscreen" hidden>
     <div class="card">
-      <div class="title sm">HOW TO <span>PLAY</span></div>
+      <div class="title sm">How to play</div>
       <ol class="howto">
         <li><b>The game</b>Score more runs than the other team. Each team bats once, and a bowler bowls 6 balls an over.
           Hit the ball past the fielders and run for runs. Over the rope along the ground is <b class="hi">4</b>, in the air <b class="hi">6</b>.
@@ -1180,7 +1180,7 @@
     </div>
   </div>
 
-  <div id="chalIn" class="screen" hidden>
+  <div id="chalIn" class="screen fscreen" hidden>
     <div class="card">
       <div class="title sm" id="chalInTitle">YOU'RE <span>CHALLENGED</span></div>
       <div class="tag" id="chalInText"></div>
@@ -1251,7 +1251,7 @@
       <div class="lorow"><button class="btn ghost" id="loWatch" type="button">Watch it</button><button class="btn ghost" id="loSkip" type="button">Skip to the result</button></div>
     </div>
   </div>
-  <div id="break" class="screen" hidden>
+  <div id="break" class="screen fscreen" hidden>
     <div class="card">
       <div class="title sm" id="breakTitle">INNINGS <span>BREAK</span></div>
       <div class="tag" id="breakText"></div>
@@ -1310,12 +1310,13 @@
     </div>
   </div>
 
-  <div id="end" class="screen" hidden>
+  <div id="end" class="screen fscreen" hidden>
     <canvas id="confetti" hidden></canvas>
     <div class="card">
       <div id="trophy" hidden></div>
       <div class="result" id="endTitle">YOU WON</div>
       <div class="tag" id="endSub"></div>
+      <div class="stats" id="endStats"></div>
       <div class="glist" id="endJourney" hidden></div>
       <div class="dayline" id="endDay" hidden></div>
       <div id="endXp" hidden></div>
@@ -1335,7 +1336,6 @@
         <button class="btn ghost" id="endRematch" type="button" hidden>Rematch (standalone)</button>
         <button class="btn ghost" id="toMenu" type="button">Main menu</button>
       </div>
-      <div class="stats" id="endStats"></div>
       <div class="stats" id="endAwards" aria-label="Player awards"></div>
       <div class="tabs" id="endTabs"></div>
       <div class="scard" id="endCard"></div>
@@ -1343,47 +1343,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-58b07ed"></script>
-<script src="franchise-teams.js?v=cricket-rush-58b07ed"></script>
-<script src="vendor/three.min.js?v=cricket-rush-58b07ed"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-58b07ed"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-58b07ed"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-58b07ed"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-58b07ed" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-58b07ed"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-58b07ed"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-58b07ed"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/config.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/motion.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-58b07ed"></script>
-<script src="commentary.js?v=cricket-rush-58b07ed"></script>
-<script src="identity-migration.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/groom.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/surface.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/profiles.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/fit.js?v=cricket-rush-58b07ed"></script>
-<script src="player-production/drive.js?v=cricket-rush-58b07ed"></script>
-<script src="render3d.js?v=cricket-rush-58b07ed"></script>
+<script src="tournament.js?v=cricket-rush-0acbbd5"></script>
+<script src="franchise-teams.js?v=cricket-rush-0acbbd5"></script>
+<script src="vendor/three.min.js?v=cricket-rush-0acbbd5"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-0acbbd5"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-0acbbd5"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-0acbbd5"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-0acbbd5" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-0acbbd5"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-0acbbd5"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-0acbbd5"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/config.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/motion.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-0acbbd5"></script>
+<script src="commentary.js?v=cricket-rush-0acbbd5"></script>
+<script src="identity-migration.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/groom.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/surface.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/profiles.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/fit.js?v=cricket-rush-0acbbd5"></script>
+<script src="player-production/drive.js?v=cricket-rush-0acbbd5"></script>
+<script src="render3d.js?v=cricket-rush-0acbbd5"></script>
 <script>
 (() => {
 'use strict';
