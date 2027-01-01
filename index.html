@@ -789,7 +789,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-4a2068e">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-19015c6">
 </head>
 <body>
 
@@ -954,6 +954,7 @@
         <button class="btn ghost" id="detailToggle" type="button" hidden title="Prefer sharper 3D on this device. Resolution can drop to keep play smooth.">Resolution: auto</button>
         <button class="btn ghost" id="replayToggle" type="button" hidden>Replays: on</button>
         <button class="btn ghost" id="crowdToggle" type="button" aria-pressed="true">Crowd sound: on</button>
+        <button class="btn ghost" id="walkToggle" type="button" aria-pressed="true" title="Both teams walk out before a match (3D view).">Team walk-out</button>
         <button class="btn ghost" id="vibeToggle" type="button" aria-pressed="true" hidden title="A short buzz on sixes, fours, wickets and perfect timing (phones that can vibrate).">Vibration: on</button>
         <button class="btn ghost" id="guideToggle" type="button">Timing guide: on</button>
         <button class="btn ghost" id="commentaryToggle" type="button" aria-controls="commentaryVoices" aria-pressed="false" title="Spoken commentary in the device's own voice.">Commentary: off</button>
@@ -1170,6 +1171,12 @@
     </div>
   </div>
 
+  <div id="walk" class="screen" role="button" tabindex="-1" aria-label="The teams walk out. Tap to skip" hidden>
+    <div class="wkin"><div id="walkA"></div><i>v</i><div id="walkB"></div><p id="walkSub"></p></div>
+    <div class="wkcap"><b id="walkVen"></b><small id="walkCond"></small></div>
+    <div class="wkxi" id="walkXA"></div><div class="wkxi" id="walkXB"></div>
+    <span class="wkskip">Tap to skip</span>
+  </div>
   <div id="toss" class="screen" hidden>
     <div class="card">
       <div class="tside" id="tossA"></div><div class="tside" id="tossB"></div>
@@ -1357,47 +1364,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-4a2068e"></script>
-<script src="franchise-teams.js?v=cricket-rush-4a2068e"></script>
-<script src="vendor/three.min.js?v=cricket-rush-4a2068e"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-4a2068e"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-4a2068e"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-4a2068e"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-4a2068e" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-4a2068e"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-4a2068e"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-4a2068e"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/config.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/motion.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-4a2068e"></script>
-<script src="commentary.js?v=cricket-rush-4a2068e"></script>
-<script src="identity-migration.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/groom.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/surface.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/profiles.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/fit.js?v=cricket-rush-4a2068e"></script>
-<script src="player-production/drive.js?v=cricket-rush-4a2068e"></script>
-<script src="render3d.js?v=cricket-rush-4a2068e"></script>
+<script src="tournament.js?v=cricket-rush-19015c6"></script>
+<script src="franchise-teams.js?v=cricket-rush-19015c6"></script>
+<script src="vendor/three.min.js?v=cricket-rush-19015c6"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-19015c6"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-19015c6"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-19015c6"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-19015c6" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-19015c6"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-19015c6"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-19015c6"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/config.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/motion.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-19015c6"></script>
+<script src="commentary.js?v=cricket-rush-19015c6"></script>
+<script src="identity-migration.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/groom.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/surface.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/profiles.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/fit.js?v=cricket-rush-19015c6"></script>
+<script src="player-production/drive.js?v=cricket-rush-19015c6"></script>
+<script src="render3d.js?v=cricket-rush-19015c6"></script>
 <script>
 (() => {
 'use strict';
@@ -7546,12 +7553,12 @@ function renderTabs(tabsId, cardId, sel) {
 }
 
 // ----------------------------------------------------------------------- screens
-const SCREENS = ['xp', 'event', 'store', 'club', 'journey', 'goals', 'lastover', 'howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
+const SCREENS = ['walk', 'xp', 'event', 'store', 'club', 'journey', 'goals', 'lastover', 'howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
 // A tap that changes the screen as the finger goes down must not also press what has just come up under it (testers, 1 January 2027: the tap that
 // moved on from the last wicket pressed "Start the chase", and a double tap on "Main menu" opened something on the home screen)
 let screenAt = -1e9, downAt = -1e9; window.addEventListener('pointerdown', () => { downAt = performance.now(); }, true);
 document.addEventListener('click', e => { if (e.isTrusted && e.detail && (downAt <= screenAt && performance.now() - downAt < 3000 || performance.now() - screenAt < 350)) { e.stopPropagation(); e.preventDefault(); } }, true);
-function showScreen(id) { if (id !== 'end') { $('winningBall').hidden = true; $('chaseBar').hidden = true; $('dailyShare').hidden = true; $('end').classList.remove('retry'); }
+function showScreen(id) { if (id !== 'walk') wko = null; if (id !== 'end') { $('winningBall').hidden = true; $('chaseBar').hidden = true; $('dailyShare').hidden = true; $('end').classList.remove('retry'); }
   // a screen opens at its top (it kept the old scroll: Resume and Back were off screen; breaker playtest, 22 December 2026)
   const fresh = id && $(id)?.hidden; if (fresh) screenAt = performance.now();   // (the scroll is set once it shows: a hidden screen ignores it)
   for (const s of SCREENS) $(s).hidden = s !== id; if (fresh) $(id).scrollTop = 0; if (id === 'menu') { renderQuickLine(); homeLines(); } heroSet(id); gnav(); $('game').classList.toggle('still', !!hero && !heroLive()); syncWake(id); }
@@ -7562,7 +7569,7 @@ function homeLines() { renderRecord(); renderSeriesLine(); renderTournamentLine(
 // hidden, so it is asked again on coming back. Browsers without it (or that refuse) just carry on as before.
 let wakeLock = null, wakeWant = false;
 function syncWake(id) {
-  wakeWant = !!M && !quiet && phase !== 'over' && (id == null || id === 'toss' || id === 'goals' || id === 'lastover' || id === 'break');
+  wakeWant = !!M && !quiet && phase !== 'over' && (id == null || id === 'toss' || id === 'walk' || id === 'goals' || id === 'lastover' || id === 'break');
   if (wakeWant && !wakeLock && !document.hidden && navigator.wakeLock) {
     navigator.wakeLock.request('screen').then(l => { if (!wakeWant) { l.release().catch(() => {}); return; }
       wakeLock = l; l.addEventListener('release', () => { if (wakeLock === l) wakeLock = null; }); }).catch(() => {});
@@ -7683,7 +7690,9 @@ function buzz(kind) {
 $('vibeToggle').addEventListener('click', () => { vibeOn = !vibeOn; try { localStorage.setItem('cricket-rush-vibrate', vibeOn ? 'on' : 'off'); } catch(e) {}
   renderVibe(); if (vibeOn) buzz('four'); });
 renderVibe();
+$('walkToggle').addEventListener('click', () => { walkPref = !walkPref; try { localStorage.setItem('cricket-rush-walkout', walkPref ? 'on' : 'off'); } catch (e) {} $('walkToggle').setAttribute('aria-pressed', String(walkPref)); });
 function renderSettings(){
+  $('walkToggle').setAttribute('aria-pressed', String(walkPref));
   optButtons('diffPick',DIFFS.map(d=>({html:d.name})),(it,k)=>k===setup.diff,(it,k)=>{setup.diff=k;saveSetup();renderSettings();});
   optButtons('bowlPick',[{v:true,html:'Computer bowls'},{v:false,html:"I'll bowl"}],it=>it.v===setup.autoBowl,it=>{setup.autoBowl=it.v;saveSetup();renderSettings();});
   optButtons('nbPick',[{v:0,html:'Off'},{v:1,html:'On'},{v:2,html:'On, with a free hit'}],it=>it.v===setup.noBall,it=>{setup.noBall=it.v;saveSetup();renderSettings();});
@@ -8042,6 +8051,7 @@ function matchUp() {
   $('vsBars').innerHTML = [['Batting', 'bat'], ['Bowling', 'bowl']].map(([n, k]) => '<div><b class="' + (R[0][k] >= R[1][k] ? 'hi' : '') + '">' + R[0][k] + '</b><span><small>' + n + '</small><i style="--a:' + Math.round(100 * clamp(.5 + (R[0][k] - R[1][k]) / 80, .1, .9)) + '%"></i></span><b class="' + (R[1][k] >= R[0][k] ? 'hi' : '') + '">' + R[1][k] + '</b></div>').join('');
 }
 function goalsBoard(then, sub = '') {   // before the match
+  if (!M.goals && walkOut(() => goalsBoard(then, sub), sub)) return;   // (no toss: the sides walk out now; not when a match is started again)
   pickGoals(); if (!M.goals) return then();
   $('goalsCards').innerHTML = goalCards(M.goals, 'new'); $('goalsCoins').textContent = coins(); $('goalsCoins').parentElement.hidden = !goalPay(); $('goalsAll').hidden = !goalPay() || !goalBonus(M.goals); $('goalsBonus').textContent = '+' + goalBonus(M.goals); $('goalsGo').onclick = () => { audio(); then(); };
   $('goalsPay').textContent = M.event ? ev.games < EV_FULL ? '5 tokens each.' : evGoals() ? '5 tokens each, ' + plural(evGoals(), 'goal') + ' left today.' : 'You have all of today\'s tokens.' : M.journey != null ? goalPay() ? '' : 'You have today\'s coins from replays.' : (goalPay() ? '' : M.club != null ? 'You have today\'s coins. ' : '') + (xp.goalDay !== dayKey() ? 'Do them all for a mystery card.' : '');
@@ -8728,7 +8738,7 @@ function rematch(standalone = false) {
   RP = null; held.clear(); pending = null; clearMatch(); toMenu();
   if (chase) { M = previous; return retryChase(); }
   Object.assign(setup,cfg);
-  const keep = series; series = sr || null; startToss(); series = keep;
+  const keep = series; series = sr || null; noWalk = true; startToss(); noWalk = false; series = keep;
   M.autoBowl = previous.autoBowl || !!previous.handBack; M.noBall = previous.noBall || 0; if (gs && !M.chal) M.goals = gs;
   if(keepCup){M.tournamentId=previous.tournamentId;M.fixtureId=previous.fixtureId;}
 }
@@ -8747,10 +8757,53 @@ function startToss() {
   [['tossA', 0], ['tossB', 1]].forEach(([id, k]) => { const T = M.teams[k]; $(id).innerHTML = crest(T.name, T.col, T.dark || '#1b2350', T.league == null && TEAMS.includes(T) ? T.short : '') + '<b>' + esc(T.name) + '</b>'; }); $('tossCond').textContent = condText(M.cond); $('tossNote').textContent = condNotes(M.cond);
   $('tossTitle').innerHTML = sr ? 'MATCH <span>' + (sr.games.length + 1) + ' OF ' + sr.n + '</span>' : 'THE <span>TOSS</span>';
   tossButtons([['Heads', () => callToss('heads')], ['Tails', () => callToss('tails')]]);
-  ball = null; RP = null; MIR = 1; resetCoin(); showScreen('toss');
+  ball = null; RP = null; MIR = 1; resetCoin(); const go = () => { showScreen('toss');
   $('toss').classList.toggle('scene', !!R3D && R3D.active());   // in 3D the card moves down and the pitch shows above it
-  if (tossOn()) { cam.pos = [0.55, 1.45, TOSS_Z - 4.6]; cam.tgt = [0, 0.9, TOSS_Z]; cam.fov = 38; }
+  if (tossOn()) { cam.pos = [0.55, 1.45, TOSS_Z - 4.6]; cam.tgt = [0, 0.9, TOSS_Z]; cam.fov = 38; } };
+  if (!walkOut(go)) go();
 }
+// ---- The walk-out (owner, 1 January 2027; FC Mobile has one before a match, the staging here is our own): a title card (the faces are dressed behind it), both
+// sides walking out behind the umpires, then the two line-ups over them on the pitch. About nine seconds; a tap, a key or Back goes straight on. 3D only, not on
+// slow devices, with reduced motion, in challenges, or when a match is started again. Settings: Team walk-out.
+const WKO = { intro: 1.5, walk: 5.2, end: 9.6, side: 6, z: -33, speed: 1.35 };   // seconds; players shown a side; where they come from
+let walkPref = true, noWalk = false, wko = null; try { walkPref = localStorage.getItem('cricket-rush-walkout') !== 'off'; } catch (e) {}
+const walkOn = () => !!wko && !!M && M === wko.M && !$('walk').hidden && !!R3D && R3D.active();
+function walkOut(then, sub = '') {
+  if (M.walked) return false; M.walked = true;
+  if (!walkPref || noWalk || quiet || M.mode !== 'match' || M.chal || M.innings.length || !heroLive() || !window.CR_MODEL_READY || heroCalm.matches) return false;
+  wko = { M, then, sub, t: 0, step: -1 }; $('walk').className = 'screen'; $('walkSub').textContent = '';
+  M.teams.forEach((T, k) => { $(k ? 'walkB' : 'walkA').innerHTML = crest(T.name, T.col, T.dark || '#1b2350', T.league == null && TEAMS.includes(T) ? T.short : '') + '<b>' + esc(T.name) + '</b>';
+    const el = $(k ? 'walkXB' : 'walkXA'); el.style.setProperty('--kit', T.col);
+    el.innerHTML = '<h3>' + esc(T.name) + '<span>' + teamRating(T).overall + '</span></h3><ol>' + T.players.map((p, i) => '<li' + (p.mine ? ' class="me"' : '') + '><small>' + (i === T.wk ? 'WK' : !p.type ? 'BAT' : p.bat >= p.bowl * .78 ? 'ALL' : 'BOWL') + '</small><b>' + esc(p.name) + '</b><em>' + cardRate(p) + '</em></li>').join('') + '</ol>'; });
+  $('walkVen').textContent = GROUNDS[(M.cond || COND0).g].name; $('walkCond').textContent = condText(M.cond || COND0).replace(GROUNDS[(M.cond || COND0).g].name, '').replace(/^\s*[·,]\s*/, '');
+  showScreen('walk'); return true;
+}
+function walkDone() { const w = wko; if (!w) return; wko = null; if (M !== w.M || $('walk').hidden) return; w.then(); }
+function walkOutStep() {   // what shows when
+  const w = wko, step = w.t < WKO.intro ? 0 : w.t < WKO.walk ? 1 : 2; if (w.step === step) return; w.step = step; $('walk').className = 'screen s' + step;
+  if (!step) { const cup = M.tournamentId && tournament?.fixtures.find(f => f.id === M.fixtureId), sr = M.series; $('walkSub').textContent = w.sub ? w.sub.split(' · ')[0] : cup ? (tournament.kind === 'ipl' ? 'Club League' : 'Nations Cup') + (isFinalFixture() ? ' final' : '') : sr ? 'Match ' + (sr.games.length + 1) + ' of ' + sr.n : M.overs === 50 ? 'ODI' : M.overs === 20 ? 'T20' : M.overs + ' overs'; sndWhoosh(.7); }
+  else if (step === 1) { sndCheer(.8); cheer = .8; } else sndWhoosh(.5);
+}
+function walkOutPeople() {
+  const t = wko.t, line = t >= WKO.walk, list = [], d = Math.max(0, t - WKO.intro + .9) * WKO.speed;
+  const man = (pos, k, seed, o) => { const face = line ? ((seed * 7) % 5 - 2) * .05 : 0; let j = figure(pos, face, { seed }); if (CLIPS) j = mixJ(j, placeClip(clipAt('idle', clock * .8 + seed * 1.7), pos, face), .85);
+    if (line) for (const q of ['L', 'R']) { const c = Math.cos(face), sn = Math.sin(face); for (const [n, by] of [['foot', .5], ['knee', .42], ['hand', .22], ['el', .12]]) { const v = j[n + q], side = ((v[0] - pos[0]) * c - (v[2] - pos[2]) * sn) * by; j[n + q] = [v[0] - side * c, v[1], v[2] + side * sn]; }   // feet together, arms down
+      j['knee' + q] = ik(j['hip' + q], add(j['foot' + q], [0, .07, 0]), LEG, LEG, [sn, 0, c]); j['el' + q] = ik(j['sh' + q], j['hand' + q], UPARM, FOREARM, sub(j['el' + q], mul(add(j['sh' + q], j['hand' + q]), .5))); } if (!line) j = runFig(j, pos, 0, d + seed * .37, 1, 'walk', true); list.push({ j, at: pos, look: null, ...o }); };
+  for (const k of [0, 1]) { const T = M.teams[k], sx = k ? 1 : -1, ps = T.players.slice(), me = ps.findIndex(p => p.mine); if (me > 0) ps.unshift(ps.splice(me, 1)[0]);
+    for (let i = 0; i < WKO.side; i++) { const p = ps[i]; man(line ? [sx * (.62 + .66 * i), 0, TOSS_Z - .16 * i] : [sx * (1.12 + .05 * ((i * 7 + k) % 3)), 0, WKO.z + d + .25 - 1.3 * i - .15 * k], k, 20 + k * 11 + i * 2, { team: k ? 'bowl' : 'bat', bare: true, pid: p.key || p.name }); } }
+  for (const k of [0, 1]) man(line ? [(k ? 1 : -1) * .35, 0, TOSS_Z - 1.5] : [(k ? 1 : -1) * .38, 0, WKO.z + d - .35], k, 50 + k, { team: 'ump', umpire: true, faceKey: k ? 3 : 2, pid: 'umpire' + k });
+  return list;
+}
+function walkOutCam(dt) {
+  const w = wko; w.t += Math.min(dt, .05); walkOutStep(); if (w.t >= WKO.end) return walkDone();
+  const narrow = viewZoom(W / H);
+  if (w.t < WKO.walk) { const u = smooth(clamp((w.t - WKO.intro + .4) / (WKO.walk - WKO.intro + .4), 0, 1)), z = WKO.z + Math.max(0, w.t - WKO.intro + .9) * WKO.speed;
+    cam.pos = [lerp(2.5, .5, u), lerp(.7, 1.75, u), z + lerp(4.2, 5.4, u)]; cam.tgt = [lerp(.1, 0, u), lerp(1.25, 1.2, u), z - 1.6]; cam.fov = 38 * narrow; }
+  else { const u = clamp((w.t - WKO.walk) / (WKO.end - WKO.walk), 0, 1); cam.pos = [lerp(-.5, .5, u), 1.5, TOSS_Z + lerp(7.4, 6.5, smooth(u))]; cam.tgt = [0, 1.08, TOSS_Z]; cam.fov = 30 * narrow; }
+  cheer = Math.max(.25, cheer - dt * .12);
+}
+$('walk').addEventListener('click', () => walkDone());
+window.addEventListener('keydown', e => { if (!wko || $('walk').hidden || e.repeat) return; if (['Escape', 'Enter', ' ', 's', 'S'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); walkDone(); } }, true);
 function tossButtons(list) {
   const box = $('tossBtns');
   box.textContent = '';
@@ -9673,7 +9726,7 @@ function renderMirrored() {
 }
 
 // everyone on the field this frame: joints (world metres), team ('bat' | 'bowl'), bat, keeper; `at` = where they stand
-function people() { const p = RP ? RP.people : mypPrev ? previewPeople() : heroOn() ? heroPeople() : tossOn() ? tossPeople() : livePeople(); return MIR < 0 ? p.map(mirrorPerson) : p; }
+function people() { const p = RP ? RP.people : mypPrev ? previewPeople() : heroOn() ? heroPeople() : walkOn() ? walkOutPeople() : tossOn() ? tossPeople() : livePeople(); return MIR < 0 ? p.map(mirrorPerson) : p; }
 // --- left-handers. The rules, physics and computer players all work for a right-hander. When a left-hander is on strike,
 // the picture is mirrored instead: everything that moves (players, ball, camera, marks on the pitch, the mini-map) has its x
 // negated, and each body's left and right are swapped so it isn't drawn inside out. The controls are mirrored too, so left
@@ -11855,6 +11908,7 @@ function update0(dt) {   // behind the menus: slow drift of the camera (the toss
   if (mypPrev) return previewCam();
   if (hero && !M) $('game').classList.toggle('still', !heroLive());
   if (heroOn()) return heroCam();
+  if (walkOn()) return walkOutCam(dt);
   if (tossOn()) return tossCam(dt);
   const a = clock * 0.05;
   cam.pos = [Math.sin(a) * 40, 16, Math.cos(a) * 40 + 8]; cam.tgt = [0, 0, 8]; cam.fov = 42;
@@ -12234,6 +12288,7 @@ function goBack() {
   if (pack.on) { packClose(); return; }
   if ($('rosterPicker').open) { $('rosterPicker').close(); return; }
   const scr = SCREENS.find(s => !$(s).hidden);
+  if (scr === 'walk') { walkDone(); return; }
   if (scr === 'xp') { xpClose(); return; }
   if (scr === 'store' && storeFrom === 'journey' && journey) return showJourney();
   if (scr === 'event' || scr === 'store') { showScreen('menu'); return; }
@@ -12342,9 +12397,9 @@ try {
     get allowPortraitFocus() { return !!RP || !M || !!mypPrev || tossOn() || ['wait','pick','result','break'].includes(phase); },
     get qualityBreak() { return !RP && !paused && (phase === 'pick' || phase === 'break' ||
       ((phase === 'wait' || phase === 'aim') && inn?.balls % 6 === 0)); },
-    warmCast, get look() { return inn?.userBats && !tossOn() ? { bat: cardOf(xp.on.bat), glove: cardOf(xp.on.glove) } : null; }, get settled() { return tossOn() || phase === 'pick' || phase === 'break'; }, get quiet() { return paused || tossOn() || !RP && ['wait', 'pick', 'aim', 'break', 'over'].includes(phase); },
+    warmCast, get look() { return inn?.userBats && !tossOn() ? { bat: cardOf(xp.on.bat), glove: cardOf(xp.on.glove) } : null; }, get settled() { return tossOn() || walkOn() && wko.t < WKO.intro || phase === 'pick' || phase === 'break'; }, get quiet() { return paused || tossOn() || walkOn() && wko.t < WKO.intro || !RP && ['wait', 'pick', 'aim', 'break', 'over'].includes(phase); },
     get poseTime() { return RP ? RP.t : clock; }, get poseSequence() { return RP || ball; },
-    crowdSection, crowdAisle, crowdShirts, crowdSkins, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get hero() { return heroOn(); }, get inn() { return heroOn() ? { bat: hero.team, bowl: hero.team } : mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return mypPrev?.walk || heroOn() ? WALK_COND : cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
+    crowdSection, crowdAisle, crowdShirts, crowdSkins, crowdFrames, crowdStyles, crowdTempo, drawCrowdAtlas, get crowdTime() { return crowdTime; }, get cheeringSide() { return cheeringSide; }, get cheer() { return cheer; }, get clock() { return clock; }, get hero() { return heroOn(); }, get inn() { return heroOn() ? { bat: hero.team, bowl: hero.team } : mypPrev?.team ? { bat: mypPrev.team, bowl: mypPrev.team } : tossOn() || walkOn() ? { bat: M.teams[0], bowl: M.teams[1] } : inn; }, get M() { return M; }, get preview() { return !!mypPrev; }, get cond() { return mypPrev?.walk || heroOn() ? WALK_COND : cond(); }, get rope() { return ropeR(); }, get coin() { return tossCoin(); },
     get ball() { return RP ? RP.snap : ball; }, get stumps() { return stumpsNow(); }, get W() { return W; }, get H() { return H; }, get camShift() { return camShift; }, viewZoom, get projectionFocal() { return focal; },
   }) : null;
 } catch (e) { R3D = null; }
