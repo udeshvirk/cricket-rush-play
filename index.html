@@ -789,7 +789,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-76403a1">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-010e1b5">
 </head>
 <body>
 
@@ -936,7 +936,7 @@
     <div class="card">
       <div class="title sm">Settings</div>
       <nav class="setmore" id="setMore" aria-label="More"><button id="goMyp" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20.500c.6-4 3.300-6 7-6 1.500 0 2.800.3 3.900.9M18.500 14v6M15.500 17h6"/></svg><span>My players</span></button><button id="goStats" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Stats</span></button><button id="goHowto" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 9a3.500 3.500 0 1 1 5.300 3c-1.200.7-1.800 1.300-1.800 2.700"/><path d="M12 18.800v.1"/></svg><span>Help</span></button><button id="fsMenu" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></nav>
-      <div class="setsec"><div class="sechead">Match</div>
+      <div class="set2"><div class="setsec"><div class="sechead">Match</div>
         <p class="how" id="setNext" hidden>Difficulty, bowling and no-ball changes apply from your next match.</p>
         <div><div class="lbl2">Difficulty</div><div class="opts" id="diffPick"></div></div>
         <div><div class="lbl2">When your team bowls</div><div class="opts" id="bowlPick"></div></div>
@@ -962,7 +962,7 @@
           <div class="voice-controls"><button class="btn ghost" id="commentaryListen" type="button">Listen</button></div>
           <p class="how" id="commentaryVoiceStatus" aria-live="polite">Uses voices available in your browser.</p>
         </div>
-      </div>
+      </div></div>
       <details class="settings-extra"><summary>Players, names &amp; saved progress</summary>
       <div class="setsec" id="namesSec">
         <div class="sechead">Player names</div>
@@ -1133,8 +1133,7 @@
   <div id="chaseMenu" class="screen fscreen" hidden>
     <div class="card">
       <div class="title sm">Challenges</div>
-      <div class="levels" id="levels"></div>
-      <div class="levels" id="netsRow"><button type="button" class="level" id="goNets"><span class="n">Nets</span><span class="d">Practise any shot against any bowling</span></button></div>
+      <div class="lvall"><div class="levels" id="levels"></div><div class="levels" id="netsRow"><button type="button" class="level" id="goNets"><span class="n">Nets</span><span class="d">Practise any shot against any bowling</span></button></div></div>
       <details><summary>Batting controls</summary>
         <p class="how touchonly">Choose Defend, Shot or Loft. Swipe towards the gap as the ball reaches the bat.</p>
         <p class="how keysonly">Aim with the arrow keys and press S to hit. S alone defends. Use B with arrows to push, C with diagonals for fine aim, Shift to loft, D to step out or A to leave.</p>
@@ -1206,10 +1205,10 @@
         <div class="jcol">
           <section class="jcard"><div class="jwho"><span id="jFace"></span><div><h3 id="jName"></h3><small id="jInfo"></small></div><button class="btn ghost" id="jEdit" type="button">Edit</button></div><div id="jSkills"></div></section>
           <section class="jcard"><h3>Daily streak</h3><div id="jDays"></div><p class="gsub" id="jDayNote"></p></section>
-        </div>
-      </div>
       <div class="jfoot"><button class="btn ghost" id="journeyBack" type="button" hidden>Main menu</button><button class="btn ghost" id="jSave" type="button">Save a copy</button><button class="btn ghost" id="jLoad" type="button">Load a copy</button><input type="file" id="jFile" accept=".json,application/json" hidden></div>
       <p class="gsub jsmall" id="jMsg" role="status">Your Journey is kept only on this device. Save a copy before you change phones.</p>
+        </div>
+      </div>
   </div></div>
   <div id="club" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2 id="cName">My Club</h2><button type="button" class="btn ghost" id="cEdit">Edit</button></div>
@@ -1228,7 +1227,7 @@
   <div id="event" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2 id="evName"></h2><div class="tpurse"><i></i><b id="evTokens">0</b></div></div>
       <section class="jcard cplay evhead"><div><p class="cvs" id="evRule"></p><p class="gsub" id="evNote"></p><p class="gsub" id="evMsg" role="status"></p></div><button type="button" class="gbtn" id="evPlay">Play</button></section>
-      <h3>Event shop</h3><p class="gsub">In form: the same player, a little better.</p><div class="cset shop" id="evShop"></div><p class="gsub" id="evNext"></p>
+      <h3 class="evsh">Event shop</h3><p class="gsub evin">In form: the same player, a little better.</p><div class="cset shop" id="evShop"></div><p class="gsub" id="evNext"></p>
   </div></div>
   <div id="store" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2>Store</h2><div class="gpurse"><i></i><b id="stCoins">0</b></div></div>
@@ -1268,9 +1267,9 @@
     <div class="card">
       <div class="title sm" id="breakTitle">INNINGS <span>BREAK</span></div>
       <div class="tag" id="breakText"></div>
-      <div class="stats" id="breakStats"></div>
-      <div class="row"><button class="btn" id="breakGo" type="button">Start</button></div>
-      <div class="glist" id="breakGoal" hidden></div>
+      <div class="ecols"><div class="ecol"><div class="sbvs" id="breakVs" hidden></div><div class="stats" id="breakStats"></div></div>
+      <div class="ecol"><div id="breakNeed" aria-hidden="true" hidden></div><div class="glist" id="breakGoal" hidden></div></div></div>
+      <div class="row efoot"><button class="btn" id="breakGo" type="button">Start</button></div>
       <div class="scard" id="breakCard"></div>
     </div>
   </div>
@@ -1329,7 +1328,7 @@
       <div id="trophy" hidden></div>
       <div class="result" id="endTitle">YOU WON</div>
       <div class="tag" id="endSub"></div>
-      <div class="stats" id="endStats"></div>
+      <div class="ecols"><div class="ecol"><div class="sbvs" id="endVs" hidden></div><div class="stats" id="endStats"></div></div><div class="ecol">
       <div class="glist" id="endJourney" hidden></div>
       <div class="dayline" id="endDay" hidden></div>
       <div id="endXp" hidden></div>
@@ -1337,11 +1336,12 @@
       <div id="chaseBar" hidden><div class="track"><i></i><em hidden></em></div><p></p></div>
       <p class="how" id="seriesChoice" hidden></p>
       <p class="how" id="chalNote" hidden></p>
+      </div></div>
       <div class="row" id="chalBtns" hidden>
         <button class="btn" id="chalSend" type="button">Send to a friend</button>
         <button class="btn ghost" id="chalCopy" type="button">Copy link</button>
       </div>
-      <div class="row">
+      <div class="row efoot">
         <button class="btn" id="again" type="button">Play again</button>
         <button class="btn ghost" id="dailyShare" type="button" hidden>Share result</button>
         <button class="btn ghost" id="winningBall" type="button" hidden>Watch winning ball</button>
@@ -1356,47 +1356,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-76403a1"></script>
-<script src="franchise-teams.js?v=cricket-rush-76403a1"></script>
-<script src="vendor/three.min.js?v=cricket-rush-76403a1"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-76403a1"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-76403a1"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-76403a1"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-76403a1" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-76403a1"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-76403a1"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-76403a1"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/config.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/motion.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-76403a1"></script>
-<script src="commentary.js?v=cricket-rush-76403a1"></script>
-<script src="identity-migration.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/groom.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/surface.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/profiles.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/fit.js?v=cricket-rush-76403a1"></script>
-<script src="player-production/drive.js?v=cricket-rush-76403a1"></script>
-<script src="render3d.js?v=cricket-rush-76403a1"></script>
+<script src="tournament.js?v=cricket-rush-010e1b5"></script>
+<script src="franchise-teams.js?v=cricket-rush-010e1b5"></script>
+<script src="vendor/three.min.js?v=cricket-rush-010e1b5"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-010e1b5"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-010e1b5"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-010e1b5"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-010e1b5" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-010e1b5"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-010e1b5"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-010e1b5"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/config.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/motion.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-010e1b5"></script>
+<script src="commentary.js?v=cricket-rush-010e1b5"></script>
+<script src="identity-migration.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/groom.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/surface.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/profiles.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/fit.js?v=cricket-rush-010e1b5"></script>
+<script src="player-production/drive.js?v=cricket-rush-010e1b5"></script>
+<script src="render3d.js?v=cricket-rush-010e1b5"></script>
 <script>
 (() => {
 'use strict';
@@ -6683,7 +6683,7 @@ function endInnings() {
     $('breakTitle').innerHTML = 'INNINGS <span>BREAK</span>';
     $('breakGo').textContent = a.userBats ? (M.autoBowl ? 'Continue' : 'Start bowling') : 'Start the chase';
     if (!a.userBats) fitGoals(a.runs + 1);
-    setScorecard('breakCard', a); breakStats(a); if (a.userBats) $('breakGoal').hidden = true; else { goalList('breakGoal', 'live'); if (M.goalsCut) $('breakGoal').querySelector('.ghead').insertAdjacentHTML('beforeend', '<small>Made easier for this chase</small>'); }
+    setScorecard('breakCard', a); breakStats(a); breakBoard(a, a.runs + 1, a.maxBalls, !a.userBats); if (a.userBats) $('breakGoal').hidden = true; else { goalList('breakGoal', 'live'); if (M.goalsCut) $('breakGoal').querySelector('.ghead').insertAdjacentHTML('beforeend', '<small>Made easier for this chase</small>'); }
     saveMatch(1);   // quitting here must not replay the last over (and undo its wickets)
     showScreen('break');
     return;
@@ -6707,12 +6707,20 @@ function superOver(bat, bowl, target, userBats) {
     : (again ? 'Level again! Another Super Over. ' : 'Scores level! It goes to a Super Over: one over each, two wickets. ') + (userBats ? 'You bat first.' : bat.name + ' bat first.');
   $('breakTitle').innerHTML = 'SUPER <span>OVER</span>';
   $('breakGo').textContent = userBats ? 'Bat the Super Over' : 'Bowl the Super Over';
-  setScorecard('breakCard', prev); breakStats(null); $('breakGoal').hidden = true;
+  setScorecard('breakCard', prev); breakStats(null); breakBoard(target ? prev : null, target, 6, userBats); $('breakGoal').hidden = true;
   saveMatch(allInnings().length - 1);
   commentaryCall('match', { text: target ? plural(target, 'run') + ' needed to win the Super Over.' : again ? 'Still level! We go again. Another Super Over.' : 'Scores level! We are going to a Super Over.' });
   showScreen('break');
 }
 
+const teamCrest = t => crest(t.name, t.col, t.dark || '#1b2350', !t.league || t.league === 'international' ? t.short : '');
+function sideBoard(id, list, won) {   // badges and scores, side by side: the result and the innings break
+  const el = $(id); el.hidden = !list; if (!list) return; el.innerHTML = list.map(i => '<div class="sbs' + (won && i.bat === won ? ' won' : '') + '" style="--kit:' + i.bat.col + '">' + teamCrest(i.bat) + '<small>' + esc(i.bat.name) + '</small><b>' + (i.toBat ? '-' : i.runs + '<i>/' + i.wkts + '</i>') + '</b><em>' + (i.toBat ? 'to bat' : ovStr(i.balls) + ' overs') + '</em></div>').join('');
+}
+function breakBoard(a, target, balls, you) {   // a = the innings just played; what the next side needs, as one big number
+  sideBoard('breakVs', a && [a, { bat: a.bowl, toBat: true }]); const el = $('breakNeed'); el.hidden = !target; $('break').classList.toggle('board', !!target);
+  if (target) el.innerHTML = '<small>' + (you ? 'You need' : 'They need') + '</small><b>' + target + '</b><span>from ' + balls + ' balls<i>' + (target / balls * 6).toFixed(1) + ' an over</i></span>';
+}
 function breakStats(a) {   // their innings at a glance (after skipping it, all you see of it)
   const el = $('breakStats'); el.hidden = !a; if (!a) return;
   const bat = a.cards.map((c, k) => ({ c, n: a.bat.players[k].name })).filter(x => x.c.in).sort((x, y) => y.c.runs - x.c.runs)[0];
@@ -6754,8 +6762,8 @@ function endMatch() {
     i.cards.forEach((c, k) => { if (c.in && (!top || c.runs > top.r)) top = { r: c.runs, b: c.balls, n: i.bat.players[k].name }; });
     for (const k of i.bowlOrder) { const w = i.bowlers[k]; if (!bestB || w.wkts > bestB.w || (w.wkts === bestB.w && w.runs < bestB.r)) bestB = { w: w.wkts, r: w.runs, n: i.bowl.players[k].name }; }
   }
-  const sc = i => i.bat.short + ' ' + i.runs + '/' + i.wkts;
-  $('endStats').innerHTML = [[sc(a), ovWords(a.balls)], [sc(b), ovWords(b.balls)],
+  sideBoard('endVs', [a, b], winner);
+  $('endStats').innerHTML = [
     [top ? top.r + ' (' + top.b + ')' : '-', 'Top score · ' + (top ? surname(top.n) : '')],
     [bestB ? bestB.w + '–' + bestB.r : '-', 'Best bowling · ' + (bestB ? surname(bestB.n) : '')]]
     .map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
@@ -6873,8 +6881,7 @@ function chalResult(a, b, setter, chaser) {
   return { you: 'lost', html: chalSay(setter, a.bat) + ' won by ' + plural(b.target - 1 - b.runs, 'run') + '.' };
 }
 function chalEndCommon(list, note) { chalSayText = '';
-  const sc = i => i.bat.short + ' ' + i.runs + '/' + i.wkts;
-  $('endStats').innerHTML = list.map(i => '<div><b>' + esc(sc(i)) + '</b><span>' + ovStr(i.balls) + ' overs</span></div>').join('');
+  sideBoard('endVs', list, null); $('endStats').innerHTML = '';
   $('endAwards').textContent = ''; $('seriesChoice').hidden = true; $('finishSeries').hidden = true; $('endRematch').hidden = true;
   $('trophy').hidden = true; $('endTitle').classList.remove('champ-title');
   $('chalNote').hidden = false; $('chalNote').textContent = note; $('chalBtns').hidden = !chalLink;
@@ -7220,7 +7227,7 @@ function endChase() {
   const before = bestTry(level);   // his best before this one
   if (res === 'won' && !before.won && (!level.daily || level.daily === dayKey())) { coins(CHASE_COINS); s.textContent += ' First win: +' + CHASE_COINS + ' coins.'; }
   const sr = i.balls ? Math.round(i.runs / i.balls * 100) : 0;
-  $('endStats').innerHTML = [[i.runs + '/' + i.wkts, 'Score'], [i.fours, 'Fours'], [i.sixes, 'Sixes'], [sr, 'Strike rate']]
+  $('endVs').hidden = true; $('endStats').innerHTML = [[i.runs + '/' + i.wkts, 'Score'], [i.fours, 'Fours'], [i.sixes, 'Sixes'], [sr, 'Strike rate']]
     .map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('');
   $('endTabs').textContent = ''; $('endCard').textContent = '';
   $('again').textContent = 'Rematch'; $('chalNote').hidden = true; $('chalBtns').hidden = true;
@@ -8111,8 +8118,8 @@ function showJourney() {
   const lg = S.league && jLg(st); if (lg) { const r = lgRows(lg).find(x => !x.id); $('jStars').innerHTML = (lg.n > 1 ? '<small>' + (S.world ? 'Cup ' : 'Season ') + lg.n + ' · </small>' : '') + '<b>' + nth(lgPos(lg)) + '</b> · ' + plural(r.pts, 'point'); $('journey').querySelector('.jbar i').style.width = 100 * r.p / (S.world ? 4 : 6) + '%'; }
   const T = S.country && jTour(st); if (T) { $('jStars').innerHTML = T.c < 0 ? '' : (T.n > 1 ? '<small>Tour ' + T.n + ' · </small>' : '') + '<b>' + T.i + '</b> / 3 series'; $('journey').querySelector('.jbar i').style.width = 100 * T.i / 3 + '%'; }
   $('jNote').textContent = lg ? lgNote(st) : T ? tourNote(st) : part.done ? (st < jLast() ? 'Stage complete! You can still play here: the first ' + J_AGAIN + ' matches a day pay coins.' : S.cup + ' won! You can keep playing: the first ' + J_AGAIN + ' matches a day here pay coins.')
-    : final ? 'You play for a club now: ' + S.overs + ' overs a side. Get ' + S.stars + ' stars, with at least one off every club, then win the ' + S.cup + ' final.'
-    : 'Start on the street, end up playing for your country. A star for a win and one for each goal: get ' + S.stars + ', with at least one off every team, to move up.';
+    : final ? 'Get ' + S.stars + ' stars, one off every club, then win the ' + S.cup + ' final.'
+    : 'A star for a win and one for each goal. ' + S.stars + ' stars, one off every team, to move up.';
   const at = jStageOf(going) === st ? going % 10 : S.sides.findIndex((x, k) => jOpen(st, k) && (k === final ? !part.done : !part.stars[k]));
   $('jSides').innerHTML = lg ? lgHTML(st, going) : T ? tourHTML(st, going) : S.sides.map((x, k) => { const open = jOpen(st, k), fin = k === final;
     return '<button type="button" class="jside' + (open ? '' : ' shut') + (k === at ? ' next' : '') + '" data-k="' + (st * 10 + k) + '"' + (open ? '' : ' disabled') + ' style="--c:' + x[2] + '"><b>' + (fin ? 'F' : k + 1) + '</b><span><strong>' + (fin ? 'Final: ' : '') + esc(x[0]) + '</strong><small>' +
@@ -8125,8 +8132,8 @@ function showJourney() {
       '<button type="button" class="jtrain" data-s="' + id + '"' + (full || !can ? ' disabled' : '') + ' aria-label="' + (full ? name + ' is at the most for this stage' : 'Train ' + name + ', ' + cost + ' coins') + '">' + (full ? 'MAX' : '+' + trainStep(v) + '<span class="gcoin"><i></i>' + cost + '</span>') + '</button></div>'; }).join('');
   const sk = loadStreak(), today = dayKey(), c = streakNow(sk, today), played = sk.last === today, done = c.n ? (c.n - 1) % 7 + 1 : 0, shown = played || done < 7 ? done : 0;
   $('jDays').innerHTML = DAY_COINS.map((v, k) => '<div class="jday' + (k < shown ? ' on' : k === shown && !played ? ' now' : '') + '"><small>Day ' + (k + 1) + '</small><b>' + (k < shown ? '✓' : v) + '</b></div>').join('');
-  $('jDayNote').textContent = (played ? 'Today is done. Come back tomorrow.' : 'Finish any match or challenge today for ' + DAY_COINS[shown] + ' coins.') + (sk.gold ? ' Day 7 also gives a mystery card.' : ' Day 7 also gives a mystery card and a gold bat sticker.') + (sk.miss && daysApart(sk.miss, today) < 7 && c.n ? ' You have used this week\'s missed day.' : ' You can miss one day a week.');
-  showScreen('journey');
+  $('jDayNote').textContent = (played ? 'Today is done. Come back tomorrow.' : 'Play any match today for ' + DAY_COINS[shown] + ' coins.') + (sk.gold ? ' Day 7: a mystery card too.' : ' Day 7: a mystery card and a gold bat sticker too.') + (sk.miss && daysApart(sk.miss, today) < 7 && c.n ? ' You have used this week\'s missed day.' : ' You can miss one day a week.');
+  showScreen('journey'); { const box = $('jSides'), nx = box.querySelector('.next'); box.scrollTop = nx ? nx.offsetTop - box.offsetTop - 8 : 0; }
 }
 // The same editor as My players (photo, 3D look, every face), without the team and rating parts.
 function journeyNew() {
@@ -8508,7 +8515,7 @@ function shopBuy(list, id, cur, have, bought, pay, done) {
 }
 function showEvent(say) {
   if (M) { hl = null; toMenu(); } const E = evNow(), saved = loadMatch()?.event, free = Math.max(0, EV_FULL - ev.games);
-  $('event').style.setProperty('--e1', E.col); $('event').style.setProperty('--e2', E.col2); $('evName').textContent = E.name; $('evTokens').textContent = ev.tokens; $('evRule').textContent = E.overs + ' overs each. ' + E.rule.replace('Two overs each. ', '') + ' Win ' + EV_PAY[1] + ', lose ' + EV_PAY[.5] + ', 5 for each goal.';
+  $('event').style.setProperty('--e1', E.col); $('event').style.setProperty('--e2', E.col2); $('evName').textContent = E.name; $('evTokens').textContent = ev.tokens; $('evRule').innerHTML = [E.overs + ' overs each', ...E.rule.replace('Two overs each. ', '').split(/\.\s*/).filter(Boolean), 'Win ' + EV_PAY[1] + ', lose ' + EV_PAY[.5], '5 for each goal'].map(x => '<span>' + esc(x) + '</span>').join(' ');
   $('evNote').textContent = (club ? club.name + ' play. ' : TEAMS[setup.a].name + ' play. ') + (free ? 'Tokens for ' + plural(free, 'more match').replace('matchs', 'matches') + ' today.' : 'You have today\'s tokens. Play on for fun, or come back tomorrow.'); $('evPlay').textContent = saved ? saved === E.id ? 'Carry on' : 'Finish ' + EVENTS[saved].name : 'Play';
   $('evMsg').textContent = say || (evBack ? 'Last week\'s tokens became ' + plural(evBack, 'coin') + '.' : ''); evBack = 0; $('evMsg').hidden = !$('evMsg').textContent;
   $('evShop').innerHTML = evShop(E).map(it => shopTile(it, ev.tokens, ev.bought, 'tokens')).join('') + (xp.cards ? '<button type="button" class="ctilep openc">' + FOIL + '<b>Open ' + plural(xp.cards, 'card') + '</b></button>' : '');
