@@ -880,3 +880,10 @@ body.touchui #settings .opt {min-height:42px}
 @media(max-width:600px) and (orientation:portrait){#game #fireTag{left:auto;top:auto;right:8px;bottom:29px;padding:1px 6px;font-size:13px}#game #scorebar .runs{font-size:32px;padding-right:8px}#game #scorebar .team{font-size:19px;padding:0 13px 0 8px}}
 @media(max-width:380px) and (orientation:portrait){#game #scorebar .runs{font-size:27px;padding-right:6px}#game #scorebar .team{font-size:17px;padding:0 11px 0 7px}#game #scorebar :is(.overs,.need){font-size:11px;padding-right:4px;letter-spacing:-.02em}}
 @media(max-width:380px) and (orientation:portrait){#game #tvbar .chip{min-width:0;width:23px;padding:0}}
+/* ---- Easier to tap (1 January 2027): a little bigger, and the area around small buttons counts too */
+.backbtn,.tools button,.batside button,.autopad button,.shotsel button{position:relative}
+.backbtn::after,.tools button::after,.batside button::after,.autopad button::after,.shotsel button::after{content:'';position:absolute;inset:-4px -3px}
+@media(max-width:720px) and (orientation:portrait){#game #mapwrap .tools{gap:8px}#game #mapwrap .tools button{width:36px;height:36px}#game .batside{gap:8px}#game .batside button{height:40px}}
+#endTabs>button{min-height:44px}#game .vars .var{min-height:41px}#game .autopad button{min-height:40px}.sheet .blist .opt,.sheet .opts .opt{min-height:42px}
+@media(max-height:460px){.backbtn::after{inset:-7px -6px}#game #mapwrap .tools button::after{inset:-5px -4px}.home .hevt{min-height:42px}#setup .sfolds>*{min-height:44px}#game .batside button{height:41px}}
+@media(max-width:720px) and (orientation:portrait){#game #mapwrap .tools{gap:5px}#game .tools button::after{inset:-4px -2px}}#xp summary{min-height:44px;display:flex;align-items:center}
