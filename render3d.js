@@ -2211,6 +2211,7 @@ varying vec4 vFan;
   // each arm is re-solved (two-bone IK) so its wrist lands where its glove needs it, and each wrist turns to match its glove.
   // A glove's fixed place on its hand bone follows from that, so the gloves ride on the hand bones and nothing is duplicated.
   const GRIP_OLD = renderQuery.get('grip') === 'old';
+  const BARE_HAND = +(renderQuery.get('hand') || 1.18);   // bare hands a little bigger than the model's: they looked small beside the forearms (owner, 2 January 2027); menus only, matches are unchanged
   const GRIP3 = { tried: false, ready: false, side: {}, palmK: 0.5, twist: +(renderQuery.get('gtwist') || 0), handScale: 0.08, size: 1.30, cuffBend: +(renderQuery.get('cbend') ?? 0.6), align: +(renderQuery.get('galign') ?? 1e-3), alignKeep: 4e-5, cuffMax: +(renderQuery.get('cmax') ?? 0.5), elbowUp: +(renderQuery.get('gup') ?? 0.1) };   // size: the gloves are scaled up to fit this player's forearms   // the bare hand shrinks away inside its closed glove (the glove shows the hand)
   // Soften a low-poly mesh: each corner's normal averages the faces that meet there, except across a crease (finger rolls stay distinct)
   function smoothNormals(geo, creaseDeg = 55) {
@@ -3363,6 +3364,13 @@ varying vec4 vFan;
           clearSleeves(pos,O,Bq,this.battingGrip);
           if (STEADY.on) for (const s of ['l','r']) this.battingGrip['arm_'+s] = steadyElbow(pos['upperarm_'+s], pos['hand_'+s], pos['lowerarm_'+s], continuous ? previous['arm_'+s] : null, dt);
         } else clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
+        // Standing still with the bat in front of him: each elbow hangs beside the ribs, worked out afresh every frame.
+        // The passes above start from the previous frame and are for a moving bat; here they drifted up to the shoulder.
+        if (pr.bat.easy) for (const s of ['l','r']) {
+          const sh = pos['upperarm_'+s], wrist = pos['hand_'+s], elbow = pos['lowerarm_'+s], L1 = r['lowerarm_'+s].distanceTo(r['upperarm_'+s]), L2 = r['hand_'+s].distanceTo(r['lowerarm_'+s]);
+          const to = sh.clone().addScaledVector(side, s === 'l' ? .95 : -.95).addScaledVector(fwd, .1); to.y -= 1;
+          elbow.copy(elbowFor(sh, cuffs[s].clone().applyQuaternion(Bq).add(O), to, L1, L2));
+        }
         if (PRODUCTION?.audit) for (const s of ['l','r'])
           this.armFit[s].fittedElbow = pos['lowerarm_'+s].toArray();
         hint.poleL = pole(pos.upperarm_l, pos.lowerarm_l, pos.hand_l, fwd); hint.poleR = pole(pos.upperarm_r, pos.lowerarm_r, pos.hand_r, fwd);
@@ -3636,7 +3644,7 @@ varying vec4 vFan;
         const gl = pr.keeper ? this['eqK' + s] : this['eqG' + s], other = pr.keeper ? this['eqG' + s] : this['eqK' + s];
         if (other) other.visible = false;
         const hand = B['hand_' + s];
-        hand.scale.setScalar(gloved3 ? GRIP3.handScale : pr.keeper && gl ? keeperHandScale : 1);
+        hand.scale.setScalar(gloved3 ? GRIP3.handScale : pr.keeper && gl ? keeperHandScale : (gloved && gl && gl.visible) || !(G.hero || G.preview) ? 1 : BARE_HAND);
         if (gl) {
           if (gl.parent !== hand) {
             hand.add(gl);
@@ -3908,6 +3916,10 @@ varying vec4 vFan;
     grip: p.bat3 ? { origin: p.bat3.O.toArray(), quaternion: p.bat3.Bq.toArray(), wristGapMetres: p.gripResidual } : null,
     collisions: PRODUCTION.audit ? auditPerson(p) : undefined
   }));
+  window.CR_ARMS = () => { scene.updateMatrixWorld(true); return pool.filter(p => p.g.visible && p.bones?.upperarm_l).map(p => Object.fromEntries(['l', 'r'].map(s => {   // tests: the arms as drawn. up: elbow above the middle of shoulder and wrist; out: how far it is outside the shoulder (m, minus = inside the chest); fwd: how far in front
+    const P = k => p.bones[k].getWorldPosition(new T.Vector3()), sh = P('upperarm_' + s), el = P('lowerarm_' + s), wr = P('hand_' + s), o = P('upperarm_l').sub(P('upperarm_r')).setY(0).normalize().multiplyScalar(s === 'l' ? 1 : -1), f = P('upperarm_l').sub(P('upperarm_r')).setY(0).normalize().cross(new T.Vector3(0, 1, 0)), d = el.clone().sub(sh);
+    return [s, { up: +(el.y - (sh.y + wr.y) / 2).toFixed(3), drop: +(sh.y - el.y).toFixed(3), out: +d.dot(o).toFixed(3), fwd: +d.dot(f).toFixed(3), wrist: wr.toArray(), at: el.toArray() }]; }))); };
+  window.CR_BALL = () => ballMesh.visible ? ballMesh.position.toArray() : null;   // tests
   window.CR_CUFFANG = () => pool.filter(p => p.bat3 && p.gloveCuff && p.gripG).map(p => Object.fromEntries(['l', 'r'].map(s => {   // angle (deg) between each forearm and its glove's line
     const hp = p.lastHand && p.lastHand[s]; return [s, hp ? +hp.toFixed(1) : null]; })));
   window.CR_GRIPGAP = () => pool.filter(p => p.bat3 && p.gripResidual).map(p => Object.fromEntries(Object.entries(p.gripResidual).map(([k, v]) => [k, +v.toFixed(3)])));   // how far each wrist is from its glove (m), for checking poses
@@ -4298,7 +4310,7 @@ varying vec4 vFan;
     });
 
     { const c = G.coin; coinMesh.visible = !!c; if (c) { coinMesh.position.set(c.pos[0], c.pos[1], c.pos[2]); coinMesh.rotation.set(c.ang, 0, 0); } }
-    const bp = G.M || G.preview ? ballPos() : null;
+    const bp = G.M || G.preview || G.hero ? ballPos() : null;
     ballMesh.visible = ballGlow.visible = ballShadow.visible = !!bp;
     if (bp) {
       ballMesh.position.set(bp[0], bp[1], bp[2]); ballGlow.position.copy(ballMesh.position);
