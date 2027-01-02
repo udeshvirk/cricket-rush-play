@@ -2128,6 +2128,11 @@ varying vec4 vFan;
     });
     return null;
   }
+  // is his own face ready to show? (asks for it the first time; a menu shows nobody until then, not a stranger's face)
+  function faceIn(id) {
+    const head = pool.find(p => p.baseHead); if (!window.CR_ORIGINAL_PLAYER_FACES?.[id]?.image || !head || !RIG.originalFaces) return true;
+    return !!(portraitHead(id, head.baseHead) || RIG.originalFaces.get(id));
+  }
   function loadModel() {
     if (RIG.tried || !window.PLAYER_GLB || !T.GLTFLoader || !T.SkeletonUtils) return;
     RIG.tried = true;
@@ -3555,7 +3560,7 @@ varying vec4 vFan;
       if (P.KIT_Trousers) P.KIT_Trousers.material.color.copy(pants.color);
       if (P.KIT_Trim) P.KIT_Trim.material.color.copy(pants.color).multiplyScalar(0.8);
       if (P.RB_Body) {
-        const team = G.inn && !pr.umpire ? G.inn[pr.team === 'bat' ? 'bat' : 'bowl'] : null, ub = P.RB_Body.material.userData.u, uh = P.RB_Head.material.userData.u;
+        const team = pr.umpire ? null : G.inn ? G.inn[pr.team === 'bat' ? 'bat' : 'bowl'] : G.hero?.team || null, ub = P.RB_Body.material.userData.u, uh = P.RB_Head.material.userData.u;
         ub.uTailored.value=this.fitActive?1:0;
         if (pr.bat?.jersey) {
           ub.uDrive.value.fromArray(pr.bat.jersey);
@@ -4363,5 +4368,5 @@ varying vec4 vFan;
     lostOn = false; apply();
   });
   apply();
-  return { active: () => on, render: render3d, slow: () => STILL === '1' || STILL !== '0' && qLevel >= 3 && warm.stage >= 4 };
+  return { faceIn, active: () => on, render: render3d, slow: () => STILL === '1' || STILL !== '0' && qLevel >= 3 && warm.stage >= 4 };
 };

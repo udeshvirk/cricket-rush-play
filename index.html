@@ -789,7 +789,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-ff6b077">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-4a8d86e">
 </head>
 <body>
 
@@ -1230,6 +1230,8 @@
         <div class="chome"><section class="jcard cplay"><div class="jhead"><h3 id="cDiv"></h3><span id="cPts"></span></div><div class="jbar"><i></i></div><p class="gsub" id="cNote"></p><div class="cvs" id="cVs"></div><button type="button" class="gbtn" id="cPlay">Play</button></section>
         <div class="ctiles"><button type="button" class="ctl" id="cCards"></button><button type="button" class="ctl" id="cTabT"><b>Players</b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.800 20c0-3.800 2.700-6 6.200-6s6.200 2.200 6.200 6"/><circle cx="17" cy="9" r="2.600"/><path d="M17.500 14.200c2.300.2 3.900 1.900 3.900 4.600"/></svg><small id="cHave"></small></button><button type="button" class="ctl" id="cTabK"><b>Kits</b><span id="cKitT"></span><small id="cKitN"></small></button><button type="button" class="ctl" id="cTabF"><b>Friends</b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9a3 3 0 0 1-4 0l-2-2a3 3 0 0 1 0-4z"/><path d="M17 7l4-4"/><circle cx="19" cy="18" r="2"/></svg><small>Play a friend</small><i class="dot" id="cFDot" hidden></i></button></div></div>
         <section class="cside cbenchw"><div class="ctop"><h3>Other players</h3><button type="button" class="btn ghost cdone">Done</button></div><div class="cset" id="cBench"></div></section>
+        <section class="cside cwho"><div class="ctop"><span class="ovr" id="wOvr"></span><div class="wname"><h3 id="wName"></h3><small id="wSub"></small></div><button type="button" class="btn ghost cdone">Done</button></div>
+          <div id="wBody"></div><div class="wgo"><p class="gsub" id="wSay" role="status"></p><button type="button" class="btn ghost" id="wSell"></button><button type="button" class="gbtn" id="wSwap"></button></div></section>
         <section class="cside ckits"><div class="ctop"><h3>Kits</h3><button type="button" class="btn ghost cdone">Done</button></div><div id="kList"></div><div class="kgo"><p class="gsub" id="kSay" role="status"></p><button type="button" class="gbtn" id="kGo"></button></div></section>
         <section class="cside cfriend"><div class="ctop"><h3>Play a friend</h3><button type="button" class="btn ghost cdone">Done</button></div><p class="gsub">Your club against theirs.</p><ul id="cRivals"></ul><div class="cbtns"><button type="button" class="gbtn" id="cWait" hidden></button><button type="button" class="gbtn" id="cChal">Challenge a friend</button></div></section></div>
   </div><div id="cSwap" role="dialog" aria-labelledby="cSwapH" hidden><div class="cswh"><h3 id="cSwapH"></h3><button type="button" class="btn ghost" id="cSell" hidden></button><button type="button" id="cSwapX" aria-label="Close">✕</button></div><div class="cswl" id="cSwapL"></div></div></div>
@@ -1368,47 +1370,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-ff6b077"></script>
-<script src="franchise-teams.js?v=cricket-rush-ff6b077"></script>
-<script src="vendor/three.min.js?v=cricket-rush-ff6b077"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-ff6b077"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-ff6b077"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-ff6b077"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-ff6b077" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-ff6b077"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-ff6b077"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-ff6b077"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/config.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/motion.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-ff6b077"></script>
-<script src="commentary.js?v=cricket-rush-ff6b077"></script>
-<script src="identity-migration.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/groom.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/surface.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/profiles.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/fit.js?v=cricket-rush-ff6b077"></script>
-<script src="player-production/drive.js?v=cricket-rush-ff6b077"></script>
-<script src="render3d.js?v=cricket-rush-ff6b077"></script>
+<script src="tournament.js?v=cricket-rush-4a8d86e"></script>
+<script src="franchise-teams.js?v=cricket-rush-4a8d86e"></script>
+<script src="vendor/three.min.js?v=cricket-rush-4a8d86e"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-4a8d86e"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-4a8d86e"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-4a8d86e"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-4a8d86e" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-4a8d86e"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-4a8d86e"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-4a8d86e"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/config.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/motion.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-4a8d86e"></script>
+<script src="commentary.js?v=cricket-rush-4a8d86e"></script>
+<script src="identity-migration.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/groom.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/surface.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/profiles.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/fit.js?v=cricket-rush-4a8d86e"></script>
+<script src="player-production/drive.js?v=cricket-rush-4a8d86e"></script>
+<script src="render3d.js?v=cricket-rush-4a8d86e"></script>
 <script>
 (() => {
 'use strict';
@@ -1836,11 +1838,25 @@ function clubBest(keep) {   // five bowlers, a keeper, then the best batters. ke
   const bat = all.slice().sort((a, b) => b.p.bat - a.p.bat); while (xi.length < 11 && take(bat));
   return xi;
 }
+// What each player has done for the club (club.rec, by his key, so a better card of the same man carries on): REC in this order. Counted from 2 January 2027.
+const REC = ['m', 'i', 'o', 'r', 'b', 'hs', 'f4', 's6', 'f50', 'h100', 'w', 'rc', 'bb', 'bw', 'br'];   // bw, br: best bowling, wickets and runs
+function clubRecClean(d) { const out = {}; for (const [k, v] of Object.entries(d && typeof d === 'object' ? d : {}).slice(0, 400)) if (Array.isArray(v) && k.length < 40 && k !== '__proto__') out[k] = REC.map((_, i) => mypClamp(Math.round(+v[i] || 0), 0, 1e7)); return out; }
+const clubRec = id => Object.fromEntries(REC.map((k, i) => [k, club?.rec[clubP(id).key]?.[i] || 0]));
+function clubRecord() {   // after a match or event with your club. Not one that started partway (its first part is made up); no batting when the computer batted for you
+  if (quiet || !club || !M || M.teams[0] !== clubTeam || M.sit) return;
+  const on = (T, k, f) => { const key = T.players[k].key, a = club.rec[key] ||= REC.map(() => 0), e = Object.fromEntries(REC.map((n, i) => [n, a[i]])); f(e); club.rec[key] = REC.map(n => e[n]); };
+  clubTeam.players.forEach((_, k) => on(clubTeam, k, e => { e.m++; }));
+  for (const i of M.innings) {
+    if (i.bat === clubTeam && !M.simBat) i.cards.forEach((c, k) => { if (c.in || c.balls) on(clubTeam, k, e => { e.i++; if (c.out) e.o++; e.r += c.runs; e.b += c.balls; e.f4 += c.fours; e.s6 += c.sixes; e.hs = Math.max(e.hs, c.runs); if (c.runs >= 100) e.h100++; else if (c.runs >= 50) e.f50++; }); });
+    if (i.bowl === clubTeam) for (const k of i.bowlOrder) { const w = i.bowlers[k]; on(clubTeam, k, e => { if (w.wkts > e.bw || w.wkts === e.bw && (!e.bb || w.runs < e.br)) { e.bw = w.wkts; e.br = w.runs; } e.w += w.wkts; e.rc += w.runs; e.bb += w.balls; }); }
+  }
+  saveClub();
+}
 function clubClean(d) {   // a saved or loaded club, every field checked
   if (!d || typeof d !== 'object') return null; const name = String(d.name || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); if (!name) return null;
   const num = (v, hi) => mypClamp(Math.round(+v || 0), 0, hi), own = {}; for (const [id, n] of Object.entries(d.own && typeof d.own === 'object' ? d.own : {})) if (CLUBBERS.has(id)) own[id] = mypClamp(n | 0, 1, 99);
   CLUB_START.forEach((_, i) => { own['s:' + i] ||= 1; });
-  return { name, col: num(d.col, CLUB_COLS.length - 1), kit: kitOf(d.kit) ? d.kit : 'home', own, xi: d.xi, side: d.side, div: num(d.div, CLUB_DIVS.length - 1), pts: num(d.pts, CLUB_NEED[num(d.div, CLUB_DIVS.length - 1)] - 1), next: num(d.next, 4), played: num(d.played, 1e5), won: num(d.won, 1e5), champ: num(d.champ, 999), gift: num(d.gift, 3), cday: /^\d{4}-\d\d-\d\d$/.test(d.cday) ? d.cday : '', cwins: num(d.cwins, CLUB_PAID) };
+  return { name, col: num(d.col, CLUB_COLS.length - 1), kit: kitOf(d.kit) ? d.kit : 'home', rec: clubRecClean(d.rec), own, xi: d.xi, side: d.side, div: num(d.div, CLUB_DIVS.length - 1), pts: num(d.pts, CLUB_NEED[num(d.div, CLUB_DIVS.length - 1)] - 1), next: num(d.next, 4), played: num(d.played, 1e5), won: num(d.won, 1e5), champ: num(d.champ, 999), gift: num(d.gift, 3), cday: /^\d{4}-\d\d-\d\d$/.test(d.cday) ? d.cday : '', cwins: num(d.cwins, CLUB_PAID) };
 }
 let club = null;
 function clubSet(d) { club = clubClean(d); if (!club) return; if (!clubXIok(club.xi)) club.xi = clubBest('me'); if (!clubXIok(club.side)) club.side = clubOrder(club.xi); clubPlace(); }
@@ -4222,13 +4238,16 @@ function gnav() {
       box.querySelector('.gtop').append(n); n.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); if (b.dataset.go) $(b.dataset.go).click(); else toMenu(); }); }
     n.querySelector('.gcoins b').textContent = coins(); const d = n.querySelector('.dot'); d.hidden = !xp.cards; d.textContent = xp.cards; n.querySelector('[data-go=goXp]').hidden = id === 'xp'; n.querySelector('[data-go=goStore]').hidden = id === 'store'; }
 }
-const clubMaking = () => !$('cForm').hidden, jHubOn = () => !!journey && $('journey').classList.contains('hub') && innerWidth > innerHeight * 1.25, clubHero = () => (clubMaking() || !!club && (!clubTab || clubTab === 'kits')) && innerWidth > innerHeight * 1.25;
+const clubMaking = () => !$('cForm').hidden, jHubOn = () => !!journey && $('journey').classList.contains('hub') && innerWidth > innerHeight * 1.25, clubHero = () => (clubMaking() || !!club && (!clubTab || clubTab === 'kits' || clubWho)) && innerWidth > innerHeight * 1.25;
 addEventListener('resize', () => { if (!$('club').hidden) heroSet('club'); if (!$('journey').hidden) heroSet('journey'); });
 function heroSet(id) {   // called for every screen that opens, and when the editor's form changes
   const kind = id === 'menu' ? 'menu' : id === 'club' && clubHero() ? 'club' : id === 'journey' && jHubOn() ? 'journey' : id === 'myplayer' && mypForm?.journey ? 'me' : null; heroView = null;
   if (!kind) { hero = null; return; }
   const was = hero, f = kind === 'me' ? mypForm : journey, L = LEGENDS[0];
   hero = { kind, t0: was?.kind === kind ? was.t0 : null, bare: !!f, team: kind === 'club' ? { ...clubTeam, name: clubMaking() ? clubNew() : club.name, short: (clubMaking() ? clubNew() : club.name).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase() || 'CLB', ...(clubMaking() ? kitLook(kitOf(kitOn()).a ? 'home' : kitOn(), clubCol) : clubTab === 'kits' ? kitLook(kitTry || kitOn(), club.col) : kitNow()) } : f ? jYou(!journey ? 0 : kind === 'journey' ? jView : jLast()) : club ? clubTeam : TEAMS[setup.a] || TEAMS[0], own: f ? heroLook(f) : heroLook({ name: L[0], num: 7, face: L[4], tone: L[5] }) };
+  if (kind === 'club' && clubWho && !clubMaking()) {   // the player whose page is open, in the club's kit, his face in view
+    const p = clubP(clubWho); hero.bare = true; hero.bowls = !!p.type && p.bowl > p.bat && !CLUBBERS.get(clubWho)?.kp; hero.team.players = [p]; if (clubWho !== 'me') { hero.own = undefined; hero.pid = p.key; return; } hero.own = heroLook(journey);
+  }
   hero.pid = 'myp:' + hero.own.name; if (f?.photo) photoReady(f.photo);
 }
 // On the home screen he bats: the match's own guard, pick-up and lofted straight drive (recorded from real batting), one six every HIT.every seconds
@@ -4271,6 +4290,12 @@ function hitFig(c, turned) {
 }
 function heroPeople() {
   if (heroBats()) return heroHit();
+  if (hero.kind === 'club' && clubWho && !hero.own && !R3D.faceIn(hero.pid)) return [];   // his own face is still loading
+  if (hero.bowls) {   // a bowler: standing easy, the ball in front of him
+    const at = [0, 0, HERO.z], t = performance.now() / 1000, still = heroCalm.matches ? 0 : 1; let j = figure(at, 0, { seed: 9 }); if (CLIPS) j = mixJ(j, placeClip(clipAt('idle', t * .8 * still), at, 0), .4);
+    const hR = add(at, [-.16, 1.16 + Math.sin(t * 1.7) * .008 * still, .36]); armsTo(j, j.handL, hR, [1, 0, 0]); hero.ball = add(hR, [0, .07, .03]);
+    return [{ j, at, team: 'bat', bare: true, pid: hero.pid, own: hero.own, look: norm(sub(cam.pos, j.head)) }];
+  }
   // the editor (and reduced motion): as he stands after a shot, both hands on the bat in front of him, his chest to us (never the bat on a shoulder: "like a hammer", owner)
   const w = hero, now = performance.now() / 1000; w.t0 ??= now; const t = now - w.t0, calm = heroCalm.matches ? 0 : 1, { pr } = hitFig(HIT.back - .05, 72 * deg + Math.sin(t * .5) * .14 * calm), br = Math.sin(t * 1.7) * .006 * calm;
   for (const k of ['neck', 'head', 'shL', 'shR', 'elL', 'elR', 'handL', 'handR']) pr.j[k] = add(pr.j[k], [0, br, 0]); for (const k of ['hands', 'tip']) pr.bat[k] = add(pr.bat[k], [0, br, 0]);   // breathing
@@ -4278,9 +4303,9 @@ function heroPeople() {
 }
 // Where he stands on the screen: above the panel on an upright one, left of it on a wide one (measured once for each size and screen)
 function heroCam() {
-  const key = W + 'x' + H + hero.kind + (hero.kind === 'club' ? clubTab : '');
+  const key = W + 'x' + H + hero.kind + (hero.kind === 'club' ? clubTab + clubWho : '');
   if (heroView?.key !== key) {
-    const r = (hero.kind === 'journey' ? $('jHub') : hero.kind === 'club' ? (clubMaking() ? $('cForm') : $('cMain').querySelector(clubTab === 'kits' ? '.ckits' : '.cteam')) : $(hero.kind === 'me' ? 'mypSheet' : 'menu').querySelector(hero.kind === 'me' ? '.card' : '.hpanel')).getBoundingClientRect(), wide = r.width < W * .8 && r.left > W * (hero.kind === 'club' ? .1 : .2), me = hero.kind === 'me';
+    const r = (hero.kind === 'journey' ? $('jHub') : hero.kind === 'club' ? (clubMaking() ? $('cForm') : $('cMain').querySelector(clubWho ? '.cwho' : clubTab === 'kits' ? '.ckits' : '.cteam')) : $(hero.kind === 'me' ? 'mypSheet' : 'menu').querySelector(hero.kind === 'me' ? '.card' : '.hpanel')).getBoundingClientRect(), wide = r.width < W * .8 && r.left > W * (hero.kind === 'club' ? .1 : .2), me = hero.kind === 'me';
     const x = wide ? r.left / 2 / W : .5, top = me ? .15 : wide ? .24 : .2, foot = wide ? (me ? 1.05 : .95) : clamp(r.top / H, .3, .8), tall = wide ? (me ? 1.35 : 1.85) : me ? .95 : 1.25;   // metres of him seen between top and foot
     heroView = { key, x, top, m: tall / Math.max(.15, foot - top) };
   }
@@ -8538,7 +8563,7 @@ $('endXp').addEventListener('click', e => { if (e.target.closest('#endOpen')) { 
 let flipAt = -1e4; for (const id of ['xpCard', 'xpOpen']) $(id).addEventListener('click', e => { if (tooSoon(e, flipAt, 700)) return; flipAt = performance.now(); xpFlip(); });
 $('xpSets').addEventListener('click', e => { const b = e.target.closest('button.fitem'); if (!b) return; audio(); wearCard(b.dataset.id); const y = $('xp').scrollTop; renderXp(); $('xp').scrollTop = y; });
 // ---- My Club screen
-let clubTap = null, clubSay = '', clubTab = false;
+let clubTap = null, clubSay = '', clubTab = false, clubWho = '';   // clubWho: the player whose page is open
 const clubRole = id => { const p = clubP(id), f = clubFlat(id), kp = CLUBBERS.get(id)?.kp; return kp ? 'Keeper' : !p.type || !f && p.bat > p.bowl + 10 ? 'Batter' : f ? 'All-rounder' : { F: 'Fast bowler', M: 'Medium pacer', O: 'Off spinner', L: 'Leg spinner' }[p.type]; };
 const clubFlat = id => { const p = clubP(id); return p.type && Math.min(p.bat, p.bowl) >= 55; };
 function clubArt(id) {   // a shirt in his side's colours: no photos on cards
@@ -8561,7 +8586,7 @@ function figNext() { if (FIG.busy || !FIG.todo.length) return; FIG.busy = true; 
   figMake(k).then(u => { FIG.url.set(k, u); document.querySelectorAll('.fig').forEach(e => { if (e.dataset.fig === k) { e.style.backgroundImage = 'url(' + u + ')'; e.classList.add('on'); } }); }, () => { FIG.url.set(k, ''); })
     .then(() => { FIG.todo.shift(); FIG.busy = false; setTimeout(figNext, 0); }); }
 async function figMake(k) {
-  const [pose, A, B, tone, flip] = k.split('|'), { w, h } = FIG, img = await (FIG.src[pose] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'icons/cards/' + pose + '.webp?v=cricket-rush-ff6b077'; }));
+  const [pose, A, B, tone, flip] = k.split('|'), { w, h } = FIG, img = await (FIG.src[pose] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'icons/cards/' + pose + '.webp?v=cricket-rush-4a8d86e'; }));
   const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const all = g.getImageData(0, 0, w * 2, h).data, out = g.createImageData(w, h), d = out.data;
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / FIG.grey), a = rgb(A), b = rgb(B).map(v => Math.max(v, .13)), s = [1, 1.22, 1.5].map(e => Math.pow(+tone, e));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w * 2 + x) * 4, al = all[i + 3]; if (!al) continue; const o = (y * w + (flip === '1' ? w - 1 - x : x)) * 4, m = i + w * 4, R = all[m] / 255, G = all[m + 1] / 255, S = all[m + 2] / 255;
@@ -8592,7 +8617,7 @@ const KIT_PATS = [() => '', c => [14, 30, 46, 62].map(x => '<path d="M' + x + ' 
   c => [14, 26, 38, 50, 62].flatMap((x, i) => [20, 32, 44, 56, 68].map((y, j) => '<circle cx="' + (x + (j % 2) * 6) + '" cy="' + y + '" r="2"/>')).join('')];
 function kitTee(id) { const L = kitLook(id, club?.col ?? clubCol), u = 'kt' + ++artN, body = 'M28 8 L10 18 L4 38 L18 42 L20 34 V74 H60 V34 L62 42 L76 38 L70 18 L52 8 Q40 20 28 8Z';
   return '<svg class="ktee" viewBox="0 0 80 80" aria-hidden="true"><clipPath id="' + u + '"><path d="' + body + '"/></clipPath><path d="' + body + '" fill="' + L.col + '"/>' + (L.kit ? '<g clip-path="url(#' + u + ')" fill="' + L.kit.c + '">' + KIT_PATS[L.kit.p](L.kit.c, u) + '</g>' : '') + '<path d="' + body + '" fill="none" stroke="#ffffff59" stroke-width="2" stroke-linejoin="round"/><path d="M28 8 Q40 20 52 8 L47 7 Q40 14 33 7Z" fill="' + L.dark + '"/></svg>'; }
-function showKits(id = '', from = '') { kitTry = id; kitSay = ''; kitFrom = from; kitWon = null; clubTap = null; clubTab = 'kits'; showClub(); $('kList').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }); }
+function showKits(id = '', from = '') { kitTry = id; kitSay = ''; kitFrom = from; kitWon = null; clubTap = null; clubWho = ''; clubTab = 'kits'; showClub(); $('kList').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }); }
 function kitBack(ev) { let w = weekOf(evToday()); for (let i = 0; i < 60; i++) { w = addDays(w, 7); if (evLive(w).includes(ev)) return 'On from ' + +w.slice(8) + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+w.slice(5, 7) - 1] + '.'; } return ''; }
 function renderKits() {
   const on = kitOn(), k = kitOf(kitTry) || kitOf(on), got = kitHas(k), live = k.ev && evLive(weekOf(evToday())).includes(k.ev), b = $('kGo');
@@ -8609,7 +8634,7 @@ function looksPay(say) {   // the stickers, gloves and fireworks someone had: co
   const n = xp.back; if (!n) return; xp.back = 0; saveXp(); coins(n); if (say) ask('Stickers, gloves and fireworks are gone', 'You get ' + n + ' coins for yours. My Club has kits now: some are free, some you win.', 'OK', null);
 }
 function clubForm() {
-  clubCol = club ? club.col : 0; $('cForm').hidden = false; $('cMain').hidden = true; $('cEdit').hidden = true; $('cName').textContent = club ? 'Edit club' : 'Create your club'; $('club').classList.remove('hub', 'team', 'friend', 'kits'); $('club').classList.add('make'); $('cWelcome').hidden = $('cGift').hidden = !!club; $('cInput').value = club ? club.name : ''; $('cErr').textContent = ''; $('cGo').textContent = club ? 'Save' : 'Start';
+  clubWho = '';  clubCol = club ? club.col : 0; $('cForm').hidden = false; $('cMain').hidden = true; $('cEdit').hidden = true; $('cName').textContent = club ? 'Edit club' : 'Create your club'; $('club').classList.remove('hub', 'team', 'friend', 'kits', 'who'); $('club').classList.add('make'); $('cWelcome').hidden = $('cGift').hidden = !!club; $('cInput').value = club ? club.name : ''; $('cErr').textContent = ''; $('cGo').textContent = club ? 'Save' : 'Start';
   clubCols(); if ($('club').hidden) showScreen('club'); else { heroSet('club'); gnav(); }
 }
 const clubNew = () => $('cInput').value.trim() || $('cInput').placeholder;
@@ -8630,7 +8655,8 @@ function showClub() {
   const prize = CLUB_DIVS[club.div + 1] ? CLUB_DIVS[club.div + 1].name + ' + a card' : club.champ ? 'champions + a card' : 'champions + a legend';
   $('cNote').innerHTML = '<span>Win: 3 points' + (clubOpen() ? ' + ' + CLUB_COINS + ' coins' : ' (today\'s coins done)') + '</span>' + (sitKind(club.div * 10 + club.next, true) ? '<span>Match situation: ' + SITS[sitKind(club.div * 10 + club.next, true)].name + '</span>' : '<span>At ' + CLUB_NEED[club.div] + ': ' + prize + '</span>');
   $('cVs').innerHTML = '<div>' + crest(club.name, CLUB_COLS[club.col], '#1b2350') + '<b>' + esc(club.name) + '</b><strong>' + mine + '</strong></div><span><i>V</i></span><div>' + crest(opp.name, opp.col, opp.dark) + '<b>' + esc(opp.name) + '</b><strong>' + teamRating(opp).overall + '</strong></div>'; $('cPlay').textContent = going ? 'Carry on' : 'Play';
-  for (const [c, v] of [['hub', !clubTab], ['team', clubTab === true], ['friend', clubTab === 'friend'], ['kits', clubTab === 'kits']]) { $('cMain').classList.toggle(c, v); $('club').classList.toggle(c, v); }
+  if (clubWho && !clubHas(clubWho)) clubWho = ''; if (clubWho) renderWho(mine);
+  for (const [c, v] of [['who', !!clubWho], ...[['hub', !clubTab], ['team', clubTab === true], ['friend', clubTab === 'friend'], ['kits', clubTab === 'kits']].map(([c, v]) => [c, v && !clubWho])]) { $('cMain').classList.toggle(c, v); $('club').classList.toggle(c, v); }
   $('cCards').innerHTML = '<b>Cards</b>' + FOIL + '<small>' + (xp.cards ? plural(xp.cards, 'card') + ' to open' : 'Your collection') + '</small>' + (xp.cards ? '<i class="dot">' + xp.cards + '</i>' : ''); $('cStr').innerHTML = '<small>OVR</small><b>' + mine + '</b>'; $('cFDot').hidden = !rivals.wait;
   const by = l => l.slice().sort((a, b) => cardRate(clubP(b)) - cardRate(clubP(a))), xi = club.xi.slice().sort((a, b) => clubP(b).bat - clubP(a).bat), bench = by(clubAll().filter(id => !club.xi.includes(id)));
   $('cXI').innerHTML = xi.map(clubTile).join(''); $('cBench').innerHTML = bench.length ? bench.map(clubTile).join('') : '<p class="gsub">Open mystery cards to find more players.</p>';
@@ -8639,6 +8665,21 @@ function showClub() {
   clubSwap(mine); ccPanel(); $('cKitT').innerHTML = kitTee(kitOn()); $('cKitN').textContent = KITS.filter(kitHas).length + ' of ' + KITS.length; if (clubTab === 'kits') renderKits(); if ($('club').hidden) showScreen('club'); else heroSet('club'); gnav();
 }
 const clubStay = () => { const y = $('club').scrollTop, id = document.activeElement?.dataset.id; showClub(); $('club').scrollTop = y; if (clubTap) $('cSwapL').querySelector('button')?.focus({ preventScroll: true }); else refocus('club', id); };
+// A player's own page (owner, 2 January 2027: "there is no player details screen"): tap him in My Club. Who he is, what he is good and bad at, what he has done for the club, and Swap and Sell
+const whyKept = id => id === 'me' ? 'Your Journey player always stays.' : id.startsWith('s:') ? 'One of your first eleven: he can\'t be sold.' : club.xi.includes(id) ? 'Swap him out of the team to sell him.' : '';
+function renderWho(mine) {
+  const id = clubWho, p = clubP(id), c = CLUBBERS.get(id), inA = club.xi.includes(id), up = c ? Math.min(CLUB_UP, club.own[id] - 1) : 0, e = clubRec(id), T = BOWL_TYPES[p.type], k = c ? kindOf(id) : tierOf(p), n = inA ? 0 : sellPrice(id), f = clubFit(id);
+  const bar = (t, v) => '<div class="wbar"><span>' + t + '</span><i><b style="width:' + v + '%"></b></i><strong>' + (v || '–') + '</strong></div>', row = (t, v) => '<div><small>' + t + '</small><b>' + esc(v) + '</b></div>', num = (t, v) => '<div><b>' + v + '</b><small>' + t + '</small></div>';
+  const bats = (p.left ? 'Left' : 'Right') + '-handed, ' + (p.bat >= 85 ? 'big hitter' : p.bat >= 75 ? 'strong' : p.bat >= 60 ? 'steady' : 'weak'), bowls = T ? T.name + ', about ' + Math.round(T.speed[0] + (T.speed[1] - T.speed[0]) * nameFrac(p.key || p.name)) + ' km/h' : 'Doesn\'t bowl';
+  $('wOvr').innerHTML = '<small>OVR</small><b>' + cardRate(p) + '</b>'; $('wName').textContent = p.name; $('wSub').textContent = [RARITY[k], clubRole(id), c?.special || (c?.from ? c.from.name : id === 'me' ? 'Your player' : id.startsWith('l:') ? 'Legend' : 'Club player'), inA ? 'In the team' : 'Reserve'].join(' · ');
+  $('wBody').innerHTML = '<div class="wpic ' + (c ? cardCls(c) : 'r' + k) + '">' + figArt(id) + '</div><div class="wbars">' + bar('Batting', p.bat) + bar('Bowling', p.type ? p.bowl : 0) + '</div><div class="wfacts">' + row('Bats', bats) + row('Bowls', bowls) + row('Weak against', WEAK.name[batWeak(p).kind].replace(/^the /, '')) + (c && !id.startsWith('s:') ? row('Upgrades', up >= CLUB_UP ? '+' + up + ', his best' : '+' + up + ' of ' + CLUB_UP + '') : '') + '</div>' +
+    '<h4>For ' + esc(club.name) + '</h4>' + (e.m ? '<div class="wrec">' + num('matches', e.m) + num('runs', e.r) + num('best', e.hs) + num('strike rate', e.b ? Math.round(100 * e.r / e.b) : '–') + num('fifties', e.f50) + num('hundreds', e.h100) + num('sixes', e.s6) + (p.type || e.bb ? num('wickets', e.w) + num('best figures', e.bb ? e.bw + '/' + e.br : '–') + num('runs an over', e.bb ? (6 * e.rc / e.bb).toFixed(1) : '–') : '') + '</div>' : '<p class="gsub">No matches yet.</p>');
+  $('wSay').textContent = clubSay || (f ? 'He would make your team better. ' + fitLine(f) : n ? '' : whyKept(id)); clubSay = '';
+  $('wSell').hidden = !n; $('wSell').innerHTML = 'Sell<span class="gcoin"><i></i>' + n + '</span>'; $('wSwap').textContent = inA ? 'Swap' : 'Put in team';
+}
+function openWho(id) { clubWho = id; clubTap = null; showClub(); $('wBody').scrollTop = 0; $('wSwap').focus({ preventScroll: true }); }
+function whoClose() { const id = clubWho; clubWho = ''; showClub(); refocus('club', id); }
+$('wSwap').addEventListener('click', () => { audio(); clubTap = clubWho; clubWho = ''; clubStay(); }); $('wSell').addEventListener('click', () => { audio(); clubSell(clubWho); });
 // Tap a player and everyone he could swap with comes up from the bottom, those who do the same job first, each with what the swap does to the team
 const clubKeeps = (from, to) => !from.some(x => CLUBBERS.get(x)?.kp) || to.some(x => CLUBBERS.get(x)?.kp);
 function clubFit(id) {   // a new card: who would he replace? The swap that helps the team most, or null when it doesn't help
@@ -8662,7 +8703,7 @@ function clubSell(id) {
   const n = sellPrice(id); if (!n || club.xi.includes(id)) return; const sv = loadMatch();
   if (sv && (sv.club != null || sv.event) && club.side?.includes(id)) { clubSay = clubP(id).name + ' is playing in the match you have not finished.'; clubTap = null; return clubStay(); }
   const name = clubP(id).name; ask('Sell ' + name + '?', 'You get ' + n + ' coins. He leaves your club' + (club.own[id] > 1 ? ', and so do his +' + Math.min(CLUB_UP, club.own[id] - 1) + ' points' : '') + '.', 'Sell', () => {
-    if (!club.own[id] || club.xi.includes(id)) return; delete club.own[id]; saveClub(); coins(n); clubTap = null; clubSay = name + ' sold for ' + n + ' coins.'; sndCoin(.1); clubStay(); });
+    if (!club.own[id] || club.xi.includes(id)) return; delete club.own[id]; saveClub(); coins(n); clubTap = null; clubWho = ''; clubSay = name + ' sold for ' + n + ' coins.'; sndCoin(.1); clubStay(); });
 }
 $('cSell').addEventListener('click', () => { audio(); if (clubTap) clubSell(clubTap); });
 function clubPick(id) {   // two taps swap a player in the team with one outside it
@@ -8797,7 +8838,7 @@ function evKitHit(k) {   // after an event match: its kit gets nearer. Nothing w
   return '<div class="jend kend">' + kitTee(K.id) + '<div><b>' + (kitWon ? esc(K.name) + ' kit won!' : esc(K.name) + ' kit: ' + kitCount(K)) + '</b><span class="jbar"><i style="width:' + 100 * xp.kitn[K.ev] / K.n + '%"></i></span></div></div>';
 }
 const kitTile = E => { const k = KITS.find(x => x.ev === E.id), got = kitHas(k); return '<button type="button" class="ctilep kitt" data-kit="' + k.id + '" aria-label="' + esc(k.name + ' kit, ' + (got ? 'yours' : kitTask(k) + ', ' + kitCount(k))) + '"><q class="tier">Free kit</q>' + kitTee(k.id) + '<b>' + esc(k.name) + '</b><small>' + (got ? 'Won' : esc(kitTask(k).split(' in ')[0])) + '</small><span class="price">' + (got ? club && kitOn() === k.id ? 'Wearing it' : 'See it' : '<span class="jbar"><i style="width:' + 100 * (xp.kitn[k.ev] || 0) / k.n + '%"></i></span>' + (xp.kitn[k.ev] || 0) + '/' + k.n) + '</span></button>'; };
-function evEnd(k) {   // tokens: 30 / 22 / 15, 5 a goal, and the event's own bonus
+function evEnd(k) { clubRecord();   // tokens: 30 / 22 / 15, 5 a goal, and the event's own bonus
   kitWon = null; if (!M.event) return; evUse(M.event); const el = $('endJourney'), E = evNow(), D = EVENTS[M.event]; el.hidden = false; let head, note = '';
   if (M.simBat) { head = 'No tokens'; note = 'The computer batted for you.'; }
   else if (ev.games >= evFull()) { const n = Math.min(evGoals(), (M.goals || []).filter(g => g.done).length); ev.goals += n; ev.tokens += n * 5; if (n) saveEv();
@@ -8913,17 +8954,17 @@ const refocus = (scr, id) => id && [...$(scr).querySelectorAll('[data-id]')].fin
 const shopStay = (scr, fn) => say => { const y = $(scr).scrollTop, id = document.activeElement?.dataset.id; fn(say); $(scr).scrollTop = say ? 0 : y; refocus(scr, id); };
 $('evShop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); if (b.dataset.kit) return club ? showKits(b.dataset.kit, 'event') : showClub(); if (b.matches('.openc')) return openXp(); shopBuy(evShop(evNow()), b.dataset.id, 'tokens', () => ev.tokens, ev.bought, n => { ev.tokens -= n; }, say => { saveEv(); shopStay('event', showEvent)(say); }); });
 $('stShop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audio(); if (b.matches('.openc')) return openXp(); shopBuy(storeNow(), b.dataset.id, 'coins', coins, store.bought, n => coins(-n), say => { saveStore(); shopStay('store', showStore)(say); }); });
-$('goClub').addEventListener('click', () => { audio(); clubTap = null; showClub(); });
+$('goClub').addEventListener('click', () => { audio(); clubTap = null; clubWho = ''; showClub(); });
 $('cEdit').addEventListener('click', () => { audio(); clubForm(); });
 $('cCols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clubCol = +b.dataset.c; clubCols(); heroSet('club'); $('cCols').children[clubCol].focus({ preventScroll: true }); } });
 $('cForm').addEventListener('submit', e => { e.preventDefault(); audio(); const fresh = !club, d = clubClean({ ...(club || { gift: 3 }), name: $('cInput').value.trim() || (club ? '' : $('cInput').placeholder), col: clubCol });
   if (!d) { $('cErr').textContent = 'Give your club a name (letters or numbers).'; $('cInput').focus(); return; } clubSet(d); if (fresh) { xp.cards += 3; saveXp(); } saveClub(); $('cInput').blur(); renderClubLine(); renderXpLine(); showClub(); $('club').scrollTop = 0; if (fresh) packEleven(); });
 $('cPlay').addEventListener('click', () => { audio(); clubPlay(); });
 $('cCards').addEventListener('click', () => { audio(); openXp(); });
-$('xpClub').addEventListener('click', () => { audio(); if (M) toMenu(); clubTap = null; showClub(); });
+$('xpClub').addEventListener('click', () => { audio(); if (M) toMenu(); clubTap = null; clubWho = ''; showClub(); });
 $('cBest').addEventListener('click', () => { audio(); club.xi = clubBest('me'); saveClub(); clubTap = null; clubSay = 'Best team picked.' + (journey ? ' Your Journey player stays in.' : ''); clubStay(); });
-const clubView = v => { audio(); clubTab = v; clubTap = null; showClub(); $('club').scrollTop = 0; }; $('cTabT').addEventListener('click', () => clubView(true)); $('cTabF').addEventListener('click', () => clubView('friend')); $('cTabK').addEventListener('click', () => { kitTry = kitSay = ''; clubView('kits'); }); $('club').addEventListener('click', e => { if (e.target.closest('.cdone')) kitFrom && clubTab === 'kits' ? goBack() : clubView(false); }); $('cSwapX').addEventListener('click', () => { audio(); clubTap = null; clubStay(); });
-for (const id of ['cXI', 'cBench', 'cSwapL']) $(id).addEventListener('click', e => { const b = e.target.closest('.ctilep'); if (b) { audio(); clubPick(b.dataset.id); } });
+const clubView = v => { audio(); clubTab = v; clubTap = null; clubWho = ''; showClub(); $('club').scrollTop = 0; }; $('cTabT').addEventListener('click', () => clubView(true)); $('cTabF').addEventListener('click', () => clubView('friend')); $('cTabK').addEventListener('click', () => { kitTry = kitSay = ''; clubView('kits'); }); $('club').addEventListener('click', e => { if (e.target.closest('.cdone')) clubWho ? whoClose() : kitFrom && clubTab === 'kits' ? goBack() : clubView(false); }); $('cSwapX').addEventListener('click', () => { audio(); clubTap = null; clubStay(); });
+for (const id of ['cXI', 'cBench', 'cSwapL']) $(id).addEventListener('click', e => { const b = e.target.closest('.ctilep'); if (b) { audio(); if (clubTap || id === 'cSwapL') clubPick(b.dataset.id); else openWho(b.dataset.id); } });
 renderClubLine();
 queueMicrotask(() => { looksPay(true); renderHome(); });
 renderXpLine();
@@ -9835,7 +9876,7 @@ function update(dt) {
 }
 
 // where the ball is now
-function ballPos() { if (heroOn()) return heroBats() && hero.ball || null; if (mypPrev) return mypPrev.walk && mypPrev.ball || null; if (tossOn()) return null; const b = RP ? RP.ball : liveBallPos(); return MIR < 0 ? mx(b) : b; }
+function ballPos() { if (heroOn()) return (heroBats() || hero.bowls) && hero.ball || null; if (mypPrev) return mypPrev.walk && mypPrev.ball || null; if (tossOn()) return null; const b = RP ? RP.ball : liveBallPos(); return MIR < 0 ? mx(b) : b; }
 // The striker's stumps as drawn: lean of each stump and the flying bails, mirrored for a left-hander
 function stumpsNow() {
   const b = RP ? RP.snap : ball;
@@ -12621,7 +12662,7 @@ function goBack() {
   if (scr === 'store' && storeFrom === 'journey' && journey) return showJourney();
   if (scr === 'event') return showEvents();
   if (scr === 'events' || scr === 'store') { showScreen('menu'); return; }
-  if (scr === 'club') { if (clubTap) { clubTap = null; clubStay(); } else if (club && !$('cForm').hidden) showClub(); else if (clubTab === 'kits' && kitFrom) { kitFrom = ''; clubTab = false; showEvent(); } else if (clubTab) { clubTab = false; showClub(); $('club').scrollTop = 0; } else showScreen('menu'); return; }
+  if (scr === 'club') { if (clubWho) whoClose(); else if (clubTap) { clubTap = null; clubStay(); } else if (club && !$('cForm').hidden) showClub(); else if (clubTab === 'kits' && kitFrom) { kitFrom = ''; clubTab = false; showEvent(); } else if (clubTab) { clubTab = false; showClub(); $('club').scrollTop = 0; } else showScreen('menu'); return; }
   if (scr === 'myplayer' && !$('mypCrop').hidden) { $('mypCropCancel').click(); return; }
   const own = { journey: 'journeyBack', howto: 'howtoDone', stats: 'statsBack', settings: 'settingsBack', myplayers: 'mypListBack',
     myplayer: 'mypBack', mypview: 'mypViewBack', tournament: 'tournamentBack', nets: 'netsExit', chaseMenu: 'chaseBack',
