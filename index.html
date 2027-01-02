@@ -789,7 +789,7 @@
   @media (prefers-reduced-motion: reduce) { #banner .head, #banner .line, #needText.hot, #fireTag { animation: none !important; } }
 </style>
 <link rel="preload" href="vendor/fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="presentation.css?v=cricket-rush-4a8d86e">
+<link rel="stylesheet" href="presentation.css?v=cricket-rush-e5ca799">
 </head>
 <body>
 
@@ -878,7 +878,7 @@
         <button type="button" id="goXp" aria-label="XP and cards"></button>
         <button type="button" id="goStore"></button><button type="button" id="goTok"></button>
       </header>
-      <nav class="hrail" aria-label="More"><button id="goSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.6 2.700 1.900 1.100 2.600-.8 1.700 2.900-2 1.900v2.200l2 1.900-1.700 2.900-2.600-.8-1.900 1.100-.6 2.700h-3.400l-.6-2.700-1.900-1.100-2.600.8-1.700-2.900 2-1.900v-2.200l-2-1.900 1.700-2.900 2.600.8 1.900-1.100z"/></svg><span>Settings</span></button></nav>
+      <nav class="hrail" aria-label="More"><button id="goLife" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.500c0 3 1 4.500 3.300 5M16.500 5.500h3c0 3-1 4.500-3.300 5M12 14v3.500M8.500 20h7M10 17.500h4V20h-4z"/></svg><span>Goals</span></button><button id="goSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.6 2.700 1.900 1.100 2.600-.8 1.700 2.900-2 1.900v2.200l2 1.900-1.700 2.900-2.600-.8-1.900 1.100-.6 2.700h-3.400l-.6-2.700-1.900-1.100-2.600.8-1.700-2.900 2-1.900v-2.200l-2-1.900 1.700-2.900 2.600.8 1.900-1.100z"/></svg><span>Settings</span></button></nav>
       <div class="title htitle" aria-label="Stumpflare">STUMP<span>FLARE</span></div>
       <div class="hpanel">
         <div class="hrow"><button class="gold" type="button" id="goResume" hidden><small class="hup">Next</small><span class="n">Continue</span><span class="d" id="resumeLine"></span><i class="go" aria-hidden="true"></i></button>
@@ -1235,6 +1235,7 @@
         <section class="cside ckits"><div class="ctop"><h3>Kits</h3><button type="button" class="btn ghost cdone">Done</button></div><div id="kList"></div><div class="kgo"><p class="gsub" id="kSay" role="status"></p><button type="button" class="gbtn" id="kGo"></button></div></section>
         <section class="cside cfriend"><div class="ctop"><h3>Play a friend</h3><button type="button" class="btn ghost cdone">Done</button></div><p class="gsub">Your club against theirs.</p><ul id="cRivals"></ul><div class="cbtns"><button type="button" class="gbtn" id="cWait" hidden></button><button type="button" class="gbtn" id="cChal">Challenge a friend</button></div></section></div>
   </div><div id="cSwap" role="dialog" aria-labelledby="cSwapH" hidden><div class="cswh"><h3 id="cSwapH"></h3><button type="button" class="btn ghost" id="cSell" hidden></button><button type="button" id="cSwapX" aria-label="Close">✕</button></div><div class="cswl" id="cSwapL"></div></div></div>
+  <div id="life" class="screen gscreen" hidden><div class="gwrap"><div class="gtop"><h2>Lifetime goals</h2></div><div id="lifeList"></div><p class="gsub">Every match and challenge you play counts. Matches the computer bats for you don't.</p></div></div>
   <div id="events" class="screen gscreen" hidden><div class="gwrap"><div class="gtop"><h2>Events</h2></div><div id="evTiles"></div><p class="gsub" id="evsMsg" role="status"></p></div></div>
   <div id="event" class="screen gscreen" hidden><div class="gwrap">
       <div class="gtop"><h2 id="evName"></h2><div class="tpurse"><i></i><b id="evTokens">0</b></div></div>
@@ -1343,7 +1344,7 @@
       <div class="tag" id="endSub"></div>
       <div class="ecols"><div class="endfig" id="endFig" aria-hidden="true" hidden></div><div class="ecol"><div class="sbvs" id="endVs" hidden></div><div class="stats" id="endStats"></div></div><div class="ecol">
       <div class="glist" id="endJourney" hidden></div>
-      <div class="dayline" id="endDay" hidden></div><div class="dayline" id="endToday" hidden></div>
+      <div class="dayline" id="endLife" hidden></div><div class="dayline" id="endDay" hidden></div><div class="dayline" id="endToday" hidden></div>
       <div id="endXp" hidden></div>
       <div class="glist" id="endGoal" hidden></div>
       <div id="chaseBar" hidden><div class="track"><i></i><em hidden></em></div><p></p></div>
@@ -1370,47 +1371,47 @@
   </div>
 </div>
 
-<script src="tournament.js?v=cricket-rush-4a8d86e"></script>
-<script src="franchise-teams.js?v=cricket-rush-4a8d86e"></script>
-<script src="vendor/three.min.js?v=cricket-rush-4a8d86e"></script>
-<script src="vendor/postprocessing.min.js?v=cricket-rush-4a8d86e"></script>
-<script src="vendor/GLTFLoader.js?v=cricket-rush-4a8d86e"></script>
-<script src="vendor/SkeletonUtils.js?v=cricket-rush-4a8d86e"></script>
-<script async src="vendor/original-player-faces.js?v=cricket-rush-4a8d86e" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
-<script async src="vendor/player-rb.js?v=cricket-rush-4a8d86e"></script>
-<script async src="vendor/equipment-model.js?v=cricket-rush-4a8d86e"></script>
-<script async src="vendor/grip-model.js?v=cricket-rush-4a8d86e"></script>
-<script src="vendor/fielder-clips.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/config.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/locomotion.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/motion.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/batting-clips.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/cut-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/defence-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/drive-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/leg-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/root-cover-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/babar-straight-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/kohli-off-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/slog-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/stance-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/sweep-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/stokes-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/brook-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/helicopter-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/inside-out-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/walkoff-recordings.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/diagnostics.js?v=cricket-rush-4a8d86e"></script>
-<script src="commentary.js?v=cricket-rush-4a8d86e"></script>
-<script src="identity-migration.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/equipment-preview.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/groom.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/surface.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/profiles.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/fit.js?v=cricket-rush-4a8d86e"></script>
-<script src="player-production/drive.js?v=cricket-rush-4a8d86e"></script>
-<script src="render3d.js?v=cricket-rush-4a8d86e"></script>
+<script src="tournament.js?v=cricket-rush-e5ca799"></script>
+<script src="franchise-teams.js?v=cricket-rush-e5ca799"></script>
+<script src="vendor/three.min.js?v=cricket-rush-e5ca799"></script>
+<script src="vendor/postprocessing.min.js?v=cricket-rush-e5ca799"></script>
+<script src="vendor/GLTFLoader.js?v=cricket-rush-e5ca799"></script>
+<script src="vendor/SkeletonUtils.js?v=cricket-rush-e5ca799"></script>
+<script async src="vendor/original-player-faces.js?v=cricket-rush-e5ca799" onload="window.CR_FACES_IN&&CR_FACES_IN()" onerror="window.CR_FACES_FAILED=1;window.CR_FACES_IN&&CR_FACES_IN()"></script>
+<script async src="vendor/player-rb.js?v=cricket-rush-e5ca799"></script>
+<script async src="vendor/equipment-model.js?v=cricket-rush-e5ca799"></script>
+<script async src="vendor/grip-model.js?v=cricket-rush-e5ca799"></script>
+<script src="vendor/fielder-clips.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/config.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/locomotion.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/motion.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/batting-clips.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/cut-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/defence-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/drive-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/leg-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/kohli-flick-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/root-cover-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/babar-straight-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/kohli-off-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/slog-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/stance-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/sweep-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/stokes-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/brook-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/helicopter-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/inside-out-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/walkoff-recordings.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/diagnostics.js?v=cricket-rush-e5ca799"></script>
+<script src="commentary.js?v=cricket-rush-e5ca799"></script>
+<script src="identity-migration.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/equipment-preview.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/groom.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/surface.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/profiles.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/fit.js?v=cricket-rush-e5ca799"></script>
+<script src="player-production/drive.js?v=cricket-rush-e5ca799"></script>
+<script src="render3d.js?v=cricket-rush-e5ca799"></script>
 <script>
 (() => {
 'use strict';
@@ -1740,11 +1741,14 @@ const kitHas = k => !k ? false : k.price || k.ev ? xp.kits.includes(k.id) : k.wo
 const kitTask = k => KIT_WORD[k.what][0] + ' ' + k.n + ' ' + KIT_WORD[k.what][2] + ' in ' + EVENTS[k.ev].name, kitCount = k => (xp.kitn[k.ev] || 0) + ' of ' + k.n + ' ' + KIT_WORD[k.what][2];
 const levelCost = n => Math.min(800, 200 + 100 * (n - 1));   // XP from level n to the next
 function xpLevel(total) { let n = 1, left = total; while (left >= levelCost(n)) left -= levelCost(n++); return { n, left, need: levelCost(n) }; }
+// Lifetime goals (owner, 2 January 2027: "goals like 50s, 100s, total runs"): bronze, silver, gold for each, paid once. Counted from that day (xp.life); nothing when the computer bats for you
+const LIFE = [['fifty', 'Fifties', [10, 50, 100]], ['hund', 'Hundreds', [5, 20, 50]], ['runs', 'Runs', [1000, 10000, 50000]], ['six', 'Sixes', [50, 500, 2000]], ['wkt', 'Wickets', [50, 250, 1000]], ['win', 'Wins', [10, 50, 200]]];
+const LIFE_PAY = [200, 500, 1500], LIFE_GIFT = ['', ' and a card', ' and a gold card'];
 function xpClean(d) {   // a saved or loaded copy, every field checked. side: the team-mates in the Journey side now (kept through an unfinished match)
   d = d && typeof d === 'object' ? d : {}; const num = (v, hi) => mypClamp(Math.round(+v || 0), 0, hi), day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   const has = [...new Set(Array.isArray(d.has) ? d.has : [])].filter(cardOf), mates = a => (Array.isArray(a) ? a : []).filter((id, i, l) => has.includes(id) && cardOf(id).k === 'mate' && l.indexOf(id) === i).slice(0, MATES_MAX);
   const back = Array.isArray(d.has) ? [...new Set(d.has)].reduce((a, id) => a + LOOK_PAY(id), 0) : 0, kits = [...new Set(Array.isArray(d.kits) ? d.kits : [])].filter(id => kitOf(id)?.price || kitOf(id)?.ev), kitn = {}; for (const k of KITS) if (k.ev && d.kitn?.[k.ev] > 0) kitn[k.ev] = Math.min(k.n, d.kitn[k.ev] | 0);
-  return { total: num(d.total, 1e7), cards: num(d.cards, 999), has, back: num(num(d.back, 1e4) + back, 1e4), kits, kitn, mates: mates(d.mates), side: mates(d.side), stages: num(d.stages, JSTAGES.length), gold: num(d.gold, 9), elite: num(d.elite, 9), day: day(d.day), games: num(d.games, 999), tries: num(d.tries, 999), goalDay: day(d.goalDay) };
+  return { total: num(d.total, 1e7), cards: num(d.cards, 999), has, life: Object.fromEntries(LIFE.map(([k]) => [k, num(d.life?.[k], 1e7)])), back: num(num(d.back, 1e4) + back, 1e4), kits, kitn, mates: mates(d.mates), side: mates(d.side), stages: num(d.stages, JSTAGES.length), gold: num(d.gold, 9), elite: num(d.elite, 9), day: day(d.day), games: num(d.games, 999), tries: num(d.tries, 999), goalDay: day(d.goalDay) };
 }
 let xp = xpClean(); try { xp = xpClean(JSON.parse(localStorage.getItem(XP_KEY) || '{}')); } catch (e) {}
 function saveXp() { try { localStorage.setItem(XP_KEY, JSON.stringify(xp)); } catch (e) {} }
@@ -4230,7 +4234,7 @@ const HERO = { z: PITCH / 2, dist: 4.2 }, heroCalm = matchMedia('(prefers-reduce
 const heroLive = () => !!(R3D && R3D.active()) && !R3D.slow(), heroOn = () => !!hero && !M && !mypPrev && !quiet && heroLive();
 function heroLook(f) { return { name: (f.name || '').trim(), num: f.num, mine: true, portraitId: f.portraitId, face: [f.face, MYP_TONES[f.tone].v], ...(f.photo ? { photo: f.photo, photo3d: f.photo3d !== false, lm: f.lm, hair: f.hair, shape: f.shape } : {}) }; }
 // The same top bar on every game screen: coins, cards to open, the store and home (owner, 1 January 2027: like FC Mobile's)
-const GNAV = ['club', 'journey', 'store', 'event', 'events', 'xp'];
+const GNAV = ['life', 'club', 'journey', 'store', 'event', 'events', 'xp'];
 function gnav() {
   for (const id of GNAV) { const box = $(id); if (box.hidden) continue; let n = box.querySelector('.gnav');
     if (!n) { n = document.createElement('nav'); n.className = 'gnav'; n.setAttribute('aria-label', 'Go to'); const I = d => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
@@ -6910,7 +6914,7 @@ function endMatch() {
   $('trophy').hidden = true; $('trophy').classList.remove('cup'); $('endTitle').classList.remove('champ-title');
   recordTournamentMatch(winner);
   renderEndOptions();
-  goalClear(); journeyEnd(winner === you); clubEnd(!winner ? 1 : winner === you ? 3 : 0); evEnd(!winner ? .75 : winner === you ? 1 : .5); endDay(); todayHit(winner === you && 'win', (M.goals || []).some(g => g.done) && 'goal', M.journey != null && 'journey', M.club != null && 'club', M.event && 'event'); xpEnd(!winner ? .75 : winner === you ? 1 : .5); goalList('endGoal', 'end');   // (again: the purse has changed)
+  goalClear(); journeyEnd(winner === you); clubEnd(!winner ? 1 : winner === you ? 3 : 0); evEnd(!winner ? .75 : winner === you ? 1 : .5); lifeHit(winner === you); endDay(); todayHit(winner === you && 'win', (M.goals || []).some(g => g.done) && 'goal', M.journey != null && 'journey', M.club != null && 'club', M.event && 'event'); xpEnd(!winner ? .75 : winner === you ? 1 : .5); goalList('endGoal', 'end');   // (again: the purse has changed)
   const news = offBook() ? [] : recordStats(winner);   // (street sides stay out of the records)
   const fmt = M.overs === 20 ? 'T20' : M.overs === 50 ? 'ODI' : M.overs + '-over';   // records are kept per match length
   if (news.length) $('endSub').textContent += ' ' + (news.length > 1 ? 'New ' + fmt + ' records' : 'New ' + fmt + ' record') + ': ' + news.join(', ') + '.';
@@ -6986,7 +6990,7 @@ function chalStartSet() {
   beginMatch(true);
 }
 async function chalInningsDone() {
-  const c = M.chal; if (c.cc) return ccInningsDone();
+  const c = M.chal; lifeHit(c.role !== 'set' && inn.runs >= inn.target, [inn]); if (c.cc) return ccInningsDone();
   if (c.role === 'set') {
     const i = M.innings[0], t = x => TEAMS.indexOf(x);
     const d = { v: CHAL.v, n: c.name, a: t(i.bat), b: t(i.bowl), o: M.overs, df: Math.max(0, DIFFS.indexOf(M.diff)), nb: nbRule(), cd: M.cond,
@@ -7380,7 +7384,7 @@ function endChase() {
   if (res === 'won' && !quiet) buzz('win');
   renderLevels();
   $('dailyShare').hidden = !level.daily; $('dailyShare').textContent = 'Share result'; $('dailyShare').classList.toggle('ghost', res !== 'won');
-  $('endJourney').hidden = true; $('endGoal').hidden = true; endDay(); todayHit(level.daily === dayKey() && 'daily'); xpEnd(res === 'won' ? 1 : .5, true); renderEndNext();
+  $('endJourney').hidden = true; $('endGoal').hidden = true; lifeHit(false, [inn]); endDay(); todayHit(level.daily === dayKey() && 'daily'); xpEnd(res === 'won' ? 1 : .5, true); renderEndNext();
   $('chaseBar').hidden = res === 'won'; $('end').classList.toggle('retry', res !== 'won');
   if (res !== 'won') {
     const pct = r => Math.min(99, Math.floor(r / i.target * 100)), mark = $('chaseBar').querySelector('em'), beat = i.runs > before.runs;
@@ -7670,7 +7674,7 @@ function renderTabs(tabsId, cardId, sel) {
 }
 
 // ----------------------------------------------------------------------- screens
-const SCREENS = ['walk', 'xp', 'event', 'events', 'store', 'club', 'journey', 'goals', 'lastover', 'howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
+const SCREENS = ['life', 'walk', 'xp', 'event', 'events', 'store', 'club', 'journey', 'goals', 'lastover', 'howto', 'menu', 'setup', 'nets', 'chaseMenu', 'chalIn', 'toss', 'break', 'pause', 'end', 'stats', 'tournament', 'settings', 'myplayers', 'myplayer', 'mypview'];
 // A tap that changes the screen as the finger goes down must not also press what has just come up under it (testers, 1 January 2027: the tap that
 // moved on from the last wicket pressed "Start the chase", and a double tap on "Main menu" opened something on the home screen)
 let screenAt = -1e9, downAt = -1e9; window.addEventListener('pointerdown', () => { downAt = performance.now(); }, true);
@@ -8586,7 +8590,7 @@ function figNext() { if (FIG.busy || !FIG.todo.length) return; FIG.busy = true; 
   figMake(k).then(u => { FIG.url.set(k, u); document.querySelectorAll('.fig').forEach(e => { if (e.dataset.fig === k) { e.style.backgroundImage = 'url(' + u + ')'; e.classList.add('on'); } }); }, () => { FIG.url.set(k, ''); })
     .then(() => { FIG.todo.shift(); FIG.busy = false; setTimeout(figNext, 0); }); }
 async function figMake(k) {
-  const [pose, A, B, tone, flip] = k.split('|'), { w, h } = FIG, img = await (FIG.src[pose] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'icons/cards/' + pose + '.webp?v=cricket-rush-4a8d86e'; }));
+  const [pose, A, B, tone, flip] = k.split('|'), { w, h } = FIG, img = await (FIG.src[pose] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'icons/cards/' + pose + '.webp?v=cricket-rush-e5ca799'; }));
   const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const all = g.getImageData(0, 0, w * 2, h).data, out = g.createImageData(w, h), d = out.data;
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / FIG.grey), a = rgb(A), b = rgb(B).map(v => Math.max(v, .13)), s = [1, 1.22, 1.5].map(e => Math.pow(+tone, e));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w * 2 + x) * 4, al = all[i + 3]; if (!al) continue; const o = (y * w + (flip === '1' ? w - 1 - x : x)) * 4, m = i + w * 4, R = all[m] / 255, G = all[m + 1] / 255, S = all[m + 2] / 255;
@@ -8752,7 +8756,7 @@ function sitSet(kind) {   // the match so far. The same until it has been played
   const R = () => { z = z + 0x6D2B79F5 >>> 0; let t = Math.imul(z ^ z >>> 15, z | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }, was = inn;
   const need = S.need[0] + sitEase(kind) + (R() * (S.need[1] - S.need[0] + 1) | 0), own = S.save ? O : U, other = S.save ? U : O, hold = M.journey != null ? 0 : -1;
   const n = mb - S.left, b = sitInnings(R, own, other, mb, n, S.down, Math.round((n - S.down) * (1.6 + R() * .5)), !S.save, hold), a = sitInnings(R, other, own, mb, mb, 2 + (R() * M.overs | 0), b.runs + need - 1, !!S.save, -1);
-  b.target = a.runs + 1; if (b.non === hold) [b.striker, b.non] = [b.non, b.striker];
+  b.target = a.runs + 1; for (const i of [a, b]) i.made = { r: i.cards.reduce((x, c) => x + c.runs, 0), s: i.cards.reduce((x, c) => x + c.sixes, 0), w: lifeWkts(i) }; if (b.non === hold) [b.striker, b.non] = [b.non, b.striker];
   inn = was; M.sit = kind; M.walked = true; M.innings = [a, b];
   const odd = R() < .5, side = R() < .5 ? 'off' : 'leg'; if (!S.save) M.goals ||= (need < 11 ? [['perfect', 1, 0], ['four', 1, 1]] : [odd ? ['four', need > 17 ? 2 : 1, 0] : ['perfect', 2, 0], odd ? ['six', 1, 1] : [side, 1, 1]]).map(([id, n, tier]) => ({ id, tier, n, c: 0, done: false }));
 }
@@ -8846,6 +8850,25 @@ function evEnd(k) { clubRecord();   // tokens: 30 / 22 / 15, 5 a goal, and the e
   else { const i = M.innings.find(x => x.userBats), goals = (M.goals || []).filter(g => g.done).length * 5, bonus = Math.min(EV_BONUS, D.bonus(i, k === 1, M.innings.find(x => !x.userBats))), n = EV_PAY[k] + goals + bonus; ev.games++; ev.goals = Math.min(2 * evFull(), ev.goals + goals / 5); ev.tokens += n; saveEv(); head = '+' + n + ' tokens'; note = (k === 1 ? 'Win ' : k === .5 ? 'Loss ' : 'Tie ') + EV_PAY[k] + (goals ? ' · goals ' + goals : '') + (bonus ? ' · bonus ' + bonus : '') + ' · you have ' + ev.tokens; }
   el.innerHTML = '<div class="jend evend"><i class="tok"></i><div><b>' + esc(head) + '</b><small>' + esc(note) + '</small></div></div>' + evKitHit(k);
 }
+function lifeHit(won, list = M.innings) {   // after a match, a challenge or an innings for a friend
+  const el = $('endLife'); el.hidden = true; if (quiet || M?.simBat || !list) return;
+  const was = { ...xp.life }, n = xp.life, say = []; if (won) n.win++;
+  for (const i of list) {
+    const made = i.made || { r: 0, s: 0, w: 0 };   // a match that started partway: not its made-up part
+    if (i.userBats) { let r = 0, s = 0; for (const c of i.cards) { r += c.runs; s += c.sixes; if (!i.made) { if (c.runs >= 100) n.hund++; else if (c.runs >= 50) n.fifty++; } } n.runs += Math.max(0, r - made.r); n.six += Math.max(0, s - made.s); }
+    else if (!M?.chal) n.wkt += Math.max(0, lifeWkts(i) - made.w);   // (a friend's innings was bowled in his game)
+  }
+  for (const [k, name, at] of LIFE) at.forEach((v, t) => { if (was[k] < v && n[k] >= v) { coins(LIFE_PAY[t]); if (t === 2) xp.gold++; if (t) addCard(); say.push(v.toLocaleString('en') + ' ' + name.toLowerCase() + '! <b>+' + LIFE_PAY[t].toLocaleString('en') + ' coins' + LIFE_GIFT[t] + '</b>'); } });
+  saveXp(); if (say.length) { el.hidden = false; el.innerHTML = '🏆 ' + say.join(' · '); }
+}
+const lifeWkts = i => i.bowlOrder.reduce((a, k) => a + i.bowlers[k].wkts, 0);
+function showLife() {
+  const short = v => v >= 1000 ? v / 1000 + 'k' : v;
+  $('lifeList').innerHTML = LIFE.map(([k, name, at]) => { const v = xp.life[k], t = at.findIndex(x => v < x), to = t < 0 ? at[2] : at[t];
+    return '<section class="lt' + (t < 0 ? ' all' : '') + '"><div><h3>' + name + '</h3><strong>' + v.toLocaleString('en') + '</strong></div><div class="lms" role="img" aria-label="' + (t < 0 ? 3 : t) + ' of 3 reached">' + at.map((x, j) => '<span class="t' + j + (v >= x ? ' ok' : '') + '">' + short(x) + '</span>').join('') + '</div><div class="jbar"><i style="width:' + Math.min(100, 100 * v / to) + '%"></i></div><p>' + (t < 0 ? 'All done' : 'At ' + to.toLocaleString('en') + ': ' + LIFE_PAY[t].toLocaleString('en') + ' coins' + LIFE_GIFT[t]) + '</p></section>'; }).join('');
+  showScreen('life');
+}
+$('goLife').addEventListener('click', () => { audio(); showLife(); });
 // Today's list (owner, 1 January 2027: "user should not feel lost"): three small things to do, the same for everyone that day, picked from the date.
 // A few coins each and a few more for all three. Nothing counts when the computer bats for you.
 const TODAY_KEY = 'cricket-rush-today', TODAY_PAY = 5, TODAY_ALL = 15, TASKS = { win: ['Win a match', 'goMatch'], goal: ['Meet a match goal', 'goMatch'], daily: ['Daily challenge', 'goChase'], event: ['Event match', 'goEvent'], journey: ['Journey match', 'goJourney'], club: ['My Club match', 'goClub'] };
@@ -12661,7 +12684,7 @@ function goBack() {
   if (scr === 'xp') { xpClose(); return; }
   if (scr === 'store' && storeFrom === 'journey' && journey) return showJourney();
   if (scr === 'event') return showEvents();
-  if (scr === 'events' || scr === 'store') { showScreen('menu'); return; }
+  if (scr === 'events' || scr === 'store' || scr === 'life') { showScreen('menu'); return; }
   if (scr === 'club') { if (clubWho) whoClose(); else if (clubTap) { clubTap = null; clubStay(); } else if (club && !$('cForm').hidden) showClub(); else if (clubTab === 'kits' && kitFrom) { kitFrom = ''; clubTab = false; showEvent(); } else if (clubTab) { clubTab = false; showClub(); $('club').scrollTop = 0; } else showScreen('menu'); return; }
   if (scr === 'myplayer' && !$('mypCrop').hidden) { $('mypCropCancel').click(); return; }
   const own = { journey: 'journeyBack', howto: 'howtoDone', stats: 'statsBack', settings: 'settingsBack', myplayers: 'mypListBack',
