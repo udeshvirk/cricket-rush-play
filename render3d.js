@@ -2379,6 +2379,7 @@ varying vec4 vFan;
   }
   // Reach correction and arm IK must use the same cuff positions, including
   // swapped top/bottom hands and the local reflection for a left-handed grip.
+  const HALF_TURN = new T.Quaternion(0, 1, 0, 0), batQ = new T.Quaternion();
   function gripCuffs(mirrored, axis='z') {
     return Object.fromEntries(['l','r'].map(s=>{
       const role=mirrored?(s==='l'?'r':'l'):s,offset=GRIP3.side[role].cuffB.clone();
@@ -2709,6 +2710,32 @@ varying vec4 vFan;
         pos['lowerarm_'+arm.side].copy(arm.elbow).applyQuaternion(rotation).add(origin);
       }
     }
+  }
+  // The clearing passes above answer each frame on its own, so the whole bat could be moved 4 cm from one frame to the next: it nearly stopped just after the
+  // hit, then lurched on (2 January 2027). Their correction now follows on a critically damped spring. Into the hit it closes on the exact answer, so
+  // the blade still meets the ball. ?steady=0 compares.
+  const STEADY = { on: renderQuery.get('steady') !== '0', bat: +(renderQuery.get('sbat') ?? .05), elbow: +(renderQuery.get('selb') ?? .05), into: .06 };
+  const easeTo = (x, v, to, time, dt) => { const w = 2 / time, k = Math.exp(-w * dt), d = x - to, a = (v + w * d) * dt; return [to + (d + a) * k, (v - w * a) * k]; };
+  function steadyBat(O, Bq, O0, Q0, last, dt, age) {   // moves O and Bq; the state for the next frame
+    const q = Bq.clone().multiply(Q0.clone().invert()); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+    const half = Math.acos(Math.min(1, q.w)), n = half > 1e-6 ? 2 * half / Math.sin(half) : 2, want = [O.x - O0.x, O.y - O0.y, O.z - O0.z, q.x * n, q.y * n, q.z * n];
+    if (!last || !(dt >= 0 && dt < .09)) return { x: want, v: [0, 0, 0, 0, 0, 0] };
+    if (!dt) { want.forEach((_, i) => want[i] = last.x[i]); }
+    const exact = age <= 0 ? T.MathUtils.smoothstep(age, -STEADY.into, -.008) : 0, out = { x: [], v: [] };
+    for (let i = 0; i < 6; i++) { let [x, v] = dt ? easeTo(last.x[i], last.v[i], want[i], STEADY.bat, dt) : [last.x[i], last.v[i]];
+      if (exact && dt) { x += (want[i] - x) * exact; v += ((x - last.x[i]) / dt - v) * exact; } out.x.push(x); out.v.push(v); }
+    const r = new T.Vector3(out.x[3], out.x[4], out.x[5]), a = r.length();
+    O.set(O0.x + out.x[0], O0.y + out.x[1], O0.z + out.x[2]); Bq.copy(Q0); if (a > 1e-6) Bq.premultiply(new T.Quaternion().setFromAxisAngle(r.divideScalar(a), a));
+    return out;
+  }
+  function steadyElbow(shoulder, wrist, elbow, last, dt) {
+    const axis = wrist.clone().sub(shoulder).normalize(), centre = shoulder.clone().addScaledVector(axis, elbow.clone().sub(shoulder).dot(axis)), bend = elbow.clone().sub(centre), radius = bend.length();
+    if (radius < 1e-4) return last; bend.divideScalar(radius); let v = 0;
+    if (last && dt >= 0 && dt < .09) {
+      const from = last.bend.clone().applyQuaternion(new T.Quaternion().setFromUnitVectors(last.axis, axis)), angle = Math.atan2(axis.dot(from.clone().cross(bend)), from.dot(bend)); let x = 0; v = last.v;
+      if (dt) [x, v] = easeTo(0, last.v, angle, STEADY.elbow, dt); bend.copy(from).applyAxisAngle(axis, x);
+    }
+    elbow.copy(centre).addScaledVector(bend, radius); return { axis, bend: bend.clone(), v };
   }
   // A clearance search can switch sides of the elbow circle between two
   // nearly identical poses. Transport the previous bend onto the current
@@ -3220,7 +3247,7 @@ varying vec4 vFan;
         const Bq = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, new T.Vector3().crossVectors(X, Y)));
         const mid = mx3(GRIP3.side.l.anchor.clone().add(GRIP3.side.r.anchor).multiplyScalar(0.5));
         const O = bh.clone().sub(mid.applyQuaternion(Bq));                                           // the grip's middle where the game holds the bat
-        const authoredO=O.clone(),cuffs=gripCuffs(mir,ax);
+        const authoredO=O.clone(),authoredQ=Bq.clone(),cuffs=gripCuffs(mir,ax);
         const palms = Object.fromEntries(['l','r'].map(s => [s, mx3(GRIP3.side[role(s)].anchor)]));
         const time = G.poseTime, previous = this.battingGrip;
         const continuous = previous && previous.sequence === G.poseSequence &&
@@ -3236,6 +3263,7 @@ varying vec4 vFan;
         const elbowWeight = Math.max(pr.bat.elbowWeight || 0, highGrip);
         const fittedGrip = fitBattingGrip(O, Bq, Y, cuffs, palms, pos, r, fwd, side, pr.bat.release || 0,
           continuous ? previous.rotation : null, continuous ? time-previous.time : 0, elbowWeight, continuous && pr.bat.loftArc ? previous.grip : null);
+        const steadyWas = continuous && STEADY.on ? previous.steady : null;
         this.battingGrip = {rotation:fittedGrip.shared, grip:fittedGrip, time, sequence:G.poseSequence, pid:pr.pid, mirrored:mir};
         clearBat(O,Bq,pos,r,pr.team==='bat' || pr.keeper,['l','r'],cuffs);
         // Make room for the wrists during the pickup. Waiting for a
@@ -3286,6 +3314,22 @@ varying vec4 vFan;
               wrist:wrist.toArray(), palm:pose.p.toArray(), O:O.toArray(), Bq:Bq.toArray()
             });
           }
+          if (STEADY.on) {
+            const before = O.clone(), turn = Bq.clone().invert();
+            this.battingGrip.steady = steadyBat(O, Bq, authoredO, authoredQ, steadyWas, continuous ? time - previous.time : -1, pr.bat.hitAge);
+            turn.premultiply(Bq);
+            for (let i = 0; i < 3; i++) for (const s of ['l','r']) {   // never further than the arms reach
+              const reach = r['lowerarm_'+s].distanceTo(r['upperarm_'+s]) + r['hand_'+s].distanceTo(r['lowerarm_'+s]) - .008, d = cuffs[s].clone().applyQuaternion(Bq).add(O).sub(pos['upperarm_'+s]);
+              if (d.length() > reach) O.addScaledVector(d, reach / d.length() - 1);
+            }
+            for (const s of ['l','r']) {
+              const pose = this['glovePose_'+s], wrist = pos['hand_'+s], elbow = pos['lowerarm_'+s], sh = pos['upperarm_'+s], L1 = elbow.distanceTo(sh), L2 = wrist.distanceTo(elbow);
+              wrist.copy(cuffs[s]).applyQuaternion(Bq).add(O); elbow.copy(elbowFor(sh, wrist, elbow, L1, L2));
+              pose.p.sub(before).applyQuaternion(turn).add(O); pose.q.premultiply(turn); gripQ[s].premultiply(turn);
+              pos['handTip_'+s].copy(pose.p).multiplyScalar(2).sub(wrist); this.gripResidual[s] = Math.abs(elbow.distanceTo(wrist) - L2);
+              if (PRODUCTION?.audit) Object.assign(this.armFit[s], { wrist:wrist.toArray(), palm:pose.p.toArray(), O:O.toArray(), Bq:Bq.toArray() });
+            }
+          }
           // Fit both arms to the final cuffs before testing them against
           // each other. Both clearance passes update the displayed bend.
           const dt = continuous ? time-previous.time : -1;
@@ -3295,6 +3339,7 @@ varying vec4 vFan;
           }
           clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact, this.battingGrip, dt);
           clearSleeves(pos,O,Bq,this.battingGrip);
+          if (STEADY.on) for (const s of ['l','r']) this.battingGrip['arm_'+s] = steadyElbow(pos['upperarm_'+s], pos['hand_'+s], pos['lowerarm_'+s], continuous ? previous['arm_'+s] : null, dt);
         } else clearGripElbows(pos, O, Bq, highGrip, !!pr.bat.contact);
         if (PRODUCTION?.audit) for (const s of ['l','r'])
           this.armFit[s].fittedElbow = pos['lowerarm_'+s].toArray();
@@ -3720,7 +3765,10 @@ varying vec4 vFan;
             this.eqBat.traverse(o => { if (o.name === 'goldBack') { o.visible = !!want; o.material = m; } else if (o.name === 'sticker') o.material = want ? m : A.sticker; }); } }
         if (this.gripG) { const card = pr.team === 'bat' && G.look?.glove, want = card ? card.id : ''; if ((this.gloveLook || '') !== want) { this.gloveLook = want; this.dyeGloves(card); } }
         if (hasBat && this.bat3) {   // the grip's one bat transform
-          this.eqBat.matrix.compose(this.bat3.O, this.bat3.Bq, v3.set(1, 1, 1)); this.eqBat.matrixWorldNeedsUpdate = true;
+          // a left-hander's grip frame is the mirror of a right-hander's with its face axis reversed (see the two-handed grip): the bat itself is
+          // turned back round its handle, or he would hit the ball with the back of it (2 January 2027)
+          const turned = pr.mirrored && !pr.bat.carry ? batQ.copy(this.bat3.Bq).multiply(HALF_TURN) : this.bat3.Bq;
+          this.eqBat.matrix.compose(this.bat3.O, turned, v3.set(1, 1, 1)); this.eqBat.matrixWorldNeedsUpdate = true;
         } else if (hasBat) {
           const h = this.batFix ? this.batFix.h : pr.bat.hands, t = this.batFix ? this.batFix.t : pr.bat.tip;
           const H = new T.Vector3(h[0], h[1], h[2]), d = new T.Vector3(t[0], t[1], t[2]).sub(H), L = d.length(); d.normalize();
