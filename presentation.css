@@ -1452,3 +1452,9 @@ body.touchui #game #batSide{left:calc(8px + var(--sal));right:auto;transform:non
 @media(max-height:460px){.kit .kman{width:64px;height:66px}}
 /* Your own player's card: his own face, big enough to know him */
 #game #club .ctilep .kc .cface.cface{right:4cqw;bottom:41cqw}#game #club .ctilep .kc .cface.cface>*{width:42cqw;height:42cqw}
+#end .endfig.big .fig.fig[data-fig]{background-size:contain;background-position:50% 100%}
+#end .sbvs{grid-template-columns:repeat(2,minmax(0,1fr))}#end .sbs{min-width:0}
+@media(orientation:landscape) and (min-width:600px) and (min-height:561px){#end:has(.endfig:not([hidden])) .sbs{padding:12px 10px;column-gap:9px}#end:has(.endfig:not([hidden])) .sbs .crest{width:42px;height:49px}#end:has(.endfig:not([hidden])) .sbs b{font-size:31px}}
+#game .kc .fig.fig:is([data-fig^=cheer],[data-fig^=roar],[data-fig^=appeal]){top:0}
+#game .kc:has([data-fig^=cheer])>:is(.tier,.cspec){text-shadow:0 0 2px #000,0 0 3px #000,0 0 6px #000c,0 1px 8px #000c}
+#game .kc .fig.fig:is([data-fig^=roar2],[data-fig^=appeal]){left:0;right:0}#game .kc .fig.fig[data-fig^=appeal]{left:-18%;background-size:cover;background-position:50% 0;-webkit-mask:linear-gradient(90deg,#0003 31%,#000 43%);mask:linear-gradient(90deg,#0003 31%,#000 43%)}
