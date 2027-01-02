@@ -1229,9 +1229,6 @@ varying vec4 vFan;
     { const face = M(st(0.0132, false), stm); face.castShadow = false; face.name = 'sticker'; } g.userData.sticker = stm;
     const gold = stm.clone(); gold.color.set(0xffc83a); gold.emissive.set(0x5a3a00); gold.map = canvasTex(128, 256, (c, w, h) => { const k = c.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#fff3b0'); k.addColorStop(.5, '#ffd23c'); k.addColorStop(1, '#d99a10');
       c.clearRect(0, 0, w, h); c.fillStyle = k; c.fillRect(14, 8, 100, 240); c.fillStyle = '#5a3a00'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 34px "Rush Display", Impact, sans-serif'; c.fillText('FLARE', 64, 62); c.font = '900 76px sans-serif'; c.fillText('★', 64, 160); });
-    const looks = {};   // stickers from mystery cards (index.html CARDS): the gold one's shape in the card's colours
-    g.userData.lookOf = card => looks[card.id] ||= (() => { const m = gold.clone(); m.color.set(0xffffff); m.emissive.set(card.c[0]); m.emissiveIntensity = .16; m.map = canvasTex(128, 256, (c, w, h) => { const k = c.createLinearGradient(0, 0, 0, h); card.c.forEach((v, i) => k.addColorStop(i / (card.c.length - 1), v));
-      c.clearRect(0, 0, w, h); c.fillStyle = k; c.fillRect(14, 8, 100, 240); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 34px "Rush Display", Impact, sans-serif'; c.fillText('FLARE', 64, 62); c.font = '900 76px sans-serif'; c.fillText('★', 64, 160); }); return m; })();
     g.userData.gold = gold;   // the seven-day streak's sticker: on the face, and wrapped over the ridge at the back
     { const pos = [], uv = [], idx = [], rows = rings.slice(4, 14), Ya = rows[0][0].y, Yb = rows[rows.length - 1][0].y;
       for (const w of rows) for (let k = 5; k <= 9; k++) { const p = w[k]; pos.push(p.x * 1.002, p.y, p.z - 0.0016); uv.push((k - 5) / 4 * 0.78 + 0.11, 0.03 + 0.94 * (p.y - Yb) / (Ya - Yb)); }
@@ -1830,10 +1827,36 @@ varying vec4 vFan;
     }
     geometry.computeBoundingSphere();
   }
+  // My Club's kits (index.html KITS): where the shirt takes the kit's second colour, in the shirt's own rest position, so it stays put as he moves.
+  // 1 stripes, 2 hoops, 3 sash, 4 halves, 5 chevron, 6 fade, 7 pinstripes, 8 Christmas jumper, 9 dots. 0: none, as every other team.
+  const KIT_PATTERN = `
+  float kitLine(float v, float w, float aa) { return 1. - smoothstep(w-aa, w+aa, abs(v)); }
+  float kitRep(float v, float d) { return (fract(v/d + .5) - .5)*d; }
+  float kitPattern(vec3 q) {
+    float x = q.x, ax = abs(x), y = q.y, aa = max(.0015, .7*(fwidth(x)+fwidth(y))), torso = 1. - smoothstep(.185, .20, ax);
+    if (uKitP < .5) return 0.;
+    if (uKitP < 1.5) return kitLine(kitRep(x,.088), .019, aa);
+    if (uKitP < 2.5) return kitLine(kitRep(y-1.03,.12), .028, aa);
+    if (uKitP < 3.5) return torso*kitLine(y-1.20+.95*x, .062, aa);
+    if (uKitP < 4.5) return smoothstep(-aa, aa, x);
+    if (uKitP < 5.5) return torso*kitLine(y-1.13-.62*ax, .034, aa);
+    if (uKitP < 6.5) return 1. - smoothstep(.96, 1.34, y);
+    if (uKitP < 7.5) return kitLine(kitRep(x,.042), .0028, aa)*clamp(.009/aa, 0., 1.);
+    if (uKitP < 8.5) {
+      float zig = abs(kitRep(x,.06))*1.1 - .0165;
+      float lines = max(kitLine(y-1.265,.006,aa), kitLine(y-1.145,.006,aa));
+      vec2 c = vec2(kitRep(x+.02,.055), kitRep(y-1.05,.055));
+      float snow = (1. - smoothstep(.008-aa, .008+aa, length(c)))*step(.085, abs(y-1.205));
+      return max(max(lines, kitLine(y-1.205-zig,.008,aa)), snow);
+    }
+    vec2 cell = vec2(x/.06, y/.06); cell.x += .5*mod(floor(cell.y), 2.);
+    return 1. - smoothstep(.011-aa, .011+aa, length((fract(cell)-.5)*.06));
+  }
+`;
   function rbMaterial(src, body) {
     const m = new T.MeshStandardMaterial({ map: src.map, roughness: body ? (LOOK_REFINED ? 0.86 : 0.82) : (LOOK_REFINED ? 0.72 : 0.7), metalness: 0 });
     const u = m.userData.u = { uTailored: { value: 0 }, uDrive: { value: new T.Vector3() }, uMask: { value: RIG.rbMask }, uShirt: { value: new T.Color(1, 1, 1) }, uPants: { value: new T.Color(1, 1, 1) },
-                               uTrim: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) },
+                               uTrim: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) }, uKitP: { value: 0 }, uKitC: { value: new T.Color(1, 1, 1) },
                                uCrown: { value: new T.Vector3() }, uBlink: { value: 0 }, uBrim: { value: 0 }, uComplexion: { value: new T.Color() }, uPortraitFill: { value: 0 }, uStyle: { value: new T.Vector4() }, uBeard: { value: new T.Vector4(0, 0, 0, 0) }, uHair: { value: new T.Color(0.05, 0.035, 0.025) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
@@ -1841,7 +1864,7 @@ varying vec4 vFan;
         // Creases under the chest stay in fabric coordinates as the spine turns.
         sh.vertexShader = 'varying vec3 vShirt;\n' + sh.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nvShirt = position;');
-        sh.fragmentShader = 'uniform float uTailored; uniform vec3 uDrive; varying vec3 vShirt;\n' + sh.fragmentShader;
+        sh.fragmentShader = 'uniform float uTailored, uKitP; uniform vec3 uDrive, uKitC; varying vec3 vShirt;\n' + KIT_PATTERN + sh.fragmentShader;
       }
       if (!body) sh.vertexShader = 'uniform float uBlink; varying float vLidCover; varying vec3 vScalp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vScalp = position;
@@ -1868,7 +1891,8 @@ varying vec4 vFan;
   float ripple = sin(tension*96.+.65*sin(arm*44.))+.38*sin(155.*tension);
   diffuseColor.rgb *= 1.+detail*(.115*cloth*folds*waist+.085*mk.r*sleeve*ripple);
   float tr = mk.r * mk.g;   // red and green together = the trim (collar, cuffs, side panels, trouser stripe)
-  diffuseColor.rgb *= mix(vec3(1.0), uShirt, mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);
+  float pat = kitPattern(vShirt);
+  diffuseColor.rgb *= mix(vec3(1.0), mix(uShirt, uKitC, pat), mk.r - tr) * mix(vec3(1.0), uPants, mk.g - tr) * mix(vec3(1.0), uTrim, tr) * mix(vec3(1.0), uSkin, mk.b);
   // Shoulder panel and piping follow the shirt in bind space.
   float chestY = vShirt.y - .38*min(abs(vShirt.x),.18);
   float aa = max(.001,fwidth(chestY));
@@ -1907,7 +1931,7 @@ varying vec4 vFan;
   float shoulder = smoothstep(1.316-edge,1.316+edge,yoke);
   float wing = smoothstep(.19,.245,x);
   float gusset = smoothstep(.118,.177,x)*(1.-smoothstep(1.16,1.33,y));
-  vec3 marking = uShirt.b > uShirt.r*1.8 ? vec3(1.,.22,.031) : vec3(.89,.94,.98);
+  vec3 marking = uKitP > .5 ? uKitC : uShirt.b > uShirt.r*1.8 ? vec3(1.,.22,.031) : vec3(.89,.94,.98);
   float sleeveLine = x-.91*y+ .89;
   float stripeAA = max(.002,fwidth(sleeveLine));
   float tape = (1.-smoothstep(.010,.011+stripeAA,abs(sleeveLine)))*wing;
@@ -3086,13 +3110,6 @@ varying vec4 vFan;
       this.eqKl = KEEPGLOVE.clone(); this.eqKr = KEEPGLOVE.clone();   // (built in code; the old model was a batting glove)
       for (const o of [this.eqGl, this.eqGr, this.eqKl, this.eqKr]) if (o) { o.visible = false; this.g.add(o); }
     }
-    dyeGloves(card) {   // batting gloves from a mystery card: padding, cuff and leather dyed (materials shared by everyone with that card)
-      const dyes = GRIP3.dyes ||= new Map();
-      for (const set of [this.gripG, this.gripGm, this.gloveCuff, this.gloveCuffM]) for (const g of Object.values(set || {})) g.traverse(o => { if (!o.isMesh) return;
-        const base = o.userData.undyed ||= o.material, part = /padding/.test(base.name) ? 0 : /cuff/.test(base.name) ? 1 : /leather|fabric/.test(base.name) ? 2 : -1; if (part < 0) return;
-        const key = card && base.uuid + card.id; if (card && !dyes.has(key)) { const m = base.clone(); if (part < 2) m.color.set(card.c[part]); else m.color.lerp(new T.Color(card.c[1]), .75); dyes.set(key, m); }
-        o.material = card ? dyes.get(key) : base; });
-    }
     attachGrip() {
       if (!this.bones || this.gripG || !GRIP3.ready) return;
       this.gripG = {};
@@ -3545,6 +3562,7 @@ varying vec4 vFan;
           if (pr.mirrored) ub.uDrive.value.x *= -1;
         } else ub.uDrive.value.set(0,0,0);
         ub.uShirt.value.copy(shirt.color); ub.uPants.value.copy(pants.color); ub.uTrim.value.copy(shirt === M3.batShirt ? M3.batTrim.color : shirt === M3.umpShirt ? M3.umpPants.color : M3.bowlTrim.color);
+        { const kit = shirt === M3.batShirt ? M3.batKit : shirt === M3.bowlShirt ? M3.bowlKit : null; ub.uKitP.value = kit ? kit.p : 0; if (kit) ub.uKitC.value.set(kit.c); }
         const at = team ? team.players.findIndex(p => (p.key || p.name) === pr.pid) : -1, home = at >= 0 && team.players[at].home;   // home: a My Club player keeps his country's face
         const pool = pr.umpire ? UMP : (team && FACE_POOL[home ? home[0] : team.id]) || MIX;
         const pl = pr.own || (at >= 0 && team.players[at].mine ? team.players[at] : null), own = pl ? pl.face : at >= 0 && team.players[at].face;   // your own player (Settings → My player) picked his face and skin tone
@@ -3760,10 +3778,9 @@ varying vec4 vFan;
           placeEq(o, kn, down, sf, L / 0.44, this.openerFit ? .92 : 1);
         }
         this.eqBat.visible = hasBat;
-        { const card = pr.team === 'bat' && G.look?.bat, A = BATGEAR.userData, want = card ? card.id : ownOf(pr)?.goldBat ? 'gold' : '';   // a card's sticker, else the streak's gold one
-          if (hasBat && (this.batLook || '') !== want) { this.batLook = want; const m = card ? A.lookOf(card) : A.gold;
+        { const A = BATGEAR.userData, want = ownOf(pr)?.goldBat ? 'gold' : '';   // the seven-day streak's gold sticker
+          if (hasBat && (this.batLook || '') !== want) { this.batLook = want; const m = A.gold;
             this.eqBat.traverse(o => { if (o.name === 'goldBack') { o.visible = !!want; o.material = m; } else if (o.name === 'sticker') o.material = want ? m : A.sticker; }); } }
-        if (this.gripG) { const card = pr.team === 'bat' && G.look?.glove, want = card ? card.id : ''; if ((this.gloveLook || '') !== want) { this.gloveLook = want; this.dyeGloves(card); } }
         if (hasBat && this.bat3) {   // the grip's one bat transform
           // a left-hander's grip frame is the mirror of a right-hander's with its face axis reversed (see the two-handed grip): the bat itself is
           // turned back round its handle, or he would hit the ball with the back of it (2 January 2027)
@@ -4052,6 +4069,7 @@ varying vec4 vFan;
   });
   function teamColours() {
     const bat = G.inn ? G.inn.bat : null, bowl = G.inn ? G.inn.bowl : null;
+    M3.batKit = bat?.kit || null; M3.bowlKit = bowl?.kit || null;   // My Club's pattern (KITS)
     M3.batShirt.color.set(bat ? bat.col : '#3d7dff'); M3.batPants.color.set(bat ? bat.dark : '#173f99');
     M3.helmet.color.set(bat ? (bat.helmet || bat.dark) : '#173f99').multiplyScalar(.60);
     if(PRODUCTION?.reference)M3.helmet.color.multiplyScalar(.30);
