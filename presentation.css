@@ -1192,3 +1192,11 @@ body.touchui #game #batSide{left:calc(8px + var(--sal));right:auto;transform:non
 /* The smallest phones: clear of the score panel and the bowling buttons */
 @media(max-height:460px) and (max-width:760px) and (orientation:landscape){#game :is(#ffTag,#nextTag,#delivery){left:calc(50% + 74px)}#game #ffTag{font-size:13px}#game .vars{width:184px}#game .vars .var{padding-inline:2px;font-size:11.5px}#game #meter{width:min(34vw,230px);left:calc(50% + 6px)}#menu #goNext .n{font-size:22px}#menu #goNext .d{font-size:13px;line-height:1.15}}
 @media(max-height:460px) and (max-width:760px){#pause .sc :is(td,th){padding-inline:3px}#pause .sc{font-size:12.5px}#pause .sc td:first-child{overflow-wrap:normal;word-break:normal}}
+/* Agreed 2 January 2027: put him in the team, next challenge, goal boxes */
+#packTeam{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#packTeam small{font:500 13px/1 var(--ui);color:#ffe08a}#packBtns #packTeam{box-shadow:inset 0 0 0 1.5px #ffd76a99}
+#menu .hduo>[hidden],.hnav>button[hidden]{display:none!important}
+#goalPips.hint i{animation:ghint .7s ease-in-out infinite alternate}@keyframes ghint{to{transform:scale(1.5);background:var(--g1)}}@media(prefers-reduced-motion:reduce){#goalPips.hint i{animation:none}}
+/* Walk-out: the line-ups along the bottom, clear of the players */
+#game #walk .wkxi{top:auto;bottom:max(10px,var(--sab));width:calc(50% - 6px - max(12px,var(--sal)));--r:clamp(19px,3.5vh,30px)}#game #walkXA{left:max(12px,var(--sal));transform:translate(0,40px)}#game #walkXB{right:max(12px,var(--sar));transform:translate(0,40px)}#game #walk.s2 .wkxi{transform:none}
+#game .wkxi ol{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,var(--r));grid-template-columns:repeat(3,auto);justify-content:space-between;padding:4px 4px 6px}#game .wkxi li{grid-template-columns:minmax(0,1fr) auto;padding:0 8px;gap:6px;font-size:clamp(12px,calc(var(--r)*.6),17px)}#game .wkxi li b{line-height:1.35}#game .wkxi li small{display:none}#game .wkxi h3{padding:7px 12px 6px}#game #walk.s2 .wkskip{right:max(14px,var(--sar));left:auto;top:max(12px,var(--sat));bottom:auto;transform:none}
+@media(max-width:760px){#game .wkxi li{padding:0 5px;gap:4px;font-size:11.5px}}
