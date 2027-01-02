@@ -1446,3 +1446,7 @@ body.touchui #game #batSide{left:calc(8px + var(--sal));right:auto;transform:non
 #game .home .hcard::before{background-image:linear-gradient(180deg,#0a111a00 10%,#0a111a99 72%),url(icons/menu/stadium.jpg);background-position:50% 50%;background-size:cover}
 .hcard .hfig{position:absolute;z-index:-1;top:0;bottom:2px;right:2%;width:54%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 58%,#0003 92%);mask-image:linear-gradient(#000 58%,#0003 92%)}.hcard .hfig .fig.fig[data-fig]{inset:4% 0 auto;height:150%;background:50% 0/auto 100% no-repeat}
 .hcard.has .hfig{right:17%}.hcard.has.jrnt .hfig{right:22%}.hcard>.n,.hcard>.d{text-shadow:0 1px 6px #060b14,0 0 2px #060b14}
+.fig svg.shade.shade{left:0;top:6%;width:100%;height:auto;opacity:1;fill:#060b1499}
+/* A kit is shown on a player */
+.kman{display:block;position:relative;isolation:isolate;overflow:hidden;flex:none}.kman .fig.fig[data-fig]{inset:0;background:50% 0/cover no-repeat;filter:drop-shadow(0 3px 5px #0007)}.kit .kman{width:76px;height:84px}.kit.shut .kman{opacity:.85}.kend .kman{width:56px;height:62px}#evShop .ctilep.kitt .kman{position:absolute;left:0;right:0;top:9%;height:58%;margin:0}#evShop .kitt .kman .fig.fig[data-fig]{background-size:auto 150%}
+@media(max-height:460px){.kit .kman{width:64px;height:66px}}
