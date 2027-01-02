@@ -1450,3 +1450,5 @@ body.touchui #game #batSide{left:calc(8px + var(--sal));right:auto;transform:non
 /* A kit is shown on a player */
 .kman{display:block;position:relative;isolation:isolate;overflow:hidden;flex:none}.kman .fig.fig[data-fig]{inset:0;background:50% 0/cover no-repeat;filter:drop-shadow(0 3px 5px #0007)}.kit .kman{width:76px;height:84px}.kit.shut .kman{opacity:.85}.kend .kman{width:56px;height:62px}#evShop .ctilep.kitt .kman{position:absolute;left:0;right:0;top:9%;height:58%;margin:0}#evShop .kitt .kman .fig.fig[data-fig]{background-size:auto 150%}
 @media(max-height:460px){.kit .kman{width:64px;height:66px}}
+/* Your own player's card: his own face, big enough to know him */
+#game #club .ctilep .kc .cface.cface{right:4cqw;bottom:41cqw}#game #club .ctilep .kc .cface.cface>*{width:42cqw;height:42cqw}
