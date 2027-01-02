@@ -79,7 +79,9 @@
     if (length === 0) return null;
     let k = 0;
     while (k < legs.length - 1 && time >= legs[k + 1].s) k++;
-    const leg = legs[k], from = k % 2 === 0 ? startZ : otherEnd, to = k % 2 === 0 ? otherEnd : startZ;
+    const leg = legs[k], from = k % 2 === 0 ? startZ : otherEnd, line = k % 2 === 0 ? otherEnd : startZ;
+    // short: beaten by the throw at the keeper's end, he is drawn this far from his usual finish (he was past the crease when the bails went)
+    const to = line + (options.short > 0 && k === legs.length - 1 && leg.abort === undefined && line < pitch / 2 ? options.short : 0);
     const heading = (otherEnd > startZ ? 0 : Math.PI) + k * Math.PI;
     if (leg.abort !== undefined && time >= leg.abort) {   // sent back: turn and get back in
       const pa = clamp01((leg.abort - leg.s) / leg.d), zA = from + (to - from) * smoothstep(pa);
@@ -113,7 +115,7 @@
                speed: pace, leg: k, u, toZ: to, end, settled: turn, checked: turn * (1 - room) };
     }
     return { pos: [x, 0, from + (to - from) * smoothstep(u)], face: heading + Math.PI * smoothstep(clamp01((u - 0.87) / 0.13)), moving,
-             runWeight: smoothstep(clamp01(speed / 4)), distance: (k + smoothstep(u)) * length, speed, leg: k, u, toZ: to, end: leg.s + leg.d };
+             runWeight: smoothstep(clamp01(speed / 4)), distance: (k + smoothstep(u)) * length, speed, leg: k, u, toZ: line, end: leg.s + leg.d };
   }
 
   return { runner, legsRunner, BACK };

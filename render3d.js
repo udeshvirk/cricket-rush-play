@@ -4246,13 +4246,15 @@ varying vec4 vFan;
       ballShadow.scale.set(diameter,1,diameter);
       ballShadow.material.opacity = 1/(1+.36*lift);
     }
+    const pl3 = G.ball && G.ball.play, r3 = pl3 && pl3.res;   // in the keeper's hands the trail drew a scribble as he waved the ball
+    const held = !!r3 && pl3.t > r3.throwStart + r3.throwTime; if (held) G.ball.trail = [];
     const tr = G.ball && G.ball.trail;
     trail.visible = !!(tr && tr.length > 1);
     if (trail.visible) {
       for (let i = 0; i < TRAIL; i++) { const q = tr[Math.max(0, tr.length - TRAIL + i)] || tr[0]; trailPos[i * 3] = q[0]; trailPos[i * 3 + 1] = q[1]; trailPos[i * 3 + 2] = q[2]; }
       trailGeo.attributes.position.needsUpdate = true;
     }
-    if (bp && G.ball && G.ball.play) { const t2 = G.ball.trail || (G.ball.trail = []); t2.push(bp.slice()); if (t2.length > 12) t2.shift(); }
+    if (bp && !held && G.ball && G.ball.play) { const t2 = G.ball.trail || (G.ball.trail = []); t2.push(bp.slice()); if (t2.length > 12) t2.shift(); }
     { const b = G.ball, d = b && b.decision, mega = !!(b && b.play && b.play.res && b.play.res.mega);   // out of the park: a bigger, brighter, longer comet
       const big = !!(tr && b.play && d && d.kind === 'hit' && b.play.res && b.play.res.kind === 'six' && b.play.t < (mega ? 5 : 2.5));
       comet.forEach((sp, i) => { const q = big && tr[tr.length - 1 - i]; sp.visible = !!q; if (!q) return;
